@@ -80,3 +80,24 @@ final class AppIconTests: XCTestCase {
         }
     }
 }
+
+/// Temporary diagnostics for the alternate-icon failure seen on CI simulators.
+@MainActor
+final class AppIconDiagnosticsTests: XCTestCase {
+    func testDumpIconState() async throws {
+        var lines: [String] = []
+        lines.append("CFBundleIcons=\(String(describing: Bundle.main.infoDictionary?["CFBundleIcons"]))")
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: Bundle.main.bundlePath)) ?? []
+        lines.append("files=\(files.filter { $0.lowercased().contains("icon") || $0.contains("Aurora") || $0.hasSuffix(".car") })")
+        lines.append("supportsAlternateIcons=\(UIApplication.shared.supportsAlternateIcons)")
+        lines.append("bundleID=\(Bundle.main.bundleIdentifier ?? "nil")")
+        do {
+            try await UIApplication.shared.setAlternateIconName("Aurora")
+            lines.append("setAlternateIconName OK, now=\(String(describing: UIApplication.shared.alternateIconName))")
+        } catch {
+            let e = error as NSError
+            lines.append("setAlternateIconName ERROR domain=\(e.domain) code=\(e.code) info=\(e.userInfo)")
+        }
+        XCTFail("ICONDIAG " + lines.joined(separator: " | "))
+    }
+}

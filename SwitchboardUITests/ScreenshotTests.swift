@@ -68,7 +68,8 @@ final class ScreenshotTests: XCTestCase {
         snap("06-icon-aurora")
         app.tap()
         // The picker shows an orange error line if iOS refused the change.
-        XCTAssertFalse(app.staticTexts["This device doesn't support alternate icons."].exists)
+        let err = app.staticTexts["icon-error"]
+        XCTAssertFalse(err.exists, "Icon change failed: \(err.label)")
         XCTAssertTrue(app.buttons["Icon Ember"].exists)
     }
 }

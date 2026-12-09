@@ -131,6 +131,7 @@ struct IconPicker: View {
             }
             if let error {
                 Text(error).font(.system(size: 13)).foregroundStyle(Theme.accent)
+                    .accessibilityIdentifier("icon-error")
             }
         }
         .padding(18)
