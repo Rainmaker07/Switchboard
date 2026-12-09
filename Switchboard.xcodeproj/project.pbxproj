@@ -1,0 +1,569 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		03067EBFBC4308BEEF667B32 /* SwitchboardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F9DDCF1DE8BFB34EA2E5A52 /* SwitchboardTests.swift */; };
+		0F8F001638EAB2AF3909006A /* ColorMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0E64F01041837B763125FAE /* ColorMath.swift */; };
+		2393E212430BC14FE964E53C /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 357E9C638999419B4045D455 /* Components.swift */; };
+		3161F11325627CD2BE5C29D1 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 148FB5D2B53715F0A3C17253 /* Models.swift */; };
+		3A4F036226F0B883CEE36ED6 /* HueStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7E4EC9995C72440BB31C7BF /* HueStore.swift */; };
+		52385DCD7E9BC8F4DD4EADE9 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4789F9B789E3FAFD57B1184 /* HomeView.swift */; };
+		5E4605CEF6D5B4F27EC4C108 /* HueClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3967085499B4BAFC0BB6ED90 /* HueClient.swift */; };
+		952D8ACBF693A407ED2325E9 /* LightView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF98E561B6A65085E62A0A78 /* LightView.swift */; };
+		AF9B893A02D10DE61143B58C /* SwitchboardApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90E6556C95718A4512486AF9 /* SwitchboardApp.swift */; };
+		C57F86B2656641E88F9F8D9A /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18DC80A99418FAFB686A5187 /* Keychain.swift */; };
+		D3AD6E5EAE06D601C11C8ACD /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1CF3B505B9C15B45F1D2D1 /* RootView.swift */; };
+		D6DEF1DD71D1309DD7B511C3 /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23CCDE42D9FF9C5723547A09 /* SetupView.swift */; };
+		E2BAA453EB8CF7AFC9F3C571 /* DemoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 738C35C3F59A8F18EB192FFB /* DemoData.swift */; };
+		E5D0B97C54E2CEA3BC64C0C8 /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FD327F1CD778E5D83AA76A4 /* ScreenshotTests.swift */; };
+		E826485CA77D0E4BB839211A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF49656E31E00F535E0CB517 /* Theme.swift */; };
+		EC23790849EA8C3EFB716211 /* RoomView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4927613CA694BC9F390CFA5E /* RoomView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		6B7E80086E9AA635232327EE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6F95C8DF56C4BC71F76DD868 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 83C9C7CC6B2EA5A2C39F8A7F;
+			remoteInfo = Switchboard;
+		};
+		9A6D508C660AC7DE1139646B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6F95C8DF56C4BC71F76DD868 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 83C9C7CC6B2EA5A2C39F8A7F;
+			remoteInfo = Switchboard;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		148FB5D2B53715F0A3C17253 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		18DC80A99418FAFB686A5187 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
+		23CCDE42D9FF9C5723547A09 /* SetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
+		357E9C638999419B4045D455 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		3967085499B4BAFC0BB6ED90 /* HueClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HueClient.swift; sourceTree = "<group>"; };
+		4004C53F482006BE156FAA88 /* Switchboard.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Switchboard.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		485C47B33A65E6820CC40F2B /* SwitchboardTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SwitchboardTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4927613CA694BC9F390CFA5E /* RoomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomView.swift; sourceTree = "<group>"; };
+		5FD327F1CD778E5D83AA76A4 /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
+		738C35C3F59A8F18EB192FFB /* DemoData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoData.swift; sourceTree = "<group>"; };
+		7F9DDCF1DE8BFB34EA2E5A52 /* SwitchboardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwitchboardTests.swift; sourceTree = "<group>"; };
+		8A1CF3B505B9C15B45F1D2D1 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		90E6556C95718A4512486AF9 /* SwitchboardApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwitchboardApp.swift; sourceTree = "<group>"; };
+		91EA732BBFDE52F306868A9C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		BF49656E31E00F535E0CB517 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		C7E4EC9995C72440BB31C7BF /* HueStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HueStore.swift; sourceTree = "<group>"; };
+		CC62221EBF4FDBF60F680DC3 /* SwitchboardUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SwitchboardUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		CF98E561B6A65085E62A0A78 /* LightView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightView.swift; sourceTree = "<group>"; };
+		E0E64F01041837B763125FAE /* ColorMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorMath.swift; sourceTree = "<group>"; };
+		E4789F9B789E3FAFD57B1184 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0F26356606361585FADD38EF /* Switchboard */ = {
+			isa = PBXGroup;
+			children = (
+				91EA732BBFDE52F306868A9C /* Info.plist */,
+				90E6556C95718A4512486AF9 /* SwitchboardApp.swift */,
+				30DC49467C1C946F24205662 /* Hue */,
+				2B624AED26B69B7A9D488540 /* Model */,
+				8CBDD46D268C0EFAAB2B214E /* Store */,
+				A49570240DADA4DBFD79C923 /* Views */,
+			);
+			path = Switchboard;
+			sourceTree = "<group>";
+		};
+		154027A75CFE18916DE14B42 /* SwitchboardUITests */ = {
+			isa = PBXGroup;
+			children = (
+				5FD327F1CD778E5D83AA76A4 /* ScreenshotTests.swift */,
+			);
+			path = SwitchboardUITests;
+			sourceTree = "<group>";
+		};
+		2B624AED26B69B7A9D488540 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				E0E64F01041837B763125FAE /* ColorMath.swift */,
+				148FB5D2B53715F0A3C17253 /* Models.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		30DC49467C1C946F24205662 /* Hue */ = {
+			isa = PBXGroup;
+			children = (
+				3967085499B4BAFC0BB6ED90 /* HueClient.swift */,
+				18DC80A99418FAFB686A5187 /* Keychain.swift */,
+			);
+			path = Hue;
+			sourceTree = "<group>";
+		};
+		31DE5EA74A4F62519E1A1316 /* SwitchboardTests */ = {
+			isa = PBXGroup;
+			children = (
+				7F9DDCF1DE8BFB34EA2E5A52 /* SwitchboardTests.swift */,
+			);
+			path = SwitchboardTests;
+			sourceTree = "<group>";
+		};
+		8CBDD46D268C0EFAAB2B214E /* Store */ = {
+			isa = PBXGroup;
+			children = (
+				738C35C3F59A8F18EB192FFB /* DemoData.swift */,
+				C7E4EC9995C72440BB31C7BF /* HueStore.swift */,
+			);
+			path = Store;
+			sourceTree = "<group>";
+		};
+		A2132641A5E56E0EF102F01C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4004C53F482006BE156FAA88 /* Switchboard.app */,
+				485C47B33A65E6820CC40F2B /* SwitchboardTests.xctest */,
+				CC62221EBF4FDBF60F680DC3 /* SwitchboardUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A49570240DADA4DBFD79C923 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				357E9C638999419B4045D455 /* Components.swift */,
+				E4789F9B789E3FAFD57B1184 /* HomeView.swift */,
+				CF98E561B6A65085E62A0A78 /* LightView.swift */,
+				4927613CA694BC9F390CFA5E /* RoomView.swift */,
+				8A1CF3B505B9C15B45F1D2D1 /* RootView.swift */,
+				23CCDE42D9FF9C5723547A09 /* SetupView.swift */,
+				BF49656E31E00F535E0CB517 /* Theme.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		C271F4F2A2C5E3D13EA9CACB = {
+			isa = PBXGroup;
+			children = (
+				0F26356606361585FADD38EF /* Switchboard */,
+				31DE5EA74A4F62519E1A1316 /* SwitchboardTests */,
+				154027A75CFE18916DE14B42 /* SwitchboardUITests */,
+				A2132641A5E56E0EF102F01C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		6FD1A15EB140540CC9AFE3E4 /* SwitchboardTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E343E850FA1EB7EDB16C9F8D /* Build configuration list for PBXNativeTarget "SwitchboardTests" */;
+			buildPhases = (
+				B077FB1D17DF24480970DBFE /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				551B34081551352081864E27 /* PBXTargetDependency */,
+			);
+			name = SwitchboardTests;
+			packageProductDependencies = (
+			);
+			productName = SwitchboardTests;
+			productReference = 485C47B33A65E6820CC40F2B /* SwitchboardTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		731826D918ABBC39DA2E6D6C /* SwitchboardUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 768A9C0052C10D971A7370EC /* Build configuration list for PBXNativeTarget "SwitchboardUITests" */;
+			buildPhases = (
+				21A45650268499D4011240E4 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BC87B35B550F85E73A8CF6AF /* PBXTargetDependency */,
+			);
+			name = SwitchboardUITests;
+			packageProductDependencies = (
+			);
+			productName = SwitchboardUITests;
+			productReference = CC62221EBF4FDBF60F680DC3 /* SwitchboardUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		83C9C7CC6B2EA5A2C39F8A7F /* Switchboard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D3541CC1783A12BFD777048D /* Build configuration list for PBXNativeTarget "Switchboard" */;
+			buildPhases = (
+				F4FDF08320DCB55D20886994 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Switchboard;
+			packageProductDependencies = (
+			);
+			productName = Switchboard;
+			productReference = 4004C53F482006BE156FAA88 /* Switchboard.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6F95C8DF56C4BC71F76DD868 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					731826D918ABBC39DA2E6D6C = {
+						TestTargetID = 83C9C7CC6B2EA5A2C39F8A7F;
+					};
+				};
+			};
+			buildConfigurationList = 2193B2539C608969FBCED6B6 /* Build configuration list for PBXProject "Switchboard" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = C271F4F2A2C5E3D13EA9CACB;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A2132641A5E56E0EF102F01C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				83C9C7CC6B2EA5A2C39F8A7F /* Switchboard */,
+				6FD1A15EB140540CC9AFE3E4 /* SwitchboardTests */,
+				731826D918ABBC39DA2E6D6C /* SwitchboardUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		21A45650268499D4011240E4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E5D0B97C54E2CEA3BC64C0C8 /* ScreenshotTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B077FB1D17DF24480970DBFE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				03067EBFBC4308BEEF667B32 /* SwitchboardTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F4FDF08320DCB55D20886994 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0F8F001638EAB2AF3909006A /* ColorMath.swift in Sources */,
+				2393E212430BC14FE964E53C /* Components.swift in Sources */,
+				E2BAA453EB8CF7AFC9F3C571 /* DemoData.swift in Sources */,
+				52385DCD7E9BC8F4DD4EADE9 /* HomeView.swift in Sources */,
+				5E4605CEF6D5B4F27EC4C108 /* HueClient.swift in Sources */,
+				3A4F036226F0B883CEE36ED6 /* HueStore.swift in Sources */,
+				C57F86B2656641E88F9F8D9A /* Keychain.swift in Sources */,
+				952D8ACBF693A407ED2325E9 /* LightView.swift in Sources */,
+				3161F11325627CD2BE5C29D1 /* Models.swift in Sources */,
+				EC23790849EA8C3EFB716211 /* RoomView.swift in Sources */,
+				D3AD6E5EAE06D601C11C8ACD /* RootView.swift in Sources */,
+				D6DEF1DD71D1309DD7B511C3 /* SetupView.swift in Sources */,
+				AF9B893A02D10DE61143B58C /* SwitchboardApp.swift in Sources */,
+				E826485CA77D0E4BB839211A /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		551B34081551352081864E27 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 83C9C7CC6B2EA5A2C39F8A7F /* Switchboard */;
+			targetProxy = 9A6D508C660AC7DE1139646B /* PBXContainerItemProxy */;
+		};
+		BC87B35B550F85E73A8CF6AF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 83C9C7CC6B2EA5A2C39F8A7F /* Switchboard */;
+			targetProxy = 6B7E80086E9AA635232327EE /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1506B7CA28878A35AB4049C1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.switchboard.SwitchboardTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Switchboard.app/Switchboard";
+			};
+			name = Debug;
+		};
+		3BC1F0366BE9BBFD061899EE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Switchboard/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.switchboard.Switchboard;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		3DBB91F839DFD9BB34B200EE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.switchboard.SwitchboardUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Switchboard;
+			};
+			name = Debug;
+		};
+		4B0774A7995608255E41FFA4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.switchboard.SwitchboardTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Switchboard.app/Switchboard";
+			};
+			name = Release;
+		};
+		6D704E196A1FBAA1BA9335A2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		C6E0E6181320EE5BDCD93941 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Switchboard/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.switchboard.Switchboard;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		E4170D806902517F3A506AA8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.switchboard.SwitchboardUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Switchboard;
+			};
+			name = Release;
+		};
+		EF3CF970DF9BDCDC2DFF8B9D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2193B2539C608969FBCED6B6 /* Build configuration list for PBXProject "Switchboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EF3CF970DF9BDCDC2DFF8B9D /* Debug */,
+				6D704E196A1FBAA1BA9335A2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		768A9C0052C10D971A7370EC /* Build configuration list for PBXNativeTarget "SwitchboardUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3DBB91F839DFD9BB34B200EE /* Debug */,
+				E4170D806902517F3A506AA8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D3541CC1783A12BFD777048D /* Build configuration list for PBXNativeTarget "Switchboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C6E0E6181320EE5BDCD93941 /* Debug */,
+				3BC1F0366BE9BBFD061899EE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E343E850FA1EB7EDB16C9F8D /* Build configuration list for PBXNativeTarget "SwitchboardTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1506B7CA28878A35AB4049C1 /* Debug */,
+				4B0774A7995608255E41FFA4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 6F95C8DF56C4BC71F76DD868 /* Project object */;
+}
