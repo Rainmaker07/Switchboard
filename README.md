@@ -2,14 +2,14 @@
 
 One native iOS app for all your smart lights and devices. It currently shows and controls **Philips Hue** lights; plugs, locks and other brands are planned.
 
-Current version: **0.1.3 (build 4)**. The version is bumped on every update (see the changelog below) and shown in the app under Settings.
+Current version: **0.1.4 (build 5)**. The version is bumped on every update (see the changelog below) and shown in the app under Settings.
 
 ## Features
 
 - **Home**: every Hue room as a glass row with an on/off switch and a brightness slider. A room that is on takes the color of its light.
 - **Room**: room brightness, scenes (tap to recall) and every light in the room.
 - **Light**: color wheel, white color-temperature slider, brightness and recent colors.
-- **Live control**: sliders and the color wheel send to the bridge while you drag, not when you let go (throttled to what the bridge accepts).
+- **Smooth sliders**: brightness, color and temperature change on screen while you drag, and are sent to the bridge when you lift your finger.
 - **Hue Bridge pairing**: find the bridge, press its link button, tap Pair. Talks to the bridge directly over your local network (Hue CLIP API v2), no cloud account.
 - **Demo mode**: "Try the demo" in the app (or the `-demo` launch argument) runs on sample data without a bridge.
 - **Five app icons** (Prism, Lumen, Switch, Orbit, Haven), switchable in Settings.
@@ -66,12 +66,14 @@ On every push (`.github/workflows/ios.yml`, macOS runner):
 ## Known limitations
 
 - Not yet tested against a real Hue Bridge or on a physical iPhone.
+- Sending values to the bridge continuously while dragging (tried in 0.1.1) made control laggy, probably because it floods the bridge with HTTPS requests (up to ~10 a second per light). A future attempt should keep only one request in flight per light and send just the newest value when it finishes, and needs testing against a real bridge.
 - Switching the app icon cannot be tested in the CI simulator (iOS can't show its "icon changed" alert there), so the picker shows a note instead. It needs a check on a device.
 - Hue's bridge certificate is accepted for the paired bridge's address only (it uses Signify's private CA); certificate pinning is a possible improvement.
 - Only Philips Hue is supported so far. Automations and Devices tabs are placeholders.
 
 ## Changelog
 
+- **0.1.4 (5)**: live sending while dragging removed again (it made control laggy); brightness, color and temperature are sent when you lift your finger, as in 0.1.0.
 - **0.1.3 (4)**: README rewritten and now updated with every change.
 - **0.1.2 (3)**: clearer message when the simulator can't switch icons; CI verifies the icons are compiled.
 - **0.1.1 (2)**: five new glass-style icons (Prism, Lumen, Switch, Orbit, Haven); bundle identifier changed to `app.switchboards.Switchboard`; sliders and the color wheel update the lights live while dragging; version shown in Settings.
