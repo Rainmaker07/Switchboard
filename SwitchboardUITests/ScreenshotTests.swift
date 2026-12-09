@@ -1,0 +1,56 @@
+import XCTest
+
+final class ScreenshotTests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = ["-demo"]
+        app.launch()
+    }
+
+    /// Saves a PNG for the CI artifact and attaches it to the result bundle.
+    private func snap(_ name: String) {
+        let shot = XCUIScreen.main.screenshot()
+        let attachment = XCTAttachment(screenshot: shot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        if let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] {
+            try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+            try? shot.pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name).png"))
+        }
+    }
+
+    func testWalkthrough() throws {
+        XCTAssertTrue(app.staticTexts["Living room"].waitForExistence(timeout: 15), "Home should list rooms")
+        XCTAssertTrue(app.staticTexts["Bedroom"].exists)
+        snap("01-home")
+
+        let bedroomSwitch = app.switches["Bedroom"]
+        XCTAssertTrue(bedroomSwitch.waitForExistence(timeout: 5))
+        XCTAssertEqual(bedroomSwitch.value as? String, "0")
+        bedroomSwitch.tap()
+        XCTAssertEqual(bedroomSwitch.value as? String, "1")
+        snap("02-home-bedroom-on")
+        bedroomSwitch.tap()
+
+        app.staticTexts["Living room"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["MY SCENES"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Floor lamp"].exists)
+        snap("03-room")
+
+        app.staticTexts["Floor lamp"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Back"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.sliders["Brightness"].waitForExistence(timeout: 5))
+        snap("04-light")
+
+        app.buttons["Back"].tap()
+        app.buttons["Back"].tap()
+        XCTAssertTrue(app.staticTexts["Bedroom"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Settings"].tap()
+        XCTAssertTrue(app.buttons["Leave demo"].waitForExistence(timeout: 5))
+        snap("05-settings")
+    }
+}

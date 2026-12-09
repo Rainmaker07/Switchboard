@@ -1,0 +1,60 @@
+name: Switchboard
+options:
+  bundleIdPrefix: app.switchboard
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGNING_ALLOWED: "NO"
+targets:
+  Switchboard:
+    type: application
+    platform: iOS
+    sources: [Switchboard]
+    info:
+      path: Switchboard/Info.plist
+      properties:
+        CFBundleDisplayName: Switchboard
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSLocalNetworkUsageDescription: Switchboard talks to your Philips Hue Bridge on your home network to show and control your lights.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.switchboard.Switchboard
+        TARGETED_DEVICE_FAMILY: "1"
+  SwitchboardTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [SwitchboardTests]
+    dependencies:
+      - target: Switchboard
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.switchboard.SwitchboardTests
+  SwitchboardUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [SwitchboardUITests]
+    dependencies:
+      - target: Switchboard
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.switchboard.SwitchboardUITests
+schemes:
+  Switchboard:
+    build:
+      targets:
+        Switchboard: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets: [SwitchboardTests, SwitchboardUITests]
