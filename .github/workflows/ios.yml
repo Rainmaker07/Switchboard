@@ -5,6 +5,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   test:
     runs-on: macos-15
@@ -65,3 +68,33 @@ jobs:
           path: |
             build/Test.xcresult
             build/xcodebuild.log
+
+      - name: Publish screenshots to the `screenshots` branch
+        if: always() && github.event_name == 'push'
+        run: |
+          set -e
+          ls screenshots/*.png >/dev/null 2>&1 || { echo "no screenshots to publish"; exit 0; }
+          rm -rf /tmp/shots && mkdir /tmp/shots
+          cp screenshots/*.png /tmp/shots/
+          cat > /tmp/shots/README.md <<EOT
+          Latest UI screenshots from CI. Branch: ${GITHUB_REF_NAME}, commit: ${GITHUB_SHA}, run: ${GITHUB_RUN_ID}.
+          EOT
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan screenshots-publish
+          git rm -rf . >/dev/null 2>&1 || true
+          cp /tmp/shots/* .
+          git add -A
+          git commit -m "UI screenshots for ${GITHUB_SHA}"
+          git push --force origin HEAD:refs/heads/screenshots
+
+  promote:
+    needs: test
+    if: github.event_name == 'push' && github.ref_name != 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Copy the green commit to main
+        run: git push origin "HEAD:refs/heads/main"
