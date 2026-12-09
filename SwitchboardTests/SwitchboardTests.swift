@@ -69,7 +69,7 @@ final class AppIconTests: XCTestCase {
     func testAlternateIconsAreDeclared() {
         let icons = Bundle.main.infoDictionary?["CFBundleIcons"] as? [String: Any]
         let alternates = icons?["CFBundleAlternateIcons"] as? [String: Any]
-        for name in ["Aurora", "Toggle", "Dial", "Spectrum"] {
+        for name in ["Lumen", "Switch", "Orbit", "Haven"] {
             XCTAssertNotNil(alternates?[name], "\(name) should be an alternate icon")
         }
     }
@@ -88,11 +88,11 @@ final class AppIconDiagnosticsTests: XCTestCase {
         var lines: [String] = []
         lines.append("CFBundleIcons=\(String(describing: Bundle.main.infoDictionary?["CFBundleIcons"]))")
         let files = (try? FileManager.default.contentsOfDirectory(atPath: Bundle.main.bundlePath)) ?? []
-        lines.append("files=\(files.filter { $0.lowercased().contains("icon") || $0.contains("Aurora") || $0.hasSuffix(".car") })")
+        lines.append("files=\(files.filter { $0.lowercased().contains("icon") || $0.contains("Lumen") || $0.hasSuffix(".car") })")
         lines.append("supportsAlternateIcons=\(UIApplication.shared.supportsAlternateIcons)")
         lines.append("bundleID=\(Bundle.main.bundleIdentifier ?? "nil")")
         do {
-            try await UIApplication.shared.setAlternateIconName("Aurora")
+            try await UIApplication.shared.setAlternateIconName("Lumen")
             lines.append("setAlternateIconName OK, now=\(String(describing: UIApplication.shared.alternateIconName))")
         } catch {
             let e = error as NSError

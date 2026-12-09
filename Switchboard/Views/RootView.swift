@@ -49,6 +49,13 @@ struct PlaceholderView: View {
 struct SettingsView: View {
     @Environment(HueStore.self) private var store
 
+    private static var versionString: String {
+        let info = Bundle.main.infoDictionary
+        let v = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let b = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(v) (\(b))"
+    }
+
     var body: some View {
         ZStack {
             Backdrop()
@@ -75,7 +82,7 @@ struct SettingsView: View {
                 }
                 .buttonStyle(.plain)
                 Spacer()
-                Text("Switchboard 0.1.0").font(.footnote).foregroundStyle(Theme.secondaryText)
+                Text("Switchboard \(Self.versionString)").font(.footnote).foregroundStyle(Theme.secondaryText)
                     .frame(maxWidth: .infinity)
             }
             .padding(16)
@@ -92,11 +99,11 @@ struct AppIconOption: Identifiable {
     var id: String { title }
 
     static let all: [AppIconOption] = [
-        AppIconOption(title: "Ember", alternateName: nil, preview: "PreviewEmber"),
-        AppIconOption(title: "Aurora", alternateName: "Aurora", preview: "PreviewAurora"),
-        AppIconOption(title: "Toggle", alternateName: "Toggle", preview: "PreviewToggle"),
-        AppIconOption(title: "Dial", alternateName: "Dial", preview: "PreviewDial"),
-        AppIconOption(title: "Spectrum", alternateName: "Spectrum", preview: "PreviewSpectrum"),
+        AppIconOption(title: "Prism", alternateName: nil, preview: "PreviewPrism"),
+        AppIconOption(title: "Lumen", alternateName: "Lumen", preview: "PreviewLumen"),
+        AppIconOption(title: "Switch", alternateName: "Switch", preview: "PreviewSwitch"),
+        AppIconOption(title: "Orbit", alternateName: "Orbit", preview: "PreviewOrbit"),
+        AppIconOption(title: "Haven", alternateName: "Haven", preview: "PreviewHaven"),
     ]
 }
 

@@ -56,20 +56,20 @@ final class ScreenshotTests: XCTestCase {
 
     func testSwitchAppIcon() throws {
         app.tabBars.buttons["Settings"].tap()
-        let aurora = app.buttons["Icon Aurora"]
-        XCTAssertTrue(aurora.waitForExistence(timeout: 10))
+        let lumen = app.buttons["Icon Lumen"]
+        XCTAssertTrue(lumen.waitForExistence(timeout: 10))
         // iOS shows a system alert after an icon change; dismiss it if it appears.
         addUIInterruptionMonitor(withDescription: "Icon changed") { alert in
             for label in ["OK", "Ok"] where alert.buttons[label].exists { alert.buttons[label].tap(); return true }
             return false
         }
-        aurora.tap()
+        lumen.tap()
         sleep(2)
-        snap("06-icon-aurora")
+        snap("06-icon-lumen")
         app.tap()
         // The picker shows an orange error line if iOS refused the change.
         let err = app.staticTexts["icon-error"]
         XCTAssertFalse(err.exists, "Icon change failed: \(err.label)")
-        XCTAssertTrue(app.buttons["Icon Ember"].exists)
+        XCTAssertTrue(app.buttons["Icon Prism"].exists)
     }
 }

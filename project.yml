@@ -7,8 +7,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "0.1.1"
+    CURRENT_PROJECT_VERSION: "2"
 targets:
   Switchboard:
     type: application
@@ -28,7 +28,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.switchboards.Switchboard
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "Aurora Toggle Dial Spectrum"
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "Lumen Switch Orbit Haven"
   SwitchboardTests:
     type: bundle.unit-test
     platform: iOS
