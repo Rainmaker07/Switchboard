@@ -8,7 +8,7 @@ One native iOS app for all your smart lights and devices. v0.1.0 shows and contr
 
 ## Build
 
-The Xcode project is generated from `project.yml`:
+`Switchboard.xcodeproj` is committed, so you can just open it. It is generated from `project.yml`; to regenerate after editing that file:
 
 ```bash
 brew install xcodegen
@@ -18,8 +18,8 @@ open Switchboard.xcodeproj
 
 ## Run on your iPhone
 
-1. `brew install xcodegen && xcodegen generate` (the `.xcodeproj` is generated, so it is not in git)
-2. `open Switchboard.xcodeproj`, select the **Switchboard** target, **Signing & Capabilities**: tick *Automatically manage signing*, pick your Team (a free Apple ID works) and change the bundle identifier to something unique.
+1. Clone the repo and double-click `Switchboard.xcodeproj` (CI regenerates it from `project.yml` with XcodeGen on every green run).
+2. Select the **Switchboard** target, **Signing & Capabilities**: tick *Automatically manage signing*, pick your Team (a free Apple ID works) and change the bundle identifier to something unique.
 3. Plug in the iPhone, enable *Settings > Privacy & Security > Developer Mode*, choose the phone as the run destination and press Run.
 4. First launch: *Settings > General > VPN & Device Management* > trust your developer certificate. Allow Local Network access when asked.
 

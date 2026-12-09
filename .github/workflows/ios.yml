@@ -47,6 +47,16 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee build/xcodebuild.log
 
+      - name: Commit the generated Xcode project
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f Switchboard.xcodeproj Switchboard/Info.plist
+          git diff --cached --quiet && { echo "Xcode project already up to date"; exit 0; }
+          git commit -m "CI: update generated Xcode project"
+          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
+
       - name: Export screenshots from result bundle
         if: always()
         continue-on-error: true
@@ -95,6 +105,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
       - name: Copy the green commit to main
         run: git push origin "HEAD:refs/heads/main"
