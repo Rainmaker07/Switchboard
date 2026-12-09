@@ -18,6 +18,7 @@ final class HueStore {
     private var client: HueClient?
     private var pollTask: Task<Void, Never>?
     private var lastInteraction = Date.distantPast
+    private var lastSent: [String: Date] = [:]
 
     private static let hostKey = "bridgeHost"
     private static let keyAccount = "appKey"
@@ -123,6 +124,15 @@ final class HueStore {
 
     private func touch() { lastInteraction = Date() }
 
+    /// Live drags send to the bridge as they go, but no faster than `interval` per target
+    /// (the bridge handles ~10 light commands/s and ~1 group command/s).
+    private func due(_ key: String, every interval: TimeInterval) -> Bool {
+        let now = Date()
+        if let last = lastSent[key], now.timeIntervalSince(last) < interval { return false }
+        lastSent[key] = now
+        return true
+    }
+
     private func send(_ work: @escaping (HueClient) async throws -> Void) {
         guard let client, !isDemo else { return }
         Task {
@@ -164,11 +174,12 @@ final class HueStore {
         mutateRoom(id) { room in
             for j in room.lights.indices { room.lights[j].brightness = v; room.lights[j].isOn = true }
         }
-        guard commit, let room = findRoom(id) else { return }
+        guard let room = findRoom(id), commit || due("room-\(id)", every: 0.25) else { return }
+        let body: [String: Any] = ["on": ["on": true], "dimming": ["brightness": v], "dynamics": ["duration": 100]]
         if let g = room.groupedLightID {
-            send { try await $0.putGroupedLight(g, ["on": ["on": true], "dimming": ["brightness": v]]) }
+            send { try await $0.putGroupedLight(g, body) }
         } else {
-            for l in room.lights { send { try await $0.putLight(l.id, ["on": ["on": true], "dimming": ["brightness": v]]) } }
+            for l in room.lights { send { try await $0.putLight(l.id, body) } }
         }
     }
 
@@ -182,15 +193,17 @@ final class HueStore {
         touch()
         let v = max(value, 1)
         mutateLight(roomID, lightID) { $0.brightness = v; $0.isOn = true }
-        if commit { send { try await $0.putLight(lightID, ["on": ["on": true], "dimming": ["brightness": v]]) } }
+        if commit || due("light-\(lightID)", every: 0.1) {
+            send { try await $0.putLight(lightID, ["on": ["on": true], "dimming": ["brightness": v], "dynamics": ["duration": 100]]) }
+        }
     }
 
     func setLightColor(_ lightID: String, in roomID: String, _ color: Color, commit: Bool = false) {
         touch()
         let xy = ColorMath.xy(for: color)
         mutateLight(roomID, lightID) { $0.xy = xy; $0.isWhiteMode = false; $0.isOn = true }
-        if commit {
-            send { try await $0.putLight(lightID, ["on": ["on": true], "color": ["xy": ["x": xy.x, "y": xy.y]]]) }
+        if commit || due("light-\(lightID)", every: 0.1) {
+            send { try await $0.putLight(lightID, ["on": ["on": true], "color": ["xy": ["x": xy.x, "y": xy.y]], "dynamics": ["duration": 100]]) }
         }
     }
 
@@ -198,8 +211,8 @@ final class HueStore {
         touch()
         let m = min(max(mirek, 153), 500)
         mutateLight(roomID, lightID) { $0.mirek = m; $0.isWhiteMode = true; $0.isOn = true }
-        if commit {
-            send { try await $0.putLight(lightID, ["on": ["on": true], "color_temperature": ["mirek": m]]) }
+        if commit || due("light-\(lightID)", every: 0.1) {
+            send { try await $0.putLight(lightID, ["on": ["on": true], "color_temperature": ["mirek": m], "dynamics": ["duration": 100]]) }
         }
     }
 
