@@ -16,4 +16,11 @@ xcodegen generate
 open Switchboard.xcodeproj
 ```
 
+## Run on your iPhone
+
+1. `brew install xcodegen && xcodegen generate` (the `.xcodeproj` is generated, so it is not in git)
+2. `open Switchboard.xcodeproj`, select the **Switchboard** target, **Signing & Capabilities**: tick *Automatically manage signing*, pick your Team (a free Apple ID works) and change the bundle identifier to something unique.
+3. Plug in the iPhone, enable *Settings > Privacy & Security > Developer Mode*, choose the phone as the run destination and press Run.
+4. First launch: *Settings > General > VPN & Device Management* > trust your developer certificate. Allow Local Network access when asked.
+
 CI (`.github/workflows/ios.yml`) builds, runs unit and UI tests on a simulator, and uploads screenshots of every screen.
