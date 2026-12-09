@@ -145,6 +145,17 @@ struct IconPicker: View {
         .glass()
     }
 
+    private static func message(for err: Error) -> String {
+        #if targetEnvironment(simulator)
+        // Headless simulators can't load the system's "icon changed" alert (POSIX error 5).
+        let ns = err as NSError
+        if ns.domain == NSPOSIXErrorDomain && ns.code == 5 {
+            return "Icon switching isn't available in the iOS Simulator. Try it on an iPhone."
+        }
+        #endif
+        return err.localizedDescription
+    }
+
     private func select(_ option: AppIconOption) {
         guard UIApplication.shared.supportsAlternateIcons else {
             error = "This device doesn't support alternate icons."
@@ -152,7 +163,12 @@ struct IconPicker: View {
         }
         UIApplication.shared.setAlternateIconName(option.alternateName) { err in
             DispatchQueue.main.async {
-                if let err { error = err.localizedDescription } else { error = nil; current = option.alternateName }
+                if let err {
+                    error = Self.message(for: err)
+                } else {
+                    error = nil
+                    current = option.alternateName
+                }
             }
         }
     }
