@@ -63,6 +63,8 @@ struct SettingsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(18)
                 .glass()
+                SectionLabel("App icon")
+                IconPicker()
                 Button {
                     store.disconnect()
                 } label: {
@@ -78,6 +80,72 @@ struct SettingsView: View {
             }
             .padding(16)
             .foregroundStyle(.white)
+        }
+    }
+}
+
+struct AppIconOption: Identifiable {
+    let title: String
+    /// Name passed to `setAlternateIconName`; nil selects the primary icon.
+    let alternateName: String?
+    let preview: String
+    var id: String { title }
+
+    static let all: [AppIconOption] = [
+        AppIconOption(title: "Ember", alternateName: nil, preview: "PreviewEmber"),
+        AppIconOption(title: "Aurora", alternateName: "Aurora", preview: "PreviewAurora"),
+        AppIconOption(title: "Toggle", alternateName: "Toggle", preview: "PreviewToggle"),
+        AppIconOption(title: "Dial", alternateName: "Dial", preview: "PreviewDial"),
+        AppIconOption(title: "Spectrum", alternateName: "Spectrum", preview: "PreviewSpectrum"),
+    ]
+}
+
+/// Lets the user switch the home-screen icon between the five bundled designs.
+struct IconPicker: View {
+    @State private var current: String? = UIApplication.shared.alternateIconName
+    @State private var error: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                ForEach(AppIconOption.all) { option in
+                    Button { select(option) } label: {
+                        VStack(spacing: 6) {
+                            Image(option.preview)
+                                .resizable()
+                                .frame(width: 52, height: 52)
+                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .strokeBorder(.white, lineWidth: current == option.alternateName ? 3 : 0)
+                                )
+                                .shadow(color: .black.opacity(0.3), radius: 4, y: 2)
+                            Text(option.title).font(.system(size: 11, weight: .semibold))
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Icon \(option.title)")
+                    .accessibilityAddTraits(current == option.alternateName ? .isSelected : [])
+                    if option.id != AppIconOption.all.last?.id { Spacer(minLength: 0) }
+                }
+            }
+            if let error {
+                Text(error).font(.system(size: 13)).foregroundStyle(Theme.accent)
+            }
+        }
+        .padding(18)
+        .glass()
+    }
+
+    private func select(_ option: AppIconOption) {
+        guard UIApplication.shared.supportsAlternateIcons else {
+            error = "This device doesn't support alternate icons."
+            return
+        }
+        UIApplication.shared.setAlternateIconName(option.alternateName) { err in
+            DispatchQueue.main.async {
+                if let err { error = err.localizedDescription } else { error = nil; current = option.alternateName }
+            }
         }
     }
 }

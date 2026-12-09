@@ -64,3 +64,19 @@ final class StoreTests: XCTestCase {
         XCTAssertTrue(store.findRoom("r1")!.isOn)
     }
 }
+
+final class AppIconTests: XCTestCase {
+    func testAlternateIconsAreDeclared() {
+        let icons = Bundle.main.infoDictionary?["CFBundleIcons"] as? [String: Any]
+        let alternates = icons?["CFBundleAlternateIcons"] as? [String: Any]
+        for name in ["Aurora", "Toggle", "Dial", "Spectrum"] {
+            XCTAssertNotNil(alternates?[name], "\(name) should be an alternate icon")
+        }
+    }
+
+    func testPreviewImagesExist() {
+        for option in AppIconOption.all {
+            XCTAssertNotNil(UIImage(named: option.preview), "\(option.preview) missing")
+        }
+    }
+}

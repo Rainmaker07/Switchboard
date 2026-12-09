@@ -53,4 +53,23 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.buttons["Leave demo"].waitForExistence(timeout: 5))
         snap("05-settings")
     }
+
+    func testSwitchAppIcon() throws {
+        app.tabBars.buttons["Settings"].tap()
+        let aurora = app.buttons["Icon Aurora"]
+        XCTAssertTrue(aurora.waitForExistence(timeout: 10))
+        // iOS shows a system alert after an icon change; dismiss it.
+        addUIInterruptionMonitor(withDescription: "Icon changed") { alert in
+            for label in ["OK", "Ok"] where alert.buttons[label].exists { alert.buttons[label].tap(); return true }
+            return false
+        }
+        aurora.tap()
+        app.tap()
+        let selected = NSPredicate(format: "isSelected == true")
+        expectation(for: selected, evaluatedWith: aurora)
+        waitForExpectations(timeout: 10)
+        snap("06-icon-aurora")
+        app.buttons["Icon Ember"].tap()
+        app.tap()
+    }
 }
