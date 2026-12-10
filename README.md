@@ -2,7 +2,7 @@
 
 One native iOS app for all your smart lights and devices. It currently shows and controls **Philips Hue** lights and **Tuya** (Smart Life) lights and air conditioners; plugs, locks and other devices are planned.
 
-Current version: **0.3.1 (build 9)**. The version is bumped on every update (see the changelog below) and shown in the app under Settings.
+Current version: **0.4.0 (build 10)**. The version is bumped on every update (see the changelog below) and shown in the app under Settings.
 
 ## Features
 
@@ -12,6 +12,7 @@ Current version: **0.3.1 (build 9)**. The version is bumped on every update (see
 - **Smooth sliders**: brightness, color and temperature change on screen while you drag, and are sent to the bridge when you lift your finger.
 - **Hue Bridge pairing**: find the bridge, press its link button, tap Pair. Talks to the bridge directly over your local network (Hue CLIP API v2), no cloud account.
 - **Tuya lights**: connect your Smart Life account (Smart Life runs on the Tuya cloud, so it connects through the Tuya Cloud API; Settings > Connect Smart Life). Smart Life lights appear in a "Smart Life lights" room with a Smart Life tag and support on/off, brightness, color and color temperature like Hue lights.
+- **Home network control**: Smart Life devices are read and controlled directly over your Wi-Fi when possible, so changes are instant and don't use the Tuya cloud quota. The cloud is only a fallback.
 - **Air conditioners** (Tuya): the Devices tab shows each AC with on/off, target temperature, current temperature, mode (cool, heat, dry, fan, auto) and fan speed. The options come from the device itself.
 - **Demo mode**: "Try the demo" in the app (or the `-demo` launch argument) runs on sample data without a bridge.
 - **Five app icons** (Prism, Lumen, Switch, Orbit, Haven), switchable in Settings.
@@ -27,14 +28,22 @@ Taken by CI on every green run and kept on the [`screenshots`](https://github.co
 
 ## Connecting Smart Life (Tuya cloud)
 
-Tuya has no public local API, so Switchboard uses the Tuya Cloud (free for personal use, with monthly API-call limits):
+The Tuya Cloud is used to sign in and to fetch each device's local key (free for personal use, but with a monthly API-call quota):
 
 1. Sign in at [iot.tuya.com](https://iot.tuya.com) with a developer account and create a **Cloud project** in the data center your Smart Life / Tuya Smart account uses (subscribe it to the *Smart Home* APIs).
 2. In the project, open *Devices > Link App Account* and scan the QR code with the Smart Life / Tuya Smart app, so your lights show up in the project.
 3. Copy the project's **Access ID** and **Access Secret** (Overview tab) and the linked account's **UID** (Devices > Link App Account).
 4. In Switchboard: Settings > **Connect Smart Life**, pick the same data center and paste the three values. The secret is stored in the iOS Keychain.
 
-Tuya lights and air conditioners are polled once a minute (the cloud has API quotas) and refreshed after your own changes.
+### Home network control and the cloud quota
+
+Once connected, Switchboard talks to your Smart Life lights and AC **directly over your Wi-Fi** (Tuya's local protocol, versions 3.3 and 3.4). That is faster and uses no cloud calls, so the quota does not matter for everyday use. The cloud is only asked:
+
+- when you open the app and when you pull down to refresh (about one call, plus a one-time lookup of each device's data point numbers, which is cached),
+- every 10 minutes for devices that cannot be reached locally,
+- as a fallback when a local command fails.
+
+Local control needs the local-network permission (iOS asks the first time) and your phone on the same Wi-Fi as the devices. Settings > Smart Life shows how many devices are controlled locally. Devices that use protocol 3.5 (some newer ones) are not supported locally yet and keep using the cloud.
 
 ## Run it on your iPhone
 
@@ -83,7 +92,7 @@ On every push (`.github/workflows/ios.yml`, macOS runner):
 - Sending values to the bridge continuously while dragging (tried in 0.1.1) made control laggy, probably because it floods the bridge with HTTPS requests (up to ~10 a second per light). A future attempt should keep only one request in flight per light and send just the newest value when it finishes, and needs testing against a real bridge.
 - Switching the app icon cannot be tested in the CI simulator (iOS can't show its "icon changed" alert there), so the picker shows a note instead. It needs a check on a device.
 - Hue's bridge certificate is accepted for the paired bridge's address only (it uses Signify's private CA); certificate pinning is a possible improvement.
-- Tuya support is new and has only been tested against sample data and the documented API, not a real Tuya account yet. All Smart Life lights are grouped in one "Smart Life lights" room (assigning them to rooms is a planned improvement) and Tuya scenes are not supported. Ceiling fans only expose their light (the fan itself is not controllable yet).
+- Tuya support is new and has only been tested against sample data, the documented API and a simulated device, not a real Smart Life account yet. Local control follows the community-documented protocol; protocol 3.5 devices and Tuya scenes are not supported locally. All Smart Life lights are grouped in one "Smart Life lights" room (assigning them to rooms is a planned improvement) and Tuya scenes are not supported. Ceiling fans only expose their light (the fan itself is not controllable yet).
 - Air conditioners assume Celsius and the standard Tuya `kt` data points (`switch`, `mode`, `temp_set`, `temp_current`, `fan_speed_enum` / `windspeed`); odd devices may need adjustments. Tuya's cloud can take a few seconds to report a change.
 - Only Philips Hue and Tuya (lights, air conditioners) are supported so far. The Automations tab is a placeholder.
 
@@ -91,6 +100,7 @@ On every push (`.github/workflows/ios.yml`, macOS runner):
 
 - **0.3.0 (8)**: Tuya air conditioners: the Devices tab controls power, target temperature, mode and fan speed of a Tuya / Smart Life AC (new `TuyaClimate`, `DevicesView`). Mode and fan options are read from the device's specification.
 - **0.3.1 (9)**: Renamed everything the app shows from "Tuya" to "Smart Life" (settings, tags, room name, setup text). Smart Life is the Tuya cloud's own consumer app, so the same connection controls Smart Life lights and ACs.
+- **0.4.0 (10)**: Smart Life home network control (Tuya local protocol 3.3 / 3.4: UDP discovery, a short conversation per command, cloud fallback) and far fewer cloud calls: the cloud is only asked when the app opens, on pull-to-refresh, and every 10 minutes for devices that can't be reached locally (was every minute). Pull to refresh on Home and Devices; Settings shows how many devices are local.
 - **0.2.1 (7)**: Tuya ceiling fan lights (category `fsd`) are recognised: their light switch is `light` instead of `switch_led`, they use 10-1000 brightness and 0-1000 temperature scales, and they have no `work_mode`. Fan speed is not controlled yet.
 - **0.2.0 (6)**: Tuya lights: connect a Tuya / Smart Life account in Settings and control its lights next to Hue (on/off, brightness, color, temperature). The store was renamed `HomeStore` and now routes commands per service. Settings shows both services and lets you disconnect each.
 - **0.1.4 (5)**: live sending while dragging removed again (it made control laggy); brightness, color and temperature are sent when you lift your finger, as in 0.1.0.

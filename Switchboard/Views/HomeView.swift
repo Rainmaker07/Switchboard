@@ -53,6 +53,7 @@ struct HomeView: View {
                     .padding(.bottom, 24)
                 }
                 .scrollIndicators(.hidden)
+                .refreshable { await store.refreshAll() }
             }
             .foregroundStyle(.white)
             .toolbar(.hidden, for: .navigationBar)

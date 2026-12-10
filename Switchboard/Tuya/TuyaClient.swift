@@ -91,7 +91,28 @@ struct TuyaDevice: Decodable {
     let name: String
     let category: String?
     let online: Bool?
-    let status: [Status]?
+    var status: [Status]?
+    /// Key for talking to the device directly over the home network.
+    var local_key: String?
+    var ip: String?
+
+    init(id: String, name: String, category: String? = nil, online: Bool? = nil, status: [Status]? = nil,
+         local_key: String? = nil, ip: String? = nil) {
+        self.id = id; self.name = name; self.category = category; self.online = online
+        self.status = status; self.local_key = local_key; self.ip = ip
+    }
+
+    /// A copy whose data points are overwritten by `updates` (codes not mentioned keep their old value).
+    func merging(_ updates: [(code: String, value: JSONValue)]) -> TuyaDevice {
+        var copy = self
+        var list = status ?? []
+        for u in updates {
+            if let i = list.firstIndex(where: { $0.code == u.code }) { list[i] = Status(code: u.code, value: u.value) }
+            else { list.append(Status(code: u.code, value: u.value)) }
+        }
+        copy.status = list
+        return copy
+    }
 }
 
 enum TuyaValue: Sendable {
@@ -176,6 +197,16 @@ actor TuyaClient {
 
     func devices() async throws -> [TuyaDevice] {
         try await call("GET", "/v1.0/users/\(config.uid)/devices")
+    }
+
+    /// Data point number of every code, needed to talk to the device locally.
+    func dpMap(_ deviceID: String) async throws -> [String: Int] {
+        struct Shadow: Decodable {
+            struct P: Decodable { let code: String; let dp_id: Int }
+            let properties: [P]
+        }
+        let r: Shadow = try await call("GET", "/v2.0/cloud/thing/\(deviceID)/shadow/properties")
+        return Dictionary(r.properties.map { ($0.code, $0.dp_id) }, uniquingKeysWith: { a, _ in a })
     }
 
     func specification(_ deviceID: String) async throws -> TuyaSpec {

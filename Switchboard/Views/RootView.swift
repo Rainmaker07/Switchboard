@@ -2,8 +2,17 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(HomeStore.self) private var store
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
+        content
+            .onChange(of: scenePhase) { _, phase in
+                // Coming back to the app is the moment to ask the Smart Life cloud for fresh data.
+                if phase == .active { Task { await store.refreshAll() } }
+            }
+    }
+
+    @ViewBuilder private var content: some View {
         switch store.state {
         case .needsSetup:
             SetupView()
@@ -72,7 +81,8 @@ struct SettingsView: View {
                         action("Disconnect Hue bridge") { store.disconnectHue() }
                     }
                     serviceCard(title: "Smart Life",
-                                detail: store.tuyaAccount.map { "Account \($0)" } ?? "Not connected", note: nil)
+                                detail: store.tuyaAccount.map { "Account \($0)" } ?? "Not connected",
+                                note: store.tuyaConnected ? localNote : nil)
                     if store.tuyaConnected {
                         action("Disconnect Smart Life") { store.disconnectTuya() }
                     } else {
@@ -89,6 +99,12 @@ struct SettingsView: View {
             .scrollIndicators(.hidden)
         }
         .sheet(isPresented: $showTuya) { TuyaSetupView() }
+    }
+
+    /// Explains whether Smart Life devices are controlled over the home network (fast, no cloud limits).
+    private var localNote: String {
+        guard store.localCapableCount > 0 else { return "Using the Smart Life cloud" }
+        return "Home network control: \(store.localDeviceCount) of \(store.localCapableCount) devices"
     }
 
     private func serviceCard(title: String, detail: String, note: String?) -> some View {

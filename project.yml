@@ -7,8 +7,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.3.1"
-    CURRENT_PROJECT_VERSION: "9"
+    MARKETING_VERSION: "0.4.0"
+    CURRENT_PROJECT_VERSION: "10"
 targets:
   Switchboard:
     type: application
@@ -20,7 +20,7 @@ targets:
         CFBundleDisplayName: Switchboard
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSLocalNetworkUsageDescription: Switchboard talks to your Philips Hue Bridge on your home network to show and control your lights.
+        NSLocalNetworkUsageDescription: Switchboard talks to your Philips Hue Bridge and your Smart Life lights on your home network so they respond instantly.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
     settings:
