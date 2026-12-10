@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct RootView: View {
-    @Environment(HueStore.self) private var store
+    @Environment(HomeStore.self) private var store
 
     var body: some View {
         switch store.state {
@@ -47,7 +47,8 @@ struct PlaceholderView: View {
 }
 
 struct SettingsView: View {
-    @Environment(HueStore.self) private var store
+    @Environment(HomeStore.self) private var store
+    @State private var showTuya = false
 
     private static var versionString: String {
         let info = Bundle.main.infoDictionary
@@ -59,35 +60,57 @@ struct SettingsView: View {
     var body: some View {
         ZStack {
             Backdrop()
-            VStack(alignment: .leading, spacing: 14) {
-                Text("Settings").font(.system(size: 42, weight: .bold)).padding(.leading, 6)
-                SectionLabel("Bridge")
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(store.bridgeHost ?? "—").font(.system(size: 19, weight: .semibold))
-                    Text(store.isDemo ? "Demo data — no bridge connected" : "Philips Hue Bridge")
-                        .font(.system(size: 14)).foregroundStyle(Theme.secondaryText)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("Settings").font(.system(size: 42, weight: .bold)).padding(.leading, 6)
+                    SectionLabel("Services")
+                    serviceCard(title: "Philips Hue",
+                                detail: store.isDemo ? "Demo Bridge" : (store.bridgeHost ?? "Not connected"),
+                                note: store.isDemo ? "Demo data, no bridge connected" : nil)
+                    if store.isDemo {
+                        action("Leave demo") { store.leaveDemo() }
+                    } else if store.hueConnected {
+                        action("Disconnect Hue bridge") { store.disconnectHue() }
+                    }
+                    serviceCard(title: "Tuya",
+                                detail: store.tuyaAccount.map { "Account \($0)" } ?? "Not connected", note: nil)
+                    if store.tuyaConnected {
+                        action("Disconnect Tuya") { store.disconnectTuya() }
+                    } else {
+                        action("Connect Tuya lights") { showTuya = true }
+                    }
+                    SectionLabel("App icon")
+                    IconPicker()
+                    Text("Switchboard \(Self.versionString)").font(.footnote).foregroundStyle(Theme.secondaryText)
+                        .frame(maxWidth: .infinity).padding(.top, 8)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(18)
-                .glass()
-                SectionLabel("App icon")
-                IconPicker()
-                Button {
-                    store.disconnect()
-                } label: {
-                    Text(store.isDemo ? "Leave demo" : "Disconnect bridge")
-                        .font(.system(size: 17, weight: .semibold))
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .glass(radius: 26)
-                }
-                .buttonStyle(.plain)
-                Spacer()
-                Text("Switchboard \(Self.versionString)").font(.footnote).foregroundStyle(Theme.secondaryText)
-                    .frame(maxWidth: .infinity)
+                .padding(16)
+                .foregroundStyle(.white)
             }
-            .padding(16)
-            .foregroundStyle(.white)
+            .scrollIndicators(.hidden)
         }
+        .sheet(isPresented: $showTuya) { TuyaSetupView() }
+    }
+
+    private func serviceCard(title: String, detail: String, note: String?) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.system(size: 13, weight: .semibold)).tracking(1.2).foregroundStyle(Theme.secondaryText)
+            Text(detail).font(.system(size: 19, weight: .semibold))
+            if let note { Text(note).font(.system(size: 14)).foregroundStyle(Theme.secondaryText) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(18)
+        .glass()
+    }
+
+    private func action(_ title: String, _ run: @escaping () -> Void) -> some View {
+        Button(action: run) {
+            Text(title)
+                .font(.system(size: 17, weight: .semibold))
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .glass(radius: 26)
+        }
+        .buttonStyle(.plain)
     }
 }
 

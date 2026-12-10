@@ -1,11 +1,12 @@
 import SwiftUI
 
 struct SetupView: View {
-    @Environment(HueStore.self) private var store
+    @Environment(HomeStore.self) private var store
     @State private var host = ""
     @State private var found: [String] = []
     @State private var busy = false
     @State private var message: String?
+    @State private var showTuya = false
 
     var body: some View {
         ZStack {
@@ -73,6 +74,16 @@ struct SetupView: View {
                     }
 
                     Button {
+                        showTuya = true
+                    } label: {
+                        Text("Connect Tuya lights instead")
+                            .font(.system(size: 17, weight: .semibold))
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                            .glass(radius: 26)
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
                         store.useDemo()
                     } label: {
                         Text("Try the demo")
@@ -86,5 +97,6 @@ struct SetupView: View {
                 .foregroundStyle(.white)
             }
         }
+        .sheet(isPresented: $showTuya) { TuyaSetupView() }
     }
 }

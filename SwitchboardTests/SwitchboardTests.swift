@@ -49,7 +49,7 @@ final class HueDecodingTests: XCTestCase {
 @MainActor
 final class StoreTests: XCTestCase {
     func testRoomToggleUpdatesAllLights() {
-        let store = HueStore(demo: true)
+        let store = HomeStore(demo: true)
         let id = "r2"
         store.setRoom(id, on: false)
         XCTAssertFalse(store.findRoom(id)!.isOn)
@@ -58,7 +58,7 @@ final class StoreTests: XCTestCase {
     }
 
     func testRoomBrightnessNeverZero() {
-        let store = HueStore(demo: true)
+        let store = HomeStore(demo: true)
         store.setRoomBrightness("r1", 0)
         XCTAssertEqual(store.findRoom("r1")!.brightness, 1)
         XCTAssertTrue(store.findRoom("r1")!.isOn)
@@ -78,5 +78,79 @@ final class AppIconTests: XCTestCase {
         for option in AppIconOption.all {
             XCTAssertNotNil(UIImage(named: option.preview), "\(option.preview) missing")
         }
+    }
+}
+
+final class TuyaTests: XCTestCase {
+    private func device(_ json: String) throws -> TuyaDevice {
+        try JSONDecoder().decode(TuyaDevice.self, from: Data(json.utf8))
+    }
+
+    func testSignatureMatchesReference() {
+        // Expected values computed independently with Python's hmac/hashlib using the documented algorithm.
+        XCTAssertEqual(
+            TuyaClient.sign(clientID: "abc", accessToken: "", t: "1700000000000", method: "GET", body: nil,
+                            pathAndQuery: "/v1.0/token?grant_type=1", secret: "secret"),
+            "9AF3E82AD68E6CCD4AD861F718E75D445CE0298F9CD4C2D87E265CD17FC187CA")
+        XCTAssertEqual(
+            TuyaClient.sign(clientID: "abc", accessToken: "tok123", t: "1700000000000", method: "POST",
+                            body: Data(#"{"commands":[]}"#.utf8), pathAndQuery: "/v1.0/iot-03/devices/d1/commands", secret: "secret"),
+            "5C088552BB05C15358FC40E6193285B1D0DAD508844045B112D4E210CEA09464")
+    }
+
+    func testColourDeviceMapsToLight() throws {
+        let d = try device(#"""
+        {"id":"d1","name":"Desk strip","category":"dj","online":true,"status":[
+          {"code":"switch_led","value":true},{"code":"work_mode","value":"colour"},
+          {"code":"bright_value_v2","value":505},{"code":"temp_value_v2","value":500},
+          {"code":"colour_data_v2","value":"{\"h\":120,\"s\":1000,\"v\":800}"}]}
+        """#)
+        XCTAssertTrue(d.isLight)
+        let l = d.toLight()
+        XCTAssertEqual(l.id, "tuya:d1")
+        XCTAssertEqual(l.source, .tuya)
+        XCTAssertTrue(l.isOn)
+        XCTAssertFalse(l.isWhiteMode)
+        XCTAssertEqual(l.brightness, 80, accuracy: 0.01)  // colour mode: brightness is the colour value
+        XCTAssertTrue(l.supportsColor)
+        XCTAssertLessThanOrEqual(abs((l.mirek ?? 0) - 327), 1)
+    }
+
+    func testWhiteDeviceBrightnessAndCommands() throws {
+        let d = try device(#"""
+        {"id":"d2","name":"Garden","category":"dj","status":[
+          {"code":"switch_led","value":false},{"code":"work_mode","value":"white"},
+          {"code":"bright_value_v2","value":505},{"code":"temp_value_v2","value":0}]}
+        """#)
+        let l = d.toLight()
+        XCTAssertFalse(l.isOn)
+        XCTAssertTrue(l.isWhiteMode)
+        XCTAssertFalse(l.supportsColor)
+        XCTAssertEqual(l.brightness, 50.5, accuracy: 0.01)
+        let cmds = TuyaCommands.brightness(l, percent: 50.5)
+        XCTAssertEqual(cmds.map(\.code), ["switch_led", "bright_value_v2"])
+        if case .int(let raw) = cmds[1].value { XCTAssertEqual(raw, 505) } else { XCTFail("expected int") }
+    }
+
+    func testNonLightIsIgnored() throws {
+        XCTAssertFalse(try device(#"{"id":"p1","name":"Plug","status":[{"code":"switch_1","value":true}]}"#).isLight)
+    }
+
+    func testColourCommandBodyCanBeStringEncoded() {
+        let cmd = [TuyaCommand(code: "colour_data_v2", value: .hsv(h: 1, s: 2, v: 3))]
+        let asString = String(data: TuyaClient.body(cmd, hsvAsString: true), encoding: .utf8) ?? ""
+        XCTAssertTrue(asString.contains(#"\"h\":1"#), asString)
+        let asObject = String(data: TuyaClient.body(cmd, hsvAsString: false), encoding: .utf8) ?? ""
+        XCTAssertTrue(asObject.contains(#""h":1"#) && !asObject.contains(#"\""#), asObject)
+    }
+
+    @MainActor
+    func testDemoHasTuyaRoomAndRoomToggleAffectsIt() {
+        let store = HomeStore(demo: true)
+        let room = store.findRoom("tuya-room")
+        XCTAssertEqual(room?.lights.count, 2)
+        XCTAssertFalse(room?.hasHueLights ?? true)
+        store.setRoom("tuya-room", on: false)
+        XCTAssertFalse(store.findRoom("tuya-room")!.isOn)
     }
 }

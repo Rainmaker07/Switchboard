@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct RoomView: View {
-    @Environment(HueStore.self) private var store
+    @Environment(HomeStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let roomID: String
 
@@ -63,6 +63,7 @@ struct RoomView: View {
                                         brightness: Binding(get: { light.isOn ? light.brightness : 0 },
                                                             set: { store.setLightBrightness(light.id, in: room.id, $0) }),
                                         tint: light.isOn ? ColorMath.glassTint(for: light.color) : nil,
+                                        badge: light.source == .tuya ? "Tuya" : nil,
                                         onCommit: { store.setLightBrightness(light.id, in: room.id, light.brightness, commit: true) }
                                     )
                                 }

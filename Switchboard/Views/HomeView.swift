@@ -6,7 +6,7 @@ struct LightRoute: Hashable {
 }
 
 struct HomeView: View {
-    @Environment(HueStore.self) private var store
+    @Environment(HomeStore.self) private var store
 
     var body: some View {
         NavigationStack {
@@ -19,7 +19,7 @@ struct HomeView: View {
                             Spacer()
                             Menu {
                                 Button("Refresh") { Task { await store.refresh() } }
-                                Button(store.isDemo ? "Leave demo" : "Disconnect bridge", role: .destructive) { store.disconnect() }
+                                if store.isDemo { Button("Leave demo", role: .destructive) { store.leaveDemo() } }
                             } label: {
                                 Image(systemName: "ellipsis")
                                     .font(.system(size: 18, weight: .semibold))
@@ -35,6 +35,11 @@ struct HomeView: View {
                             .font(.system(size: 42, weight: .bold))
                             .tracking(-1.2)
                             .padding(.leading, 6)
+                        if let error = store.lastError {
+                            Text(error).font(.system(size: 13)).foregroundStyle(Theme.accent)
+                                .padding(.horizontal, 6)
+                                .accessibilityIdentifier("store-error")
+                        }
                         SectionLabel("Rooms")
                         VStack(spacing: 10) {
                             ForEach(store.rooms) { room in
@@ -59,7 +64,7 @@ struct HomeView: View {
 
 /// One room: icon, name, on/off switch and a brightness slider, tinted by its light color when on.
 struct RoomRow: View {
-    @Environment(HueStore.self) private var store
+    @Environment(HomeStore.self) private var store
     let room: HueRoom
 
     var body: some View {
@@ -81,6 +86,7 @@ struct LightCard: View {
     @Binding var isOn: Bool
     @Binding var brightness: Double
     var tint: Color?
+    var badge: String? = nil
     var onCommit: () -> Void
 
     var body: some View {
@@ -91,6 +97,11 @@ struct LightCard: View {
                     .frame(width: 32)
                 Text(name)
                     .font(.system(size: 19, weight: .semibold))
+                if let badge {
+                    Text(badge).font(.system(size: 11, weight: .semibold))
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(.white.opacity(0.2), in: Capsule())
+                }
                 Spacer()
                 Toggle(name, isOn: $isOn)
                     .labelsHidden()

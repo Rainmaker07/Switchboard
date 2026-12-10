@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct LightView: View {
-    @Environment(HueStore.self) private var store
+    @Environment(HomeStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let roomID: String
     let lightID: String

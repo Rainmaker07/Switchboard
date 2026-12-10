@@ -31,6 +31,14 @@ enum DemoData {
             HueLight(id: "l9", name: "Counter", isOn: true, brightness: 100, xy: nil, mirek: 300, isWhiteMode: true),
             HueLight(id: "l10", name: "Island", isOn: true, brightness: 100, xy: nil, mirek: 300, isWhiteMode: true),
         ], scenes: scenes),
+        HueRoom(id: "tuya-room", name: "Tuya lights", archetype: "other", groupedLightID: nil, lights: [
+            HueLight(id: "tuya:t1", name: "Desk strip", isOn: true, brightness: 60, xy: XY(x: 0.17, y: 0.2), mirek: 300,
+                     source: .tuya, tuya: TuyaInfo(deviceID: "t1", brightnessCode: "bright_value_v2", brightnessRange: 10...1000,
+                                                   temperatureCode: "temp_value_v2", temperatureRange: 0...1000, hasColor: true)),
+            HueLight(id: "tuya:t2", name: "Garden light", isOn: false, brightness: 80, xy: nil, mirek: 400, isWhiteMode: true,
+                     source: .tuya, tuya: TuyaInfo(deviceID: "t2", brightnessCode: "bright_value_v2", brightnessRange: 10...1000,
+                                                   temperatureCode: "temp_value_v2", temperatureRange: 0...1000, hasColor: false)),
+        ], scenes: []),
         HueRoom(id: "r5", name: "Hallway", archetype: "hallway", groupedLightID: nil, lights: [
             HueLight(id: "l11", name: "Hall light", isOn: false, brightness: 70, xy: nil, mirek: 366, isWhiteMode: true),
         ], scenes: scenes),

@@ -5,6 +5,20 @@ struct XY: Equatable {
     var y: Double
 }
 
+enum LightSource: String, Equatable {
+    case hue, tuya
+}
+
+/// What a Tuya light can do, read from its data points.
+struct TuyaInfo: Equatable {
+    var deviceID: String
+    var brightnessCode: String?
+    var brightnessRange: ClosedRange<Int>
+    var temperatureCode: String?
+    var temperatureRange: ClosedRange<Int>
+    var hasColor: Bool
+}
+
 struct HueLight: Identifiable, Equatable {
     let id: String
     var name: String
@@ -15,6 +29,8 @@ struct HueLight: Identifiable, Equatable {
     var mirek: Int?
     /// True when the light is currently in color-temperature (white) mode.
     var isWhiteMode: Bool = false
+    var source: LightSource = .hue
+    var tuya: TuyaInfo?
     var supportsColor: Bool { xy != nil }
     var supportsTemperature: Bool { mirek != nil }
 
@@ -62,6 +78,7 @@ struct HueRoom: Identifiable, Equatable {
     var scenes: [HueScene]
 
     var isOn: Bool { lights.contains { $0.isOn } }
+    var hasHueLights: Bool { lights.contains { $0.source == .hue } }
     var litCount: Int { lights.filter(\.isOn).count }
 
     /// Average brightness of the lights that are on (0 when everything is off).
