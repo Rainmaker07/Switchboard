@@ -26,7 +26,7 @@
 		<true/>
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Switchboard talks to your Philips Hue Bridge on your home network to show and control your lights.</string>
+	<string>Switchboard talks to your Philips Hue Bridge and your Smart Life lights on your home network so they respond instantly.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

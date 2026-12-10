@@ -15,9 +15,13 @@
 		4F6A9BAD5044D08F070EFCFD /* TuyaClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 489FF98FA2D90E5D53D19B36 /* TuyaClient.swift */; };
 		52385DCD7E9BC8F4DD4EADE9 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4789F9B789E3FAFD57B1184 /* HomeView.swift */; };
 		5E4605CEF6D5B4F27EC4C108 /* HueClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3967085499B4BAFC0BB6ED90 /* HueClient.swift */; };
+		81BAB2808DBE1A206FCEB4FD /* TuyaLocalIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9561DD660467B8BA83C5D8C0 /* TuyaLocalIO.swift */; };
+		879AB5082C6D81ABD1315C34 /* TuyaLocalProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE2573B49F8C72CCD3432B73 /* TuyaLocalProtocol.swift */; };
+		8E64DF97E12E20BF1122F0F4 /* TuyaLocalHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE7FD47B4491625BABEA1D16 /* TuyaLocalHub.swift */; };
 		952D8ACBF693A407ED2325E9 /* LightView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF98E561B6A65085E62A0A78 /* LightView.swift */; };
 		AF9B893A02D10DE61143B58C /* SwitchboardApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90E6556C95718A4512486AF9 /* SwitchboardApp.swift */; };
 		C57F86B2656641E88F9F8D9A /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18DC80A99418FAFB686A5187 /* Keychain.swift */; };
+		C6BF73DD0B996B43190C1551 /* TuyaLocalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F8F59D771E9CBD4F4B7F76 /* TuyaLocalTests.swift */; };
 		CFFA7415021CF2275B38B053 /* TuyaSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C93CD3586A266E5EBA27575C /* TuyaSetupView.swift */; };
 		D3AD6E5EAE06D601C11C8ACD /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1CF3B505B9C15B45F1D2D1 /* RootView.swift */; };
 		D6DEF1DD71D1309DD7B511C3 /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23CCDE42D9FF9C5723547A09 /* SetupView.swift */; };
@@ -59,11 +63,13 @@
 		489FF98FA2D90E5D53D19B36 /* TuyaClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaClient.swift; sourceTree = "<group>"; };
 		4927613CA694BC9F390CFA5E /* RoomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomView.swift; sourceTree = "<group>"; };
 		5FD327F1CD778E5D83AA76A4 /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
+		60F8F59D771E9CBD4F4B7F76 /* TuyaLocalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaLocalTests.swift; sourceTree = "<group>"; };
 		738C35C3F59A8F18EB192FFB /* DemoData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoData.swift; sourceTree = "<group>"; };
 		7F9DDCF1DE8BFB34EA2E5A52 /* SwitchboardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwitchboardTests.swift; sourceTree = "<group>"; };
 		8A1CF3B505B9C15B45F1D2D1 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		90E6556C95718A4512486AF9 /* SwitchboardApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwitchboardApp.swift; sourceTree = "<group>"; };
 		91EA732BBFDE52F306868A9C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		9561DD660467B8BA83C5D8C0 /* TuyaLocalIO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaLocalIO.swift; sourceTree = "<group>"; };
 		9F3B1EAE976DDC25F3C57B40 /* TuyaMapping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaMapping.swift; sourceTree = "<group>"; };
 		BF49656E31E00F535E0CB517 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		C8781AEB3B414B2AC95FD82C /* TuyaClimate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaClimate.swift; sourceTree = "<group>"; };
@@ -73,8 +79,10 @@
 		CFEDAA11780B152562D4240A /* DevicesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicesView.swift; sourceTree = "<group>"; };
 		E0E64F01041837B763125FAE /* ColorMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorMath.swift; sourceTree = "<group>"; };
 		E4789F9B789E3FAFD57B1184 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		EE7FD47B4491625BABEA1D16 /* TuyaLocalHub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaLocalHub.swift; sourceTree = "<group>"; };
 		F5AEA8ABFB9E4FB7596DA695 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		FAD1053C736BD0D475E3F7DC /* HomeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeStore.swift; sourceTree = "<group>"; };
+		FE2573B49F8C72CCD3432B73 /* TuyaLocalProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaLocalProtocol.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -123,6 +131,7 @@
 			isa = PBXGroup;
 			children = (
 				7F9DDCF1DE8BFB34EA2E5A52 /* SwitchboardTests.swift */,
+				60F8F59D771E9CBD4F4B7F76 /* TuyaLocalTests.swift */,
 			);
 			path = SwitchboardTests;
 			sourceTree = "<group>";
@@ -132,6 +141,9 @@
 			children = (
 				489FF98FA2D90E5D53D19B36 /* TuyaClient.swift */,
 				C8781AEB3B414B2AC95FD82C /* TuyaClimate.swift */,
+				EE7FD47B4491625BABEA1D16 /* TuyaLocalHub.swift */,
+				9561DD660467B8BA83C5D8C0 /* TuyaLocalIO.swift */,
+				FE2573B49F8C72CCD3432B73 /* TuyaLocalProtocol.swift */,
 				9F3B1EAE976DDC25F3C57B40 /* TuyaMapping.swift */,
 			);
 			path = Tuya;
@@ -299,6 +311,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				03067EBFBC4308BEEF667B32 /* SwitchboardTests.swift in Sources */,
+				C6BF73DD0B996B43190C1551 /* TuyaLocalTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -323,6 +336,9 @@
 				E826485CA77D0E4BB839211A /* Theme.swift in Sources */,
 				4F6A9BAD5044D08F070EFCFD /* TuyaClient.swift in Sources */,
 				D8141530670C15FA9C68ABFB /* TuyaClimate.swift in Sources */,
+				8E64DF97E12E20BF1122F0F4 /* TuyaLocalHub.swift in Sources */,
+				81BAB2808DBE1A206FCEB4FD /* TuyaLocalIO.swift in Sources */,
+				879AB5082C6D81ABD1315C34 /* TuyaLocalProtocol.swift in Sources */,
 				EFE19B1A5D2B0C2ED82FFAE1 /* TuyaMapping.swift in Sources */,
 				CFFA7415021CF2275B38B053 /* TuyaSetupView.swift in Sources */,
 			);
@@ -446,7 +462,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -459,7 +475,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.3.1;
+				MARKETING_VERSION = 0.4.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -538,7 +554,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -557,7 +573,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.3.1;
+				MARKETING_VERSION = 0.4.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
