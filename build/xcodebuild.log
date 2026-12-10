@@ -1,0 +1,997 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild test -project Switchboard.xcodeproj -scheme Switchboard -destination "platform=iOS Simulator,name=iPhone 16 Pro" -resultBundlePath build/Test.xcresult CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Writing result bundle at path:
+	/Users/runner/work/Switchboard/Switchboard/build/Test.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:C63527D5-E40A-4625-BBF1-1DD8637CF522, OS:26.2, name:iPhone 16 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:C63527D5-E40A-4625-BBF1-1DD8637CF522, OS:26.2, name:iPhone 16 Pro }
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (3 targets)
+    Target 'SwitchboardUITests' in project 'Switchboard'
+        ➜ Explicit dependency on target 'Switchboard' in project 'Switchboard'
+    Target 'SwitchboardTests' in project 'Switchboard'
+        ➜ Explicit dependency on target 'Switchboard' in project 'Switchboard'
+    Target 'Switchboard' in project 'Switchboard' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/Switchboard/Switchboard/Switchboard/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+Build description signature: 6bd2ff347130b2ac114220aef9312221
+Build description path: /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/XCBuildData/6bd2ff347130b2ac114220aef9312221.xcbuilddata
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products
+    cd /Users/runner/work/Switchboard/Switchboard/Switchboard.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex
+    cd /Users/runner/work/Switchboard/Switchboard/Switchboard.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex
+
+ClangStatCache /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+    cd /Users/runner/work/Switchboard/Switchboard/Switchboard.xcodeproj
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -o /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard-6c0b3aa07368cf31d6fd91d90947ec6e-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/runner/work/Switchboard/Switchboard/Switchboard.xcodeproj
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard-6c0b3aa07368cf31d6fd91d90947ec6e-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator
+    cd /Users/runner/work/Switchboard/Switchboard/Switchboard.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/runner/work/Switchboard/Switchboard/Switchboard.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/empty-SwitchboardTests.plist (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/empty-SwitchboardTests.plist
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests.hmap (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/empty-SwitchboardUITests.plist (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/empty-SwitchboardUITests.plist
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests.hmap (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests.DependencyStaticMetadataFileList (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests.DependencyMetadataFileList (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-project-headers.hmap (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-own-target-headers.hmap (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-generated-files.hmap (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-all-target-headers.hmap (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-all-non-framework-target-headers.hmap (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/ProductTypeInfoPlistAdditions.plist (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/ProductTypeInfoPlistAdditions.plist
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests_const_extract_protocols.json (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.SwiftFileList (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.SwiftConstValuesFileList (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.LinkFileList (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests-OutputFileMap.json (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests.DependencyStaticMetadataFileList (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests.DependencyMetadataFileList (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-project-headers.hmap (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-own-target-headers.hmap (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-generated-files.hmap (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-all-target-headers.hmap (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-all-non-framework-target-headers.hmap (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests_const_extract_protocols.json (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.SwiftFileList (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.SwiftConstValuesFileList (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.LinkFileList (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests-OutputFileMap.json (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard.hmap (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard.DependencyStaticMetadataFileList (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard.DependencyMetadataFileList (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-project-headers.hmap (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-own-target-headers.hmap (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-generated-files.hmap (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-all-target-headers.hmap (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-all-non-framework-target-headers.hmap (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-DebugDylibPath-normal-arm64.txt (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-DebugDylibInstallName-normal-arm64.txt (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-DebugDylibInstallName-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard_const_extract_protocols.json (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.SwiftFileList (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.SwiftConstValuesFileList (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.LinkFileList (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard-OutputFileMap.json (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard-OutputFileMap.json
+
+MkDir /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /bin/mkdir -p /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest
+
+MkDir /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /bin/mkdir -p /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest
+
+MkDir /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /bin/mkdir -p /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns
+
+MkDir /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /bin/mkdir -p /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks
+
+MkDir /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /bin/mkdir -p /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app
+
+Ld /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/__preview.dylib normal (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -O0 -L/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -F/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -install_name @rpath/Switchboard.debug.dylib -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard_dependency_info.dat -o /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/__preview.dylib
+
+MkDir /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_output/unthinned (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /bin/mkdir -p /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_output/unthinned
+
+MkDir /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_output/thinned (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /bin/mkdir -p /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_output/thinned
+
+GenerateAssetSymbols /Users/runner/work/Switchboard/Switchboard/Switchboard/Assets.xcassets (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/Switchboard/Switchboard/Switchboard/Assets.xcassets --compile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_dependencies --output-partial-info-plist /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_generated_info.plist --app-icon AppIcon --alternate-app-icon Lumen --alternate-app-icon Switch --alternate-app-icon Orbit --alternate-app-icon Haven --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --minimum-deployment-target 17.0 --platform iphonesimulator --bundle-identifier app.switchboards.Switchboard --generate-swift-asset-symbol-extensions NO --generate-swift-asset-symbols /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks/libXCTestSwiftSupport.dylib /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks/libXCTestBundleInject.dylib /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks/XCUnit.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks/XCUIAutomation.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks/XCTestSupport.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks/XCTestCore.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks/XCTest.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks/Testing.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks
+
+CompileAssetCatalogVariant thinned /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app /Users/runner/work/Switchboard/Switchboard/Switchboard/Assets.xcassets (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/Switchboard/Switchboard/Switchboard/Assets.xcassets --compile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --alternate-app-icon Lumen --alternate-app-icon Switch --alternate-app-icon Orbit --alternate-app-icon Haven --compress-pngs --enable-on-demand-resources YES --filter-for-thinning-device-configuration iPhone17,1 --filter-for-device-os-version 26.2 --development-region en --target-device iphone --minimum-deployment-target 17.0 --platform iphonesimulator
+/* com.apple.actool.compilation-results */
+/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_output/thinned/AppIcon60x60@2x.png
+/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_output/thinned/AppIcon76x76@2x~ipad.png
+/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_output/thinned/Assets.car
+
+
+SwiftDriver Switchboard normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Switchboard -Onone -enforce-exclusivity\=checked @/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Index.noindex/DataStore -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -F /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard-Swift.h -working-directory /Users/runner/work/Switchboard/Switchboard -experimental-emit-module-separately -disable-cmo
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Switchboard (in target 'Switchboard' from project 'Switchboard')
+EmitSwiftModule normal arm64 (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 Compiling\ ColorMath.swift,\ Components.swift,\ DemoData.swift,\ DevicesView.swift,\ HomeStore.swift,\ HomeView.swift,\ HueClient.swift,\ Keychain.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Model/ColorMath.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Views/Components.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Store/DemoData.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Views/DevicesView.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Store/HomeStore.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Views/HomeView.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Hue/HueClient.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Hue/Keychain.swift (in target 'Switchboard' from project 'Switchboard')
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Model/ColorMath.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Views/Components.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Store/DemoData.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Views/DevicesView.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Store/HomeStore.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Views/HomeView.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Hue/HueClient.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Hue/Keychain.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 Compiling\ TuyaClimate.swift,\ TuyaLocalHub.swift,\ TuyaLocalIO.swift,\ TuyaLocalProtocol.swift,\ TuyaMapping.swift,\ TuyaSetupView.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Tuya/TuyaClimate.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Tuya/TuyaLocalHub.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Tuya/TuyaLocalIO.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Tuya/TuyaLocalProtocol.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Tuya/TuyaMapping.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Views/TuyaSetupView.swift /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Switchboard' from project 'Switchboard')
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Tuya/TuyaClimate.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Tuya/TuyaLocalHub.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Tuya/TuyaLocalIO.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Tuya/TuyaLocalProtocol.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Tuya/TuyaMapping.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Views/TuyaSetupView.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+LinkAssetCatalog /Users/runner/work/Switchboard/Switchboard/Switchboard/Assets.xcassets (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-linkAssetCatalog --thinned /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app --plist-output /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/AppIcon76x76@2x~ipad.png (in target 'Switchboard' from project 'Switchboard')
+note: Emplaced /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/AppIcon60x60@2x.png (in target 'Switchboard' from project 'Switchboard')
+note: Emplaced /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Assets.car (in target 'Switchboard' from project 'Switchboard')
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for Switchboard (in target 'Switchboard' from project 'Switchboard')
+
+SwiftDriver\ Compilation\ Requirements Switchboard normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Switchboard -Onone -enforce-exclusivity\=checked @/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Index.noindex/DataStore -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -F /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard-Swift.h -working-directory /Users/runner/work/Switchboard/Switchboard -experimental-emit-module-separately -disable-cmo
+
+ProcessInfoPlistFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Info.plist /Users/runner/work/Switchboard/Switchboard/Switchboard/Info.plist (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-infoPlistUtility /Users/runner/work/Switchboard/Switchboard/Switchboard/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/assetcatalog_generated_info.plist -o /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Info.plist
+
+SwiftMergeGeneratedHeaders /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/DerivedSources/Switchboard-Swift.h /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard-Swift.h (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard-Swift.h -o /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/DerivedSources/Switchboard-Swift.h
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.swiftmodule (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.swiftmodule /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.swiftdoc (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.swiftdoc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.abi.json (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.abi.json /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.swiftsourceinfo (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.swiftsourceinfo /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftCompile normal arm64 Compiling\ LightView.swift,\ Models.swift,\ RoomView.swift,\ RootView.swift,\ SetupView.swift,\ SwitchboardApp.swift,\ Theme.swift,\ TuyaClient.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Views/LightView.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Model/Models.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Views/RoomView.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Views/RootView.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Views/SetupView.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/SwitchboardApp.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Views/Theme.swift /Users/runner/work/Switchboard/Switchboard/Switchboard/Tuya/TuyaClient.swift (in target 'Switchboard' from project 'Switchboard')
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Views/LightView.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Model/Models.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Views/RoomView.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Views/RootView.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Views/SetupView.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/SwitchboardApp.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Views/Theme.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/Switchboard/Tuya/TuyaClient.swift (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling LightView.swift, Models.swift, RoomView.swift, RootView.swift, SetupView.swift, SwitchboardApp.swift, Theme.swift, TuyaClient.swift (in target 'Switchboard' from project 'Switchboard')
+
+SwiftDriver SwitchboardUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name SwitchboardUITests -Onone -enforce-exclusivity\=checked @/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Index.noindex/DataStore -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests-Swift.h -working-directory /Users/runner/work/Switchboard/Switchboard -experimental-emit-module-separately -disable-cmo
+
+SwiftDriver SwitchboardTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name SwitchboardTests -Onone -enforce-exclusivity\=checked @/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Index.noindex/DataStore -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests-Swift.h -working-directory /Users/runner/work/Switchboard/Switchboard -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling TuyaClimate.swift, TuyaLocalHub.swift, TuyaLocalIO.swift, TuyaLocalProtocol.swift, TuyaMapping.swift, TuyaSetupView.swift, GeneratedAssetSymbols.swift (in target 'Switchboard' from project 'Switchboard')
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ SwitchboardUITests (in target 'SwitchboardUITests' from project 'Switchboard')
+
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/SwitchboardUITests/ScreenshotTests.swift (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ SwitchboardTests (in target 'SwitchboardTests' from project 'Switchboard')
+EmitSwiftModule normal arm64 (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftCompile normal arm64 Compiling\ ScreenshotTests.swift /Users/runner/work/Switchboard/Switchboard/SwitchboardUITests/ScreenshotTests.swift (in target 'SwitchboardUITests' from project 'Switchboard')
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/SwitchboardUITests/ScreenshotTests.swift (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling ColorMath.swift, Components.swift, DemoData.swift, DevicesView.swift, HomeStore.swift, HomeView.swift, HueClient.swift, Keychain.swift (in target 'Switchboard' from project 'Switchboard')
+
+SwiftCompile normal arm64 Compiling\ SwitchboardTests.swift /Users/runner/work/Switchboard/Switchboard/SwitchboardTests/SwitchboardTests.swift (in target 'SwitchboardTests' from project 'Switchboard')
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/SwitchboardTests/SwitchboardTests.swift (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for SwitchboardUITests (in target 'SwitchboardUITests' from project 'Switchboard')
+
+SwiftDriver\ Compilation\ Requirements SwitchboardUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name SwitchboardUITests -Onone -enforce-exclusivity\=checked @/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Index.noindex/DataStore -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests-Swift.h -working-directory /Users/runner/work/Switchboard/Switchboard -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for SwitchboardTests (in target 'SwitchboardTests' from project 'Switchboard')
+
+SwiftCompile normal arm64 Compiling\ TuyaLocalTests.swift /Users/runner/work/Switchboard/Switchboard/SwitchboardTests/TuyaLocalTests.swift (in target 'SwitchboardTests' from project 'Switchboard')
+SwiftCompile normal arm64 /Users/runner/work/Switchboard/Switchboard/SwitchboardTests/TuyaLocalTests.swift (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    
+
+SwiftMergeGeneratedHeaders /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/DerivedSources/SwitchboardUITests-Swift.h /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests-Swift.h (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests-Swift.h -o /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/DerivedSources/SwitchboardUITests-Swift.h
+
+SwiftDriverJobDiscovery normal arm64 Compiling ScreenshotTests.swift (in target 'SwitchboardUITests' from project 'Switchboard')
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.swiftmodule (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.swiftmodule /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.swiftdoc (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.swiftdoc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.abi.json (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.abi.json /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.swiftsourceinfo (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.swiftsourceinfo /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriver\ Compilation\ Requirements SwitchboardTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name SwitchboardTests -Onone -enforce-exclusivity\=checked @/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Index.noindex/DataStore -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests-Swift.h -working-directory /Users/runner/work/Switchboard/Switchboard -experimental-emit-module-separately -disable-cmo
+
+SwiftDriver\ Compilation SwitchboardUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name SwitchboardUITests -Onone -enforce-exclusivity\=checked @/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Index.noindex/DataStore -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests-Swift.h -working-directory /Users/runner/work/Switchboard/Switchboard -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/DerivedSources/SwitchboardTests-Swift.h /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests-Swift.h (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests-Swift.h -o /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/DerivedSources/SwitchboardTests-Swift.h
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.swiftmodule (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.swiftmodule /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.swiftdoc (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.swiftdoc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardTests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.abi.json (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.abi.json /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.swiftsourceinfo (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.swiftsourceinfo /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriver\ Compilation Switchboard normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Switchboard -Onone -enforce-exclusivity\=checked @/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Index.noindex/DataStore -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -F /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard-Swift.h -working-directory /Users/runner/work/Switchboard/Switchboard -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Switchboard.debug.dylib normal (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -O0 -L/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -F/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -filelist /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.LinkFileList -install_name @rpath/Switchboard.debug.dylib -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.swiftmodule -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -o /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Switchboard.debug.dylib
+
+SwiftDriverJobDiscovery normal arm64 Compiling SwitchboardTests.swift (in target 'SwitchboardTests' from project 'Switchboard')
+
+ConstructStubExecutorLinkFileList /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-ExecutorLinkFileList-normal-arm64.txt (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    construct-stub-executor-link-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Switchboard.debug.dylib /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'Switchboard' from project 'Switchboard')
+
+Ld /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Switchboard normal (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -O0 -L/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -F/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard-ExecutorLinkFileList-normal-arm64.txt /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Switchboard.debug.dylib -o /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Switchboard
+
+ExtractAppIntentsMetadata (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name Switchboard --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 17.0 --bundle-identifier app.switchboards.Switchboard --output /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Switchboard --dependency-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard_dependency_info.dat --stringsdata-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.SwiftFileList --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard.DependencyMetadataFileList --static-metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Objects-normal/arm64/Switchboard.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-10 14:02:21.914 appintentsmetadataprocessor[3419:13416] Starting appintentsmetadataprocessor export
+2026-12-10 14:02:21.923 appintentsmetadataprocessor[3419:13416] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Switchboard.debug.dylib --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/SystemExtensions --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+AppIntentsSSUTraining (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Info.plist --temp-dir-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/ssu --bundle-id app.switchboards.Switchboard --product-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app --extracted-metadata-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Metadata.appintents --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/Switchboard.build/Switchboard.DependencyMetadataFileList --archive-ssu-assets
+2026-12-10 14:02:21.974 appintentsnltrainingprocessor[3435:13452] Parsing options for appintentsnltrainingprocessor
+2026-12-10 14:02:21.976 appintentsnltrainingprocessor[3435:13452] No AppShortcuts found - Skipping.
+
+SwiftDriverJobDiscovery normal arm64 Compiling TuyaLocalTests.swift (in target 'SwitchboardTests' from project 'Switchboard')
+
+SwiftDriver\ Compilation SwitchboardTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name SwitchboardTests -Onone -enforce-exclusivity\=checked @/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Index.noindex/DataStore -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests-Swift.h -working-directory /Users/runner/work/Switchboard/Switchboard -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest/SwitchboardTests normal (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -bundle -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -O0 -L/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -filelist /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.LinkFileList -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -bundle_loader /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Switchboard -Xlinker -object_path_lto -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.swiftmodule -framework XCTest -lXCTestSwiftSupport /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/Switchboard.debug.dylib -o /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest/SwitchboardTests
+
+ProcessInfoPlistFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest/Info.plist /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/empty-SwitchboardTests.plist (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-infoPlistUtility /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/empty-SwitchboardTests.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -format binary -platform iphonesimulator -o /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest/Info.plist
+
+ExtractAppIntentsMetadata (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name SwitchboardTests --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 17.0 --bundle-identifier app.switchboards.SwitchboardTests --output /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest/SwitchboardTests --dependency-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests_dependency_info.dat --stringsdata-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.SwiftFileList --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/Objects-normal/arm64/SwitchboardTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-10 14:02:22.406 appintentsmetadataprocessor[3459:13516] Starting appintentsmetadataprocessor export
+2026-12-10 14:02:22.409 appintentsmetadataprocessor[3459:13516] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest/SwitchboardTests --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest/Frameworks --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest/PlugIns --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest/SystemExtensions --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+AppIntentsSSUTraining (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest/Info.plist --temp-dir-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/ssu --bundle-id app.switchboards.SwitchboardTests --product-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest --extracted-metadata-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest/Metadata.appintents --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardTests.build/SwitchboardTests.DependencyMetadataFileList --archive-ssu-assets
+2026-12-10 14:02:22.435 appintentsnltrainingprocessor[3460:13517] Parsing options for appintentsnltrainingprocessor
+2026-12-10 14:02:22.436 appintentsnltrainingprocessor[3460:13517] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest
+
+Touch /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest (in target 'SwitchboardTests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /usr/bin/touch -c /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app/PlugIns/SwitchboardTests.xctest
+
+RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app
+
+Validate /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-validationUtility /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app -infoplist-subpath Info.plist
+
+Touch /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app (in target 'Switchboard' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /usr/bin/touch -c /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/Switchboard.app
+
+Ld /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest/SwitchboardUITests normal (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -bundle -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -O0 -L/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -filelist /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.LinkFileList -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.swiftmodule -framework XCTest -lXCTestSwiftSupport -o /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest/SwitchboardUITests
+
+ProcessInfoPlistFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest/Info.plist /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/empty-SwitchboardUITests.plist (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-infoPlistUtility /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/empty-SwitchboardUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/ProductTypeInfoPlistAdditions.plist -o /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest/Info.plist
+
+ExtractAppIntentsMetadata (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name SwitchboardUITests --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 17.0 --bundle-identifier app.switchboards.SwitchboardUITests --output /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest/SwitchboardUITests --dependency-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests_dependency_info.dat --stringsdata-file /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.SwiftFileList --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/Objects-normal/arm64/SwitchboardUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-10 14:02:22.687 appintentsmetadataprocessor[3480:13565] Starting appintentsmetadataprocessor export
+2026-12-10 14:02:22.688 appintentsmetadataprocessor[3480:13565] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest/SwitchboardUITests --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest/Frameworks --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest/PlugIns --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest/SystemExtensions --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+AppIntentsSSUTraining (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest/Info.plist --temp-dir-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/ssu --bundle-id app.switchboards.SwitchboardUITests --product-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest --extracted-metadata-path /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest/Metadata.appintents --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Intermediates.noindex/Switchboard.build/Debug-iphonesimulator/SwitchboardUITests.build/SwitchboardUITests.DependencyMetadataFileList --archive-ssu-assets
+2026-12-10 14:02:22.709 appintentsnltrainingprocessor[3485:13572] Parsing options for appintentsnltrainingprocessor
+2026-12-10 14:02:22.710 appintentsnltrainingprocessor[3485:13572] No AppShortcuts found - Skipping.
+
+MkDir /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /bin/mkdir -p /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app
+
+CopyPlistFile /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/Info.plist /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME SwitchboardUITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER app.switchboards.SwitchboardUITests.xctrunner --macro-expansion TESTPRODUCTNAME SwitchboardUITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER app.switchboards.SwitchboardUITests --copy-value UIDeviceFamily /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest/Info.plist --outdir /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app -- /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PkgInfo /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app
+
+CopyAndPreserveArchs /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/SwitchboardUITests-Runner (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/XCTRunner -output /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/SwitchboardUITests-Runner -extract arm64
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/Frameworks/libXCTestSwiftSupport.dylib /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/Frameworks
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/Frameworks/XCUnit.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/Frameworks
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/Frameworks/XCUIAutomation.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/Frameworks
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/Frameworks/XCTestSupport.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/Frameworks
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/Frameworks/XCTestCore.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/Frameworks
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/Frameworks/XCTest.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/Frameworks
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/Frameworks
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/Frameworks/Testing.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/Frameworks
+
+RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    builtin-RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest
+
+Touch /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest (in target 'SwitchboardUITests' from project 'Switchboard')
+    cd /Users/runner/work/Switchboard/Switchboard
+    /usr/bin/touch -c /Users/runner/Library/Developer/Xcode/DerivedData/Switchboard-bglzxfmucswfuefjjwiccxpsyntl/Build/Products/Debug-iphonesimulator/SwitchboardUITests-Runner.app/PlugIns/SwitchboardUITests.xctest
+
+Test Suite 'All tests' started at 2026-12-10 14:04:53.360.
+Test Suite 'SwitchboardTests.xctest' started at 2026-12-10 14:04:53.361.
+Test Suite 'AppIconTests' started at 2026-12-10 14:04:53.361.
+Test Case '-[SwitchboardTests.AppIconTests testAlternateIconsAreDeclared]' started.
+Test Case '-[SwitchboardTests.AppIconTests testAlternateIconsAreDeclared]' passed (0.004 seconds).
+Test Case '-[SwitchboardTests.AppIconTests testPreviewImagesExist]' started.
+Test Case '-[SwitchboardTests.AppIconTests testPreviewImagesExist]' passed (0.033 seconds).
+Test Suite 'AppIconTests' passed at 2026-12-10 14:04:53.399.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.037 (0.038) seconds
+Test Suite 'ClimateTests' started at 2026-12-10 14:04:53.399.
+Test Case '-[SwitchboardTests.ClimateTests testAirConditionerIsClimateNotLight]' started.
+Test Case '-[SwitchboardTests.ClimateTests testAirConditionerIsClimateNotLight]' passed (0.125 seconds).
+Test Case '-[SwitchboardTests.ClimateTests testDemoAirConditionerControls]' started.
+Test Case '-[SwitchboardTests.ClimateTests testDemoAirConditionerControls]' passed (0.002 seconds).
+Test Case '-[SwitchboardTests.ClimateTests testSpecificationOverridesDefaults]' started.
+Test Case '-[SwitchboardTests.ClimateTests testSpecificationOverridesDefaults]' passed (0.006 seconds).
+Test Suite 'ClimateTests' passed at 2026-12-10 14:04:53.533.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.133 (0.134) seconds
+Test Suite 'ColorMathTests' started at 2026-12-10 14:04:53.533.
+Test Case '-[SwitchboardTests.ColorMathTests testRGBToXYAndBackKeepsHue]' started.
+Test Case '-[SwitchboardTests.ColorMathTests testRGBToXYAndBackKeepsHue]' passed (0.001 seconds).
+Test Case '-[SwitchboardTests.ColorMathTests testWhitePointIsNeutral]' started.
+Test Case '-[SwitchboardTests.ColorMathTests testWhitePointIsNeutral]' passed (0.002 seconds).
+Test Suite 'ColorMathTests' passed at 2026-12-10 14:04:53.687.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.154) seconds
+Test Suite 'HueDecodingTests' started at 2026-12-10 14:04:53.688.
+Test Case '-[SwitchboardTests.HueDecodingTests testSnapshotJoinsLightsToRooms]' started.
+Test Case '-[SwitchboardTests.HueDecodingTests testSnapshotJoinsLightsToRooms]' passed (0.017 seconds).
+Test Suite 'HueDecodingTests' passed at 2026-12-10 14:04:53.706.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.017 (0.018) seconds
+Test Suite 'StoreTests' started at 2026-12-10 14:04:53.706.
+Test Case '-[SwitchboardTests.StoreTests testRoomBrightnessNeverZero]' started.
+Test Case '-[SwitchboardTests.StoreTests testRoomBrightnessNeverZero]' passed (0.395 seconds).
+Test Case '-[SwitchboardTests.StoreTests testRoomToggleUpdatesAllLights]' started.
+Test Case '-[SwitchboardTests.StoreTests testRoomToggleUpdatesAllLights]' passed (0.001 seconds).
+Test Suite 'StoreTests' passed at 2026-12-10 14:04:54.101.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.395 (0.396) seconds
+Test Suite 'TuyaDeviceMergeTests' started at 2026-12-10 14:04:54.102.
+Test Case '-[SwitchboardTests.TuyaDeviceMergeTests testDecodesLocalKeyAndMergesReadings]' started.
+Test Case '-[SwitchboardTests.TuyaDeviceMergeTests testDecodesLocalKeyAndMergesReadings]' passed (0.001 seconds).
+Test Suite 'TuyaDeviceMergeTests' passed at 2026-12-10 14:04:54.103.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'TuyaLocalHubTests' started at 2026-12-10 14:04:54.103.
+Test Case '-[SwitchboardTests.TuyaLocalHubTests testDevicesWithoutLocalKeyAreIgnored]' started.
+Test Case '-[SwitchboardTests.TuyaLocalHubTests testDevicesWithoutLocalKeyAreIgnored]' passed (0.002 seconds).
+Test Case '-[SwitchboardTests.TuyaLocalHubTests testLocalConversationV33]' started.
+Test Case '-[SwitchboardTests.TuyaLocalHubTests testLocalConversationV33]' passed (0.178 seconds).
+Test Case '-[SwitchboardTests.TuyaLocalHubTests testLocalConversationV34]' started.
+Test Case '-[SwitchboardTests.TuyaLocalHubTests testLocalConversationV34]' passed (0.157 seconds).
+Test Case '-[SwitchboardTests.TuyaLocalHubTests testSendFallsBackWhenDeviceUnreachable]' started.
+Test Case '-[SwitchboardTests.TuyaLocalHubTests testSendFallsBackWhenDeviceUnreachable]' passed (0.002 seconds).
+Test Case '-[SwitchboardTests.TuyaLocalHubTests testUnknownCodeIsNotSentLocally]' started.
+Test Case '-[SwitchboardTests.TuyaLocalHubTests testUnknownCodeIsNotSentLocally]' passed (4.753 seconds).
+Test Suite 'TuyaLocalHubTests' passed at 2026-12-10 14:04:59.360.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 5.092 (5.257) seconds
+Test Suite 'TuyaLocalProtocolTests' started at 2026-12-10 14:04:59.360.
+Test Case '-[SwitchboardTests.TuyaLocalProtocolTests testAESKnownAnswer]' started.
+Test Case '-[SwitchboardTests.TuyaLocalProtocolTests testAESKnownAnswer]' passed (0.001 seconds).
+Test Case '-[SwitchboardTests.TuyaLocalProtocolTests testCRC32CheckValue]' started.
+Test Case '-[SwitchboardTests.TuyaLocalProtocolTests testCRC32CheckValue]' passed (0.001 seconds).
+Test Case '-[SwitchboardTests.TuyaLocalProtocolTests testFrameRoundTripV33]' started.
+Test Case '-[SwitchboardTests.TuyaLocalProtocolTests testFrameRoundTripV33]' passed (0.002 seconds).
+Test Case '-[SwitchboardTests.TuyaLocalProtocolTests testFrameRoundTripV34]' started.
+Test Case '-[SwitchboardTests.TuyaLocalProtocolTests testFrameRoundTripV34]' passed (0.001 seconds).
+Test Case '-[SwitchboardTests.TuyaLocalProtocolTests testPaddedRoundTrip]' started.
+Test Case '-[SwitchboardTests.TuyaLocalProtocolTests testPaddedRoundTrip]' passed (0.001 seconds).
+Test Case '-[SwitchboardTests.TuyaLocalProtocolTests testParsesDiscoveryBroadcast]' started.
+Test Case '-[SwitchboardTests.TuyaLocalProtocolTests testParsesDiscoveryBroadcast]' passed (0.002 seconds).
+Test Case '-[SwitchboardTests.TuyaLocalProtocolTests testReturnCodeIsSplitOff]' started.
+Test Case '-[SwitchboardTests.TuyaLocalProtocolTests testReturnCodeIsSplitOff]' passed (0.001 seconds).
+Test Case '-[SwitchboardTests.TuyaLocalProtocolTests testSessionKeyIsXorEncrypted]' started.
+Test Case '-[SwitchboardTests.TuyaLocalProtocolTests testSessionKeyIsXorEncrypted]' passed (0.613 seconds).
+Test Suite 'TuyaLocalProtocolTests' passed at 2026-12-10 14:05:00.138.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.621 (0.778) seconds
+Test Suite 'TuyaTests' started at 2026-12-10 14:05:00.138.
+Test Case '-[SwitchboardTests.TuyaTests testCeilingFanLightUsesLightSwitchAndLargeRanges]' started.
+Test Case '-[SwitchboardTests.TuyaTests testCeilingFanLightUsesLightSwitchAndLargeRanges]' passed (0.002 seconds).
+Test Case '-[SwitchboardTests.TuyaTests testColourCommandBodyCanBeStringEncoded]' started.
+Test Case '-[SwitchboardTests.TuyaTests testColourCommandBodyCanBeStringEncoded]' passed (0.001 seconds).
+Test Case '-[SwitchboardTests.TuyaTests testColourDeviceMapsToLight]' started.
+Test Case '-[SwitchboardTests.TuyaTests testColourDeviceMapsToLight]' passed (0.084 seconds).
+Test Case '-[SwitchboardTests.TuyaTests testDemoHasTuyaRoomAndRoomToggleAffectsIt]' started.
+Test Case '-[SwitchboardTests.TuyaTests testDemoHasTuyaRoomAndRoomToggleAffectsIt]' passed (0.002 seconds).
+Test Case '-[SwitchboardTests.TuyaTests testNonLightIsIgnored]' started.
+Test Case '-[SwitchboardTests.TuyaTests testNonLightIsIgnored]' passed (0.001 seconds).
+Test Case '-[SwitchboardTests.TuyaTests testSignatureMatchesReference]' started.
+Test Case '-[SwitchboardTests.TuyaTests testSignatureMatchesReference]' passed (0.003 seconds).
+Test Case '-[SwitchboardTests.TuyaTests testWhiteDeviceBrightnessAndCommands]' started.
+Test Case '-[SwitchboardTests.TuyaTests testWhiteDeviceBrightnessAndCommands]' passed (0.001 seconds).
+Test Suite 'TuyaTests' passed at 2026-12-10 14:05:02.154.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.095 (2.016) seconds
+Test Suite 'SwitchboardTests.xctest' passed at 2026-12-10 14:05:02.155.
+	 Executed 31 tests, with 0 failures (0 unexpected) in 6.393 (8.794) seconds
+Test Suite 'All tests' passed at 2026-12-10 14:05:02.156.
+	 Executed 31 tests, with 0 failures (0 unexpected) in 6.393 (8.796) seconds
+2026-12-10 14:05:42.904532+0000 Switchboard[4800:20311] [Default] Xcode took 40.74 seconds to acknowledge that testing finished.
+2026-12-10 14:05:54.601383+0000 SwitchboardUITests-Runner[5655:22436] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-10 14:05:54.615747+0000 SwitchboardUITests-Runner[5655:22436] [Default] Running tests...
+2026-12-10 14:05:54.686981+0000 SwitchboardUITests-Runner[5655:22506] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-10 14:05:54.765530+0000 SwitchboardUITests-Runner[5655:22506] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-10 14:06:12.367.
+Test Suite 'SwitchboardUITests.xctest' started at 2026-12-10 14:06:12.368.
+Test Suite 'ScreenshotTests' started at 2026-12-10 14:06:12.369.
+Test Case '-[SwitchboardUITests.ScreenshotTests testSwitchAppIcon]' started.
+    t =     0.00s Start Test at 2026-12-10 14:06:12.370
+    t =     1.40s Set Up
+    t =     1.42s     Open app.switchboards.Switchboard
+    t =     1.42s         Launch app.switchboards.Switchboard
+    t =     3.82s             Setting up automation session
+    t =     5.78s             Wait for app.switchboards.Switchboard to idle
+    t =     8.79s Tap "Settings" Button
+    t =     8.83s     Wait for app.switchboards.Switchboard to idle
+    t =     8.85s     Find the "Settings" Button
+    t =     9.92s     Check for interrupting elements affecting "Settings" Button
+    t =    10.16s     Synthesize event
+    t =    10.91s     Wait for app.switchboards.Switchboard to idle
+    t =    11.47s Waiting 10.0s for "Icon Lumen" Button to exist
+    t =    12.54s     Checking `Expect predicate `existsNoRetry == 1` for object "Icon Lumen" Button`
+    t =    12.54s         Checking existence of `"Icon Lumen" Button`
+    t =    12.61s Tap "Icon Lumen" Button
+    t =    12.61s     Wait for app.switchboards.Switchboard to idle
+    t =    12.61s     Find the "Icon Lumen" Button
+    t =    12.65s     Check for interrupting elements affecting "Icon Lumen" Button
+    t =    12.72s     Synthesize event
+    t =    13.13s     Wait for app.switchboards.Switchboard to idle
+    t =    16.10s Added attachment named '07-icon-lumen'
+    t =    16.15s Tap Target Application 'app.switchboards.Switchboard'
+    t =    16.15s     Wait for app.switchboards.Switchboard to idle
+    t =    16.19s     Find the Target Application 'app.switchboards.Switchboard'
+    t =    16.48s     Check for interrupting elements affecting "Switchboard" Application
+    t =    16.54s     Synthesize event
+    t =    16.96s     Wait for app.switchboards.Switchboard to idle
+    t =    17.45s Checking existence of `"icon-error" StaticText`
+    t =    17.99s Find the "icon-error" StaticText
+    t =    18.12s Checking existence of `"Icon Prism" Button`
+    t =    18.27s Tear Down
+Test Case '-[SwitchboardUITests.ScreenshotTests testSwitchAppIcon]' passed (27.730 seconds).
+Test Case '-[SwitchboardUITests.ScreenshotTests testWalkthrough]' started.
+    t =     0.00s Start Test at 2026-12-10 14:06:40.101
+    t =     0.06s Set Up
+    t =     0.06s     Open app.switchboards.Switchboard
+    t =     0.06s         Launch app.switchboards.Switchboard
+    t =     0.06s             Terminate app.switchboards.Switchboard:6270
+    t =     3.96s             Setting up automation session
+    t =     4.74s             Wait for app.switchboards.Switchboard to idle
+    t =     7.15s Waiting 15.0s for "Living room" StaticText to exist
+    t =     8.18s     Checking `Expect predicate `existsNoRetry == 1` for object "Living room" StaticText`
+    t =     8.18s         Checking existence of `"Living room" StaticText`
+    t =     8.35s Checking existence of `"Bedroom" StaticText`
+    t =     8.69s Added attachment named '01-home'
+    t =     8.71s Waiting 5.0s for "Bedroom" Switch to exist
+    t =     9.74s     Checking `Expect predicate `existsNoRetry == 1` for object "Bedroom" Switch`
+    t =     9.74s         Checking existence of `"Bedroom" Switch`
+    t =     9.77s Find the "Bedroom" Switch
+    t =     9.82s Tap "Bedroom" Switch
+    t =     9.82s     Wait for app.switchboards.Switchboard to idle
+    t =     9.82s     Find the "Bedroom" Switch
+    t =     9.85s     Check for interrupting elements affecting "Bedroom" Switch
+    t =     9.89s     Synthesize event
+    t =    10.22s     Wait for app.switchboards.Switchboard to idle
+    t =    10.25s Find the "Bedroom" Switch
+    t =    10.54s Added attachment named '02-home-bedroom-on'
+    t =    10.55s Tap "Bedroom" Switch
+    t =    10.55s     Wait for app.switchboards.Switchboard to idle
+    t =    10.55s     Find the "Bedroom" Switch
+    t =    10.58s     Check for interrupting elements affecting "Bedroom" Switch
+    t =    10.62s     Synthesize event
+    t =    10.93s     Wait for app.switchboards.Switchboard to idle
+    t =    10.95s Tap "Living room" StaticText
+    t =    10.95s     Wait for app.switchboards.Switchboard to idle
+    t =    10.96s     Find the "Living room" StaticText
+    t =    11.01s     Check for interrupting elements affecting "Living room" StaticText
+    t =    11.07s     Synthesize event
+    t =    11.53s     Wait for app.switchboards.Switchboard to idle
+    t =    12.01s Waiting 5.0s for "MY SCENES" StaticText to exist
+    t =    13.03s     Checking `Expect predicate `existsNoRetry == 1` for object "MY SCENES" StaticText`
+    t =    13.03s         Checking existence of `"MY SCENES" StaticText`
+    t =    13.07s Checking existence of `"Floor lamp" StaticText`
+    t =    13.36s Added attachment named '03-room'
+    t =    13.36s Tap "Floor lamp" StaticText
+    t =    13.36s     Wait for app.switchboards.Switchboard to idle
+    t =    13.37s     Find the "Floor lamp" StaticText
+    t =    13.42s     Check for interrupting elements affecting "Floor lamp" StaticText
+    t =    13.45s     Synthesize event
+    t =    13.76s     Wait for app.switchboards.Switchboard to idle
+    t =    14.23s Waiting 5.0s for "Back" Button to exist
+    t =    15.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Back" Button`
+    t =    15.27s         Checking existence of `"Back" Button`
+    t =    15.29s Waiting 5.0s for "Brightness" Slider to exist
+    t =    16.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Brightness" Slider`
+    t =    16.34s         Checking existence of `"Brightness" Slider`
+    t =    16.66s Added attachment named '04-light'
+    t =    16.66s Tap "Back" Button
+    t =    16.66s     Wait for app.switchboards.Switchboard to idle
+    t =    16.67s     Find the "Back" Button
+    t =    16.70s     Check for interrupting elements affecting "arrow.left" Button
+    t =    16.72s     Synthesize event
+    t =    17.03s     Wait for app.switchboards.Switchboard to idle
+    t =    17.42s Tap "Back" Button
+    t =    17.42s     Wait for app.switchboards.Switchboard to idle
+    t =    17.43s     Find the "Back" Button
+    t =    17.59s     Check for interrupting elements affecting "arrow.left" Button
+    t =    17.67s     Synthesize event
+    t =    17.97s     Wait for app.switchboards.Switchboard to idle
+    t =    18.38s Waiting 5.0s for "Bedroom" StaticText to exist
+    t =    19.40s     Checking `Expect predicate `existsNoRetry == 1` for object "Bedroom" StaticText`
+    t =    19.40s         Checking existence of `"Bedroom" StaticText`
+    t =    19.46s Tap "Devices" Button
+    t =    19.47s     Wait for app.switchboards.Switchboard to idle
+    t =    19.47s     Find the "Devices" Button
+    t =    19.53s     Check for interrupting elements affecting "Devices" Button
+    t =    19.59s     Synthesize event
+    t =    19.93s     Wait for app.switchboards.Switchboard to idle
+    t =    20.51s Waiting 5.0s for "Portable AC" StaticText to exist
+    t =    21.53s     Checking `Expect predicate `existsNoRetry == 1` for object "Portable AC" StaticText`
+    t =    21.53s         Checking existence of `"Portable AC" StaticText`
+    t =    21.56s Find the "target-temp" StaticText
+    t =    21.58s Tap "Raise temperature" Button
+    t =    21.58s     Wait for app.switchboards.Switchboard to idle
+    t =    21.58s     Find the "Raise temperature" Button
+    t =    21.65s     Check for interrupting elements affecting "plus" Button
+    t =    21.68s     Synthesize event
+    t =    21.98s     Wait for app.switchboards.Switchboard to idle
+    t =    22.00s Find the "target-temp" StaticText
+    t =    22.34s Added attachment named '05-devices'
+    t =    22.35s Tap "Settings" Button
+    t =    22.35s     Wait for app.switchboards.Switchboard to idle
+    t =    22.35s     Find the "Settings" Button
+    t =    22.39s     Check for interrupting elements affecting "Settings" Button
+    t =    22.44s     Synthesize event
+    t =    22.76s     Wait for app.switchboards.Switchboard to idle
+    t =    23.30s Waiting 5.0s for "Leave demo" Button to exist
+    t =    24.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Leave demo" Button`
+    t =    24.34s         Checking existence of `"Leave demo" Button`
+    t =    24.69s Added attachment named '06-settings'
+    t =    24.70s Tear Down
+Test Case '-[SwitchboardUITests.ScreenshotTests testWalkthrough]' passed (25.326 seconds).
+Test Suite 'ScreenshotTests' passed at 2026-12-10 14:07:05.429.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 53.056 (53.060) seconds
+Test Suite 'SwitchboardUITests.xctest' passed at 2026-12-10 14:07:05.430.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 53.056 (53.061) seconds
+Test Suite 'All tests' passed at 2026-12-10 14:07:05.430.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 53.056 (53.063) seconds
+2026-12-10 14:07:06.624 xcodebuild[2775:11249] [MT] IDETestOperationsObserverDebug: 283.759 elapsed -- Testing started completed.
+2026-12-10 14:07:06.625 xcodebuild[2775:11249] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-10 14:07:06.625 xcodebuild[2775:11249] [MT] IDETestOperationsObserverDebug: 283.759 sec, +283.758 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Switchboard/Switchboard/build/Test.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

@@ -1,0 +1,77 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "C63527D5-E40A-4625-BBF1-1DD8637CF522",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "0BB62F5F-71B4-47CD-9F86-9BC26032588B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "07-icon-lumen_0_E27C95BA-0EE3-4A60-9655-E724526E944E.png",
+        "timestamp" : 1796911588.468
+      }
+    ],
+    "testIdentifier" : "ScreenshotTests/testSwitchAppIcon()",
+    "testIdentifierURL" : "test://com.apple.xcode/Switchboard/SwitchboardUITests/ScreenshotTests/testSwitchAppIcon"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "C63527D5-E40A-4625-BBF1-1DD8637CF522",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "C2217863-6F2F-41EB-811B-6D4CBBA39CD6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "06-settings_0_D9112F6D-3491-4CDF-80E5-1CEF72C95703.png",
+        "timestamp" : 1796911624.794
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "C63527D5-E40A-4625-BBF1-1DD8637CF522",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "269748FE-BBF5-4A8C-87D2-4768E26AFD03.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "05-devices_0_258C5B39-F629-41C8-A757-44E846598912.png",
+        "timestamp" : 1796911622.441
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "C63527D5-E40A-4625-BBF1-1DD8637CF522",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "2CEE9243-FBC4-40BA-8E0F-701C27940DF1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "04-light_0_A70FA956-3722-4E98-82C4-18969CAC6F64.png",
+        "timestamp" : 1796911616.759
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "C63527D5-E40A-4625-BBF1-1DD8637CF522",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "9674C7F9-4372-42F9-BCA1-5A63039DF416.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "03-room_0_1E7A34C5-52CC-4A87-BDC0-6EDAEFADE0FE.png",
+        "timestamp" : 1796911613.459
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "C63527D5-E40A-4625-BBF1-1DD8637CF522",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "E1AD1CE7-4066-40C9-9873-D4318BE7F067.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "02-home-bedroom-on_0_E8CFFE69-6F45-460E-BDC9-3004EF83B881.png",
+        "timestamp" : 1796911610.639
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "C63527D5-E40A-4625-BBF1-1DD8637CF522",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "1224C914-5D63-4EBD-8DA3-2BD4308CBE8A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "01-home_0_1E8354E6-282D-4855-B87E-92D2B22C27E7.png",
+        "timestamp" : 1796911608.795
+      }
+    ],
+    "testIdentifier" : "ScreenshotTests/testWalkthrough()",
+    "testIdentifierURL" : "test://com.apple.xcode/Switchboard/SwitchboardUITests/ScreenshotTests/testWalkthrough"
+  }
+]
