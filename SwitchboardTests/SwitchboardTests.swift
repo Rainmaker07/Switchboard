@@ -132,6 +132,25 @@ final class TuyaTests: XCTestCase {
         if case .int(let raw) = cmds[1].value { XCTAssertEqual(raw, 505) } else { XCTFail("expected int") }
     }
 
+    func testCeilingFanLightUsesLightSwitchAndLargeRanges() throws {
+        let d = try device(#"""
+        {"id":"f1","name":"Ceiling fan","category":"fsd","online":true,"status":[
+          {"code":"light","value":true},{"code":"bright_value","value":505},{"code":"temp_value","value":500},
+          {"code":"fan_switch","value":true},{"code":"fan_speed","value":3}]}
+        """#)
+        XCTAssertTrue(d.isLight)
+        let l = d.toLight()
+        XCTAssertTrue(l.isOn)
+        XCTAssertEqual(l.tuya?.powerCode, "light")
+        XCTAssertEqual(l.tuya?.hasWorkMode, false)
+        XCTAssertEqual(l.brightness, 50.5, accuracy: 0.01)  // 10...1000 scale, not 25...255
+        XCTAssertTrue(l.supportsTemperature)
+        XCTAssertFalse(l.supportsColor)
+        XCTAssertEqual(TuyaCommands.power(l, on: false).map(\.code), ["light"])
+        // No work_mode data point, so none is sent.
+        XCTAssertEqual(TuyaCommands.temperature(l, mirek: 300).map(\.code), ["light", "temp_value"])
+    }
+
     func testNonLightIsIgnored() throws {
         XCTAssertFalse(try device(#"{"id":"p1","name":"Plug","status":[{"code":"switch_1","value":true}]}"#).isLight)
     }

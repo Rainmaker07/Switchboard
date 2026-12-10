@@ -2,7 +2,7 @@
 
 One native iOS app for all your smart lights and devices. It currently shows and controls **Philips Hue** and **Tuya** (Smart Life) lights; plugs, locks and other brands are planned.
 
-Current version: **0.2.0 (build 6)**. The version is bumped on every update (see the changelog below) and shown in the app under Settings.
+Current version: **0.2.1 (build 7)**. The version is bumped on every update (see the changelog below) and shown in the app under Settings.
 
 ## Features
 
@@ -82,11 +82,12 @@ On every push (`.github/workflows/ios.yml`, macOS runner):
 - Sending values to the bridge continuously while dragging (tried in 0.1.1) made control laggy, probably because it floods the bridge with HTTPS requests (up to ~10 a second per light). A future attempt should keep only one request in flight per light and send just the newest value when it finishes, and needs testing against a real bridge.
 - Switching the app icon cannot be tested in the CI simulator (iOS can't show its "icon changed" alert there), so the picker shows a note instead. It needs a check on a device.
 - Hue's bridge certificate is accepted for the paired bridge's address only (it uses Signify's private CA); certificate pinning is a possible improvement.
-- Tuya support is new and has only been tested against sample data and the documented API, not a real Tuya account yet. All Tuya lights are grouped in one "Tuya lights" room (assigning them to rooms is a planned improvement) and Tuya scenes are not supported.
+- Tuya support is new and has only been tested against sample data and the documented API, not a real Tuya account yet. All Tuya lights are grouped in one "Tuya lights" room (assigning them to rooms is a planned improvement) and Tuya scenes are not supported. Ceiling fans only expose their light (the fan itself is not controllable yet).
 - Only Philips Hue and Tuya lights are supported so far. Automations and Devices tabs are placeholders.
 
 ## Changelog
 
+- **0.2.1 (7)**: Tuya ceiling fan lights (category `fsd`) are recognised: their light switch is `light` instead of `switch_led`, they use 10-1000 brightness and 0-1000 temperature scales, and they have no `work_mode`. Fan speed is not controlled yet.
 - **0.2.0 (6)**: Tuya lights: connect a Tuya / Smart Life account in Settings and control its lights next to Hue (on/off, brightness, color, temperature). The store was renamed `HomeStore` and now routes commands per service. Settings shows both services and lets you disconnect each.
 - **0.1.4 (5)**: live sending while dragging removed again (it made control laggy); brightness, color and temperature are sent when you lift your finger, as in 0.1.0.
 - **0.1.3 (4)**: README rewritten and now updated with every change.

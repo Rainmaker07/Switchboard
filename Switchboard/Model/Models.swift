@@ -17,6 +17,10 @@ struct TuyaInfo: Equatable {
     var temperatureCode: String?
     var temperatureRange: ClosedRange<Int>
     var hasColor: Bool
+    /// The on/off data point: `switch_led` for most lights, `light` for ceiling fan lights.
+    var powerCode: String = "switch_led"
+    /// Whether the device has a `work_mode` data point (white / colour). Fan lights don't.
+    var hasWorkMode: Bool = true
 }
 
 struct HueLight: Identifiable, Equatable {

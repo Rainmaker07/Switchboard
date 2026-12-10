@@ -240,7 +240,7 @@ final class HomeStore {
         } else {
             for l in hue { sendHue { try await $0.putLight(l.id, ["on": ["on": on]]) } }
         }
-        for l in room.lights where l.source == .tuya { sendTuya(l, TuyaCommands.power(on)) }
+        for l in room.lights where l.source == .tuya { sendTuya(l, TuyaCommands.power(l, on: on)) }
     }
 
     /// Sets every light in the room to `value` (0...100). Pass `commit: true` to send it.
@@ -266,7 +266,7 @@ final class HomeStore {
         guard let l = light(lightID, in: roomID) else { return }
         switch l.source {
         case .hue: sendHue { try await $0.putLight(lightID, ["on": ["on": on]]) }
-        case .tuya: sendTuya(l, TuyaCommands.power(on))
+        case .tuya: sendTuya(l, TuyaCommands.power(l, on: on))
         }
     }
 
