@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		03067EBFBC4308BEEF667B32 /* SwitchboardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F9DDCF1DE8BFB34EA2E5A52 /* SwitchboardTests.swift */; };
+		0EF2D6C8BACFCF8113C901B9 /* DevicesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFEDAA11780B152562D4240A /* DevicesView.swift */; };
 		0F8F001638EAB2AF3909006A /* ColorMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0E64F01041837B763125FAE /* ColorMath.swift */; };
 		2393E212430BC14FE964E53C /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 357E9C638999419B4045D455 /* Components.swift */; };
 		3161F11325627CD2BE5C29D1 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 148FB5D2B53715F0A3C17253 /* Models.swift */; };
@@ -20,6 +21,7 @@
 		CFFA7415021CF2275B38B053 /* TuyaSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C93CD3586A266E5EBA27575C /* TuyaSetupView.swift */; };
 		D3AD6E5EAE06D601C11C8ACD /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1CF3B505B9C15B45F1D2D1 /* RootView.swift */; };
 		D6DEF1DD71D1309DD7B511C3 /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23CCDE42D9FF9C5723547A09 /* SetupView.swift */; };
+		D8141530670C15FA9C68ABFB /* TuyaClimate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8781AEB3B414B2AC95FD82C /* TuyaClimate.swift */; };
 		E2BAA453EB8CF7AFC9F3C571 /* DemoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 738C35C3F59A8F18EB192FFB /* DemoData.swift */; };
 		E5D0B97C54E2CEA3BC64C0C8 /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FD327F1CD778E5D83AA76A4 /* ScreenshotTests.swift */; };
 		E826485CA77D0E4BB839211A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF49656E31E00F535E0CB517 /* Theme.swift */; };
@@ -64,9 +66,11 @@
 		91EA732BBFDE52F306868A9C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9F3B1EAE976DDC25F3C57B40 /* TuyaMapping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaMapping.swift; sourceTree = "<group>"; };
 		BF49656E31E00F535E0CB517 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		C8781AEB3B414B2AC95FD82C /* TuyaClimate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaClimate.swift; sourceTree = "<group>"; };
 		C93CD3586A266E5EBA27575C /* TuyaSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaSetupView.swift; sourceTree = "<group>"; };
 		CC62221EBF4FDBF60F680DC3 /* SwitchboardUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SwitchboardUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CF98E561B6A65085E62A0A78 /* LightView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightView.swift; sourceTree = "<group>"; };
+		CFEDAA11780B152562D4240A /* DevicesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicesView.swift; sourceTree = "<group>"; };
 		E0E64F01041837B763125FAE /* ColorMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorMath.swift; sourceTree = "<group>"; };
 		E4789F9B789E3FAFD57B1184 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		F5AEA8ABFB9E4FB7596DA695 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -127,6 +131,7 @@
 			isa = PBXGroup;
 			children = (
 				489FF98FA2D90E5D53D19B36 /* TuyaClient.swift */,
+				C8781AEB3B414B2AC95FD82C /* TuyaClimate.swift */,
 				9F3B1EAE976DDC25F3C57B40 /* TuyaMapping.swift */,
 			);
 			path = Tuya;
@@ -155,6 +160,7 @@
 			isa = PBXGroup;
 			children = (
 				357E9C638999419B4045D455 /* Components.swift */,
+				CFEDAA11780B152562D4240A /* DevicesView.swift */,
 				E4789F9B789E3FAFD57B1184 /* HomeView.swift */,
 				CF98E561B6A65085E62A0A78 /* LightView.swift */,
 				4927613CA694BC9F390CFA5E /* RoomView.swift */,
@@ -303,6 +309,7 @@
 				0F8F001638EAB2AF3909006A /* ColorMath.swift in Sources */,
 				2393E212430BC14FE964E53C /* Components.swift in Sources */,
 				E2BAA453EB8CF7AFC9F3C571 /* DemoData.swift in Sources */,
+				0EF2D6C8BACFCF8113C901B9 /* DevicesView.swift in Sources */,
 				F8B3F267B3660B7781C87342 /* HomeStore.swift in Sources */,
 				52385DCD7E9BC8F4DD4EADE9 /* HomeView.swift in Sources */,
 				5E4605CEF6D5B4F27EC4C108 /* HueClient.swift in Sources */,
@@ -315,6 +322,7 @@
 				AF9B893A02D10DE61143B58C /* SwitchboardApp.swift in Sources */,
 				E826485CA77D0E4BB839211A /* Theme.swift in Sources */,
 				4F6A9BAD5044D08F070EFCFD /* TuyaClient.swift in Sources */,
+				D8141530670C15FA9C68ABFB /* TuyaClimate.swift in Sources */,
 				EFE19B1A5D2B0C2ED82FFAE1 /* TuyaMapping.swift in Sources */,
 				CFFA7415021CF2275B38B053 /* TuyaSetupView.swift in Sources */,
 			);
@@ -438,7 +446,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 9;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -451,7 +459,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.2.1;
+				MARKETING_VERSION = 0.3.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -530,7 +538,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 9;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -549,7 +557,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.2.1;
+				MARKETING_VERSION = 0.3.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
