@@ -76,7 +76,7 @@ struct SetupView: View {
                     Button {
                         showTuya = true
                     } label: {
-                        Text("Connect Tuya lights instead")
+                        Text("Connect Smart Life lights instead")
                             .font(.system(size: 17, weight: .semibold))
                             .frame(maxWidth: .infinity, minHeight: 52)
                             .glass(radius: 26)

@@ -71,12 +71,12 @@ struct SettingsView: View {
                     } else if store.hueConnected {
                         action("Disconnect Hue bridge") { store.disconnectHue() }
                     }
-                    serviceCard(title: "Tuya",
+                    serviceCard(title: "Smart Life",
                                 detail: store.tuyaAccount.map { "Account \($0)" } ?? "Not connected", note: nil)
                     if store.tuyaConnected {
-                        action("Disconnect Tuya") { store.disconnectTuya() }
+                        action("Disconnect Smart Life") { store.disconnectTuya() }
                     } else {
-                        action("Connect Tuya lights") { showTuya = true }
+                        action("Connect Smart Life") { showTuya = true }
                     }
                     SectionLabel("App icon")
                     IconPicker()

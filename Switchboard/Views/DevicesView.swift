@@ -15,7 +15,7 @@ struct DevicesView: View {
                     if store.climate.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("No air conditioners yet").font(.system(size: 19, weight: .semibold))
-                            Text("Connect your Tuya / Smart Life account in Settings and your portable AC will show up here.")
+                            Text("Connect your Smart Life account in Settings and your portable AC will show up here.")
                                 .font(.system(size: 14)).foregroundStyle(Theme.secondaryText)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -56,7 +56,7 @@ struct ClimateCard: View {
             HStack(spacing: 14) {
                 Image(systemName: "snowflake").font(.system(size: 22, weight: .medium)).frame(width: 32)
                 Text(device.name).font(.system(size: 19, weight: .semibold))
-                Text("Tuya").font(.system(size: 11, weight: .semibold))
+                Text("Smart Life").font(.system(size: 11, weight: .semibold))
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(.white.opacity(0.2), in: Capsule())
                 Spacer()

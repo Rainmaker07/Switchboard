@@ -172,12 +172,12 @@ final class HomeStore {
         if hueClient == nil && tuyaClient == nil { pollTask?.cancel(); pollTask = nil }
     }
 
-    /// Combines the Hue rooms with all Tuya lights (which sit in one "Tuya lights" room).
+    /// Combines the Hue rooms with all Tuya lights (which sit in one "Smart Life lights" room).
     private func rebuild() {
         guard !isDemo else { return }
         var all = hueRooms
         if !tuyaLights.isEmpty {
-            all.append(HueRoom(id: Self.tuyaRoomID, name: "Tuya lights", archetype: "other",
+            all.append(HueRoom(id: Self.tuyaRoomID, name: "Smart Life lights", archetype: "other",
                                groupedLightID: nil, lights: tuyaLights, scenes: []))
         }
         rooms = all
