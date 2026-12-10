@@ -173,3 +173,55 @@ final class TuyaTests: XCTestCase {
         XCTAssertFalse(store.findRoom("tuya-room")!.isOn)
     }
 }
+
+final class ClimateTests: XCTestCase {
+    private let acJSON = #"""
+    {"id":"ac1","name":"Portable AC","category":"kt","online":true,"status":[
+      {"code":"switch","value":true},{"code":"mode","value":"cold"},{"code":"temp_set","value":22},
+      {"code":"temp_current","value":26},{"code":"fan_speed_enum","value":"mid"}]}
+    """#
+
+    func testAirConditionerIsClimateNotLight() throws {
+        let d = try JSONDecoder().decode(TuyaDevice.self, from: Data(acJSON.utf8))
+        XCTAssertTrue(d.isClimate)
+        XCTAssertFalse(d.isLight)
+        let c = try XCTUnwrap(d.toClimate(spec: nil))
+        XCTAssertEqual(c.id, "tuya:ac1")
+        XCTAssertTrue(c.isOn)
+        XCTAssertEqual(c.target, 22)
+        XCTAssertEqual(c.current, 26)
+        XCTAssertEqual(c.mode, "cold")
+        XCTAssertEqual(c.fan, "mid")
+        XCTAssertEqual(c.codes.fan, "fan_speed_enum")
+    }
+
+    func testSpecificationOverridesDefaults() throws {
+        let json = #"""
+        {"functions":[
+          {"code":"mode","values":"{\"range\":[\"cold\",\"hot\"]}"},
+          {"code":"temp_set","values":"{\"min\":160,\"max\":300,\"scale\":1,\"step\":10}"},
+          {"code":"fan_speed_enum","values":"{\"range\":[\"low\",\"high\"]}"}]}
+        """#
+        let spec = TuyaSpec(try JSONDecoder().decode(TuyaSpecResponse.self, from: Data(json.utf8)))
+        XCTAssertEqual(spec.modes, ["cold", "hot"])
+        XCTAssertEqual(spec.fans, ["low", "high"])
+        XCTAssertEqual(spec.targetScale, 1)
+        let d = try JSONDecoder().decode(TuyaDevice.self, from: Data(#"{"id":"a","name":"AC","status":[{"code":"switch","value":false},{"code":"temp_set","value":225}]}"#.utf8))
+        let c = try XCTUnwrap(d.toClimate(spec: spec))
+        XCTAssertEqual(c.target, 22.5, accuracy: 0.001)
+        XCTAssertEqual(c.minTemp, 16, accuracy: 0.001)
+        XCTAssertEqual(c.maxTemp, 30, accuracy: 0.001)
+        // Commands use the device's scaled integers.
+        if case .int(let raw) = ClimateCommands.target(c, temp: 24).first!.value { XCTAssertEqual(raw, 240) } else { XCTFail("expected int") }
+    }
+
+    @MainActor
+    func testDemoAirConditionerControls() {
+        let store = HomeStore(demo: true)
+        XCTAssertEqual(store.climate.count, 1)
+        store.setClimateTarget("tuya:ac1", 99)
+        XCTAssertEqual(store.findClimate("tuya:ac1")?.target, 30)  // clamped to the device range
+        store.setClimatePower("tuya:ac1", on: false)
+        XCTAssertEqual(store.findClimate("tuya:ac1")?.isOn, false)
+    }
+}

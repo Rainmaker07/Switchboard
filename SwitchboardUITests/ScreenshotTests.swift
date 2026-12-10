@@ -49,9 +49,16 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["Back"].tap()
         app.buttons["Back"].tap()
         XCTAssertTrue(app.staticTexts["Bedroom"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Devices"].tap()
+        XCTAssertTrue(app.staticTexts["Portable AC"].waitForExistence(timeout: 5))
+        let target = app.staticTexts["target-temp"]
+        XCTAssertEqual(target.label, "22°")
+        app.buttons["Raise temperature"].tap()
+        XCTAssertEqual(target.label, "23°")
+        snap("05-devices")
         app.tabBars.buttons["Settings"].tap()
         XCTAssertTrue(app.buttons["Leave demo"].waitForExistence(timeout: 5))
-        snap("05-settings")
+        snap("06-settings")
     }
 
     func testSwitchAppIcon() throws {
@@ -65,7 +72,7 @@ final class ScreenshotTests: XCTestCase {
         }
         lumen.tap()
         sleep(2)
-        snap("06-icon-lumen")
+        snap("07-icon-lumen")
         app.tap()
         // The picker shows an orange error line if iOS refused the change.
         let err = app.staticTexts["icon-error"]

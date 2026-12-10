@@ -178,6 +178,11 @@ actor TuyaClient {
         try await call("GET", "/v1.0/users/\(config.uid)/devices")
     }
 
+    func specification(_ deviceID: String) async throws -> TuyaSpec {
+        let r: TuyaSpecResponse = try await call("GET", "/v1.0/devices/\(deviceID)/specifications")
+        return TuyaSpec(r)
+    }
+
     func send(_ deviceID: String, _ commands: [TuyaCommand]) async throws {
         do {
             let _: Bool = try await call("POST", "/v1.0/iot-03/devices/\(deviceID)/commands",

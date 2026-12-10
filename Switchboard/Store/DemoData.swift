@@ -43,4 +43,11 @@ enum DemoData {
             HueLight(id: "l11", name: "Hall light", isOn: false, brightness: 70, xy: nil, mirek: 366, isWhiteMode: true),
         ], scenes: scenes),
     ]
+
+    static let climate: [ClimateDevice] = [
+        ClimateDevice(deviceID: "ac1", name: "Portable AC", online: true, isOn: true, mode: "cold",
+                      modes: ["auto", "cold", "hot", "wet", "wind"], target: 22, current: 26,
+                      minTemp: 16, maxTemp: 30, step: 1, scale: 0, fan: "mid", fans: ["low", "mid", "high", "auto"],
+                      codes: .init(power: "switch", mode: "mode", target: "temp_set", current: "temp_current", fan: "fan_speed_enum")),
+    ]
 }

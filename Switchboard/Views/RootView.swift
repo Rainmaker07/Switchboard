@@ -14,8 +14,7 @@ struct RootView: View {
                 PlaceholderView(title: "Automations", systemImage: "bolt.fill",
                                 message: "Schedules and routines across all your devices are coming soon.")
                     .tabItem { Label("Automations", systemImage: "bolt.fill") }
-                PlaceholderView(title: "Devices", systemImage: "square.grid.2x2.fill",
-                                message: "Plugs, locks, sensors and more will join your Hue lights here.")
+                DevicesView()
                     .tabItem { Label("Devices", systemImage: "square.grid.2x2.fill") }
                 SettingsView()
                     .tabItem { Label("Settings", systemImage: "slider.horizontal.3") }

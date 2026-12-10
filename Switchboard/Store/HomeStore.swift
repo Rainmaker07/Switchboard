@@ -11,6 +11,7 @@ final class HomeStore {
     }
 
     private(set) var rooms: [HueRoom] = []
+    private(set) var climate: [ClimateDevice] = []
     private(set) var isDemo = false
     private(set) var bridgeHost: String?
     private(set) var tuyaAccount: String?
@@ -20,6 +21,10 @@ final class HomeStore {
     private var tuyaClient: TuyaClient?
     private var hueRooms: [HueRoom] = []
     private var tuyaLights: [HueLight] = []
+    private var tuyaClimate: [ClimateDevice] = []
+    private var specs: [String: TuyaSpec] = [:]
+    private var specsTried: Set<String> = []
+    private var climateTasks: [String: Task<Void, Never>] = [:]
     private var pollTask: Task<Void, Never>?
     private var lastInteraction = Date.distantPast
     private var lastTuyaFetch = Date.distantPast
@@ -66,12 +71,14 @@ final class HomeStore {
     func useDemo() {
         isDemo = true
         rooms = DemoData.rooms
+        climate = DemoData.climate
         bridgeHost = "Demo Bridge"
     }
 
     func leaveDemo() {
         isDemo = false
         rooms = []
+        climate = []
         bridgeHost = nil
         rebuild()
     }
@@ -129,7 +136,7 @@ final class HomeStore {
         Keychain.set(config.accessSecret, for: Self.tuyaSecretAccount)
         tuyaClient = client
         tuyaAccount = config.uid
-        tuyaLights = devices.filter(\.isLight).map { $0.toLight() }
+        await applyTuya(devices, using: client)
         lastTuyaFetch = Date()
         rebuild()
         startPolling()
@@ -139,6 +146,9 @@ final class HomeStore {
         tuyaClient = nil
         tuyaAccount = nil
         tuyaLights = []
+        tuyaClimate = []
+        specs = [:]
+        specsTried = []
         let d = UserDefaults.standard
         [Self.tuyaIDKey, Self.tuyaRegionKey, Self.tuyaUIDKey].forEach { d.removeObject(forKey: $0) }
         Keychain.delete(Self.tuyaSecretAccount)
@@ -171,6 +181,18 @@ final class HomeStore {
                                groupedLightID: nil, lights: tuyaLights, scenes: []))
         }
         rooms = all
+        climate = tuyaClimate
+    }
+
+    /// Splits the Tuya device list into lights and climate devices, fetching each AC's specification once.
+    private func applyTuya(_ devices: [TuyaDevice], using client: TuyaClient) async {
+        tuyaLights = devices.filter(\.isLight).map { $0.toLight() }
+        let acs = devices.filter(\.isClimate)
+        for d in acs where !specsTried.contains(d.id) {
+            specsTried.insert(d.id)
+            if let spec = try? await client.specification(d.id) { specs[d.id] = spec }
+        }
+        tuyaClimate = acs.compactMap { $0.toClimate(spec: specs[$0.id]) }
     }
 
     func refresh() async {
@@ -187,7 +209,7 @@ final class HomeStore {
         if let tuyaClient, Date().timeIntervalSince(lastTuyaFetch) >= Self.tuyaPollInterval {
             lastTuyaFetch = Date()
             do {
-                tuyaLights = try await tuyaClient.devices().filter(\.isLight).map { $0.toLight() }
+                await applyTuya(try await tuyaClient.devices(), using: tuyaClient)
                 lastError = nil
             } catch {
                 lastError = error.localizedDescription
@@ -301,6 +323,52 @@ final class HomeStore {
         case .hue: sendHue { try await $0.putLight(lightID, ["on": ["on": true], "color_temperature": ["mirek": m]]) }
         case .tuya: sendTuya(l, TuyaCommands.temperature(l, mirek: m))
         }
+    }
+
+    // MARK: Climate (air conditioners)
+
+    func findClimate(_ id: String) -> ClimateDevice? { climate.first { $0.id == id } }
+
+    private func mutateClimate(_ id: String, _ change: (inout ClimateDevice) -> Void) {
+        guard let i = climate.firstIndex(where: { $0.id == id }) else { return }
+        change(&climate[i])
+    }
+
+    private func sendClimate(_ device: ClimateDevice, _ commands: [TuyaCommand]) {
+        guard let tuyaClient, !isDemo, !commands.isEmpty else { return }
+        Task {
+            do { try await tuyaClient.send(device.deviceID, commands) } catch { lastError = error.localizedDescription }
+        }
+    }
+
+    func setClimatePower(_ id: String, on: Bool) {
+        touch()
+        mutateClimate(id) { $0.isOn = on }
+        if let d = findClimate(id) { sendClimate(d, ClimateCommands.power(d, on: on)) }
+    }
+
+    /// Changes the target temperature on screen at once and sends it once the user stops tapping.
+    func setClimateTarget(_ id: String, _ temp: Double) {
+        touch()
+        mutateClimate(id) { $0.target = min(max(temp, $0.minTemp), $0.maxTemp) }
+        climateTasks[id]?.cancel()
+        climateTasks[id] = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            guard !Task.isCancelled, let self, let d = self.findClimate(id) else { return }
+            self.sendClimate(d, ClimateCommands.target(d, temp: d.target))
+        }
+    }
+
+    func setClimateMode(_ id: String, _ mode: String) {
+        touch()
+        mutateClimate(id) { $0.mode = mode }
+        if let d = findClimate(id) { sendClimate(d, ClimateCommands.mode(d, mode: mode)) }
+    }
+
+    func setClimateFan(_ id: String, _ speed: String) {
+        touch()
+        mutateClimate(id) { $0.fan = speed }
+        if let d = findClimate(id) { sendClimate(d, ClimateCommands.fan(d, speed: speed)) }
     }
 
     func recall(_ scene: HueScene, in roomID: String) {
