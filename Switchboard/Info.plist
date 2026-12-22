@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Control Center</string>
+	<string>Switchboard</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -26,9 +26,9 @@
 		<true/>
 	</dict>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Control Center uses Bluetooth to download the history stored on your SwitchBot thermometers.</string>
+	<string>Switchboard uses Bluetooth to download the history stored on your SwitchBot thermometers.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Control Center talks to your Philips Hue Bridge and your Smart Life lights on your home network so they respond instantly.</string>
+	<string>Switchboard talks to your Philips Hue Bridge and your Smart Life lights on your home network so they respond instantly.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>
