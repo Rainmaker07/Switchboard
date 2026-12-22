@@ -69,7 +69,7 @@ final class AppIconTests: XCTestCase {
     func testAlternateIconsAreDeclared() {
         let icons = Bundle.main.infoDictionary?["CFBundleIcons"] as? [String: Any]
         let alternates = icons?["CFBundleAlternateIcons"] as? [String: Any]
-        for name in ["Lumen", "Switch", "Orbit", "Haven"] {
+        for name in ["Tiles", "Faders", "Hub", "Gauge"] {
             XCTAssertNotNil(alternates?[name], "\(name) should be an alternate icon")
         }
     }

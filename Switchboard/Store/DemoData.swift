@@ -51,3 +51,31 @@ enum DemoData {
                       codes: .init(power: "switch", mode: "mode", target: "temp_set", current: "temp_current", fan: "fan_speed_enum")),
     ]
 }
+
+extension DemoData {
+    static let thermometers = [
+        Thermometer(id: "DEMO00000001", name: "Bedroom meter", type: "MeterPlus"),
+        Thermometer(id: "DEMO00000002", name: "Balcony", type: "WoIOSensor"),
+    ]
+
+    static let statuses: [String: SensorStatus] = [
+        "DEMO00000001": SensorStatus(temperature: 21.4, humidity: 48, battery: 92, version: "V2.9"),
+        "DEMO00000002": SensorStatus(temperature: 4.2, humidity: 81, battery: 77, version: "V1.4"),
+    ]
+
+    /// Ten days of smooth, made-up readings every 10 minutes.
+    static func histories(now: Date) -> [String: History] {
+        let end = Int(now.timeIntervalSince1970)
+        func series(base: Double, swing: Double, humidity: Double) -> History {
+            History(samples: (0..<1440).map { i in
+                let time = end - (1439 - i) * 600
+                let day = sin(Double(time % 86_400) / 86_400 * 2 * .pi - 2)
+                let drift = sin(Double(i) / 190)
+                return Sample(time: time, temperature: ((base + swing * day + drift) * 10).rounded() / 10,
+                              humidity: (humidity - 6 * day + 3 * drift).rounded())
+            })
+        }
+        return ["DEMO00000001": series(base: 21, swing: 1.2, humidity: 47),
+                "DEMO00000002": series(base: 3, swing: 4, humidity: 78)]
+    }
+}

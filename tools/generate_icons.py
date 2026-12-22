@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the five Switchboard app icons (iOS 26-style layered glass) into the asset catalog.
+"""Draws the five Control Center app icons (iOS 26-style layered glass) into the asset catalog.
 
     python3 tools/generate_icons.py
 
@@ -160,105 +160,173 @@ def mesh(base, blobs):
 
 # ----------------------------------------------------------------------------- icons
 
-def bulb_shapes(cx=512, cy=450):
-    head = circle(cx, cy, 235)
-    neck = rrect(cx, cy + 190, 250, 150, 64)
-    body = np.minimum(head, neck)
-    cap1 = rrect(cx, cy + 290, 212, 56, 28)
-    cap2 = rrect(cx, cy + 362, 132, 56, 28)
-    return body, cap1, cap2
+def lit(img, sd, col, strength=0.8, r=34):
+    """A glowing shape."""
+    img = screen(img, hexc(col), blur(aa(sd), r) * strength)
+    return over(img, hexc(col), aa(sd))
 
 
-def icon_prism():
-    img = lin("#190A45", "#2B0F5E", 90)
-    img = mesh(img, [(180, 880, 760, "#FF3FA4", 0.85), (900, 860, 700, "#FF8A2B", 0.8), (780, 120, 700, "#4D6BFF", 0.75)])
-    body, cap1, cap2 = bulb_shapes()
-    img = glass(img, body, op=0.20)
-    # warm filament glow inside the glass
-    glow = blur(aa(circle(512, 470, 150)), 60)
-    img = screen(img, hexc("#FFB24D"), glow * 0.95 * aa(body))
-    core = blur(aa(circle(512, 470, 70)), 30)
-    img = screen(img, hexc("#FFF4D6"), core * 0.9 * aa(body))
-    img = spec(img, body, 420, 330, 150, 110, 0.35)
-    img = glass(img, cap1, op=0.32, drop=0.25, rim_w=8)
-    img = glass(img, cap2, op=0.32, drop=0.25, rim_w=8)
+def capsule(x0, y0, x1, y1, r):
+    ex, ey = x1 - x0, y1 - y0
+    t = np.clip(((xx - x0) * ex + (yy - y0) * ey) / max(ex * ex + ey * ey, 1), 0, 1)
+    return np.hypot(xx - (x0 + t * ex), yy - (y0 + t * ey)) - r
+
+
+def bulb_glyph(cx, cy, s):
+    head = circle(cx, cy - 22 * s, 62 * s)
+    neck = rrect(cx, cy + 34 * s, 66 * s, 54 * s, 20 * s)
+    base = rrect(cx, cy + 82 * s, 54 * s, 18 * s, 9 * s)
+    return np.minimum(np.minimum(head, neck), base)
+
+
+def thermo_glyph(cx, cy, s):
+    stem = capsule(cx, cy - 72 * s, cx, cy + 34 * s, 28 * s)
+    return np.minimum(stem, circle(cx, cy + 50 * s, 52 * s))
+
+
+def snow_glyph(cx, cy, s):
+    d = np.full((N, N), 1e9, dtype=np.float32)
+    for k in range(3):
+        a = np.pi / 2 + k * np.pi / 3
+        dx, dy = np.cos(a) * 86 * s, np.sin(a) * 86 * s
+        d = np.minimum(d, capsule(cx - dx, cy - dy, cx + dx, cy + dy, 11 * s))
+    return d
+
+
+def power_glyph(cx, cy, s):
+    ring = np.abs(circle(cx, cy + 6 * s, 66 * s)) - 12 * s
+    gap = rrect(cx, cy - 56 * s, 60 * s, 70 * s, 4)
+    ring = np.maximum(ring, -gap)
+    return np.minimum(ring, capsule(cx, cy - 80 * s, cx, cy - 8 * s, 12 * s))
+
+
+def icon_tiles():
+    img = lin("#171033", "#0B0A18", 90)
+    img = mesh(img, [(160, 180, 700, "#6A4BFF", 0.55), (900, 880, 760, "#FF8A2B", 0.55), (880, 140, 560, "#2EC4FF", 0.4)])
+    tiles = [(337, 337, "#FFB347", "#FF7A2B", bulb_glyph), (687, 337, None, None, thermo_glyph),
+             (337, 687, None, None, snow_glyph), (687, 687, None, None, power_glyph)]
+    for cx, cy, c0, c1, glyph in tiles:
+        sd = rrect(cx, cy, 310, 310, 92)
+        if c0:
+            img = shadow(img, sd, strength=0.4)
+            img = screen(img, hexc(c1), blur(aa(sd), 60) * 0.55)
+            img = over(img, lin(c0, c1, 70), aa(sd))
+            img = glass(img, sd, op=0.0, rim=0.6, shade=False, drop=0)
+        else:
+            img = glass(img, sd, op=0.17)
+        img = over(img, WHITE, aa(glyph(cx, cy, 1.0)) * 0.97)
     return img
 
 
-def icon_lumen():
-    img = lin("#05050A", "#0B0B16", 90)
-    img = mesh(img, [(512, 512, 760, "#3A2A8F", 0.35)])
-    cx = cy = 512
-    d = np.hypot(xx - cx, yy - cy)
-    for r, w, col, s in [(350, 14, "#FFB04A", 0.55), (265, 18, "#FFC978", 0.75), (180, 22, "#FFE2B0", 0.95)]:
-        ring = np.abs(d - r) - w / 2
-        halo = blur(aa(ring), 26)
-        img = screen(img, hexc(col), halo * s * 1.4)
-        img = screen(img, hexc(col), aa(ring) * s)
-    # luminous core
-    bloom = blur(aa(circle(cx, cy, 120)), 70)
-    img = screen(img, hexc("#FF9A3C"), bloom * 1.2)
-    core = circle(cx, cy, 78)
-    img = screen(img, hexc("#FFD9A0"), blur(aa(core), 18) * 0.9)
-    img = over(img, radial(cx, cy - 20, 90, "#FFFFFF", "#FFE7BE"), aa(core))
+def icon_dial():
+    img = lin("#14141F", "#07070C", 90)
+    img = mesh(img, [(512, 480, 700, "#33285F", 0.6), (860, 900, 620, "#FF7F2B", 0.35)])
+    # tick ring: lit up to the current level
+    for i in range(25):
+        a = np.deg2rad(135 + i * 270 / 24)
+        x0, y0 = 512 + np.cos(a) * 330, 512 + np.sin(a) * 330
+        x1, y1 = 512 + np.cos(a) * 396, 512 + np.sin(a) * 396
+        sd = capsule(x0, y0, x1, y1, 13)
+        if i <= 17:
+            t = i / 17
+            col = hexc("#FFD36B") * (1 - t) + hexc("#FF5E3A") * t
+            img = screen(img, col, blur(aa(sd), 22) * 0.8)
+            img = over(img, col, aa(sd))
+        else:
+            img = over(img, WHITE, aa(sd) * 0.18)
+    knob = circle(512, 512, 248)
+    img = shadow(img, knob, dy=34, blur_r=40, strength=0.6)
+    img = over(img, lin("#3A3950", "#1B1A28", 90), aa(knob))
+    img = glass(img, knob, op=0.10, drop=0, rim_w=14)
+    img = spec(img, knob, 440, 400, 170, 120, 0.3)
+    # pointer: a groove cut into the knob with a raised, rounded marker sitting in it
+    a = np.deg2rad(135 + 17 * 270 / 24)
+    ux, uy = np.cos(a), np.sin(a)
+    p0, p1 = (512 + ux * 104, 512 + uy * 104), (512 + ux * 212, 512 + uy * 212)
+    groove = capsule(*p0, *p1, 30)
+    g = aa(groove)
+    img = over(img, hexc("#0C0B14"), g * 0.9)
+    img = over(img, np.zeros(3, dtype=np.float32), np.clip(g - np.roll(np.roll(g, 9, 0), -5, 1), 0, 1) * 0.55)  # shaded upper wall
+    img = over(img, WHITE, np.clip(g - np.roll(np.roll(g, -6, 0), 3, 1), 0, 1) * 0.35)  # lit lower lip
+    bar = capsule(*p0, *p1, 19)
+    b = aa(bar)
+    img = over(img, np.zeros(3, dtype=np.float32), blur(aa(np.roll(np.roll(bar, 10, 0), 5, 1)), 7) * 0.7 * g)
+    img = over(img, lin("#FFE7B0", "#FF8A2E", 90 + 0 * a), b)
+    across = (xx - 512) * uy - (yy - 512) * ux  # signed distance across the marker, for a rounded profile
+    img = over(img, WHITE, b * np.clip(1 - np.abs(across - 7) / 9, 0, 1) * 0.75)
+    img = over(img, hexc("#7A2E06"), b * np.clip((-across - 4) / 15, 0, 1) * 0.55)
+    img = screen(img, hexc("#FFA23C"), blur(b, 24) * 0.35)
     return img
 
 
-def icon_switch():
-    img = lin("#FBF7F0", "#E4DCCF", 90)
-    img = mesh(img, [(180, 140, 640, "#FFD9B0", 0.55), (880, 900, 640, "#FFC0A0", 0.45)])
-    track = rrect(512, 512, 680, 350, 175)
-    img = shadow(img, track, dy=34, blur_r=36, strength=0.30, color=(0.45, 0.25, 0.05))
-    amber = lin("#FFC15C", "#FF7F2B", 70)
-    img = over(img, amber, aa(track))
-    img = glass(img, track, op=0.0, tint=WHITE, rim_w=12, rim=0.8, shade=False, drop=0)
-    # inner top sheen on the track
-    img = spec(img, track, 400, 400, 300, 90, 0.25)
-    knob = circle(512 + 165, 512, 136)
-    img = shadow(img, knob, dy=18, blur_r=22, strength=0.38, color=(0.35, 0.15, 0.0))
-    img = over(img, lin("#FFFFFF", "#F4EBDD", 90), aa(knob))
-    img = glass(img, knob, op=0.0, rim_w=10, rim=0.35, shade=False, drop=0)
-    img = spec(img, knob, 640, 440, 60, 40, 0.5)
+def icon_faders():
+    img = lin("#0C3650", "#14123A", 70)
+    img = mesh(img, [(170, 200, 700, "#2ED3C6", 0.5), (900, 850, 760, "#FF4FA0", 0.55)])
+    for cx, level, c0, c1, glyph in [(282, 0.72, "#FFD26B", "#FF8A2B", bulb_glyph),
+                                     (512, 0.46, "#7BE3FF", "#2B8CFF", snow_glyph),
+                                     (742, 0.60, "#FF9BC2", "#FF4F7B", thermo_glyph)]:
+        track = rrect(cx, 512, 190, 640, 95)
+        img = glass(img, track, op=0.16)
+        top = 832 - 640 * level
+        fill = np.maximum(track, top - yy)
+        img = screen(img, hexc(c1), blur(aa(fill), 40) * 0.45)
+        img = over(img, lin(c0, c1, 90), aa(fill))
+        img = over(img, WHITE, aa(glyph(cx, 726, 0.66)))
     return img
 
 
-def icon_orbit():
-    img = lin("#07070D", "#101018", 90)
-    img = mesh(img, [(512, 540, 760, "#1D2A6B", 0.35)])
-    centers = [(512, 392, "#FFB02E"), (396, 596, "#FF2E88"), (628, 596, "#2EC4FF")]
-    acc = img
-    for cx, cy, col in centers:
-        sd = circle(cx, cy, 250)
-        fill = radial(cx, cy, 250, col, col)
-        acc = screen(acc, fill, aa(sd) * 0.82)
-        acc = screen(acc, hexc(col), blur(aa(sd), 50) * 0.35)
-    img = acc
-    for cx, cy, _ in centers:
-        sd = circle(cx, cy, 250)
-        img = glass(img, sd, op=0.0, rim_w=9, rim=0.55, shade=False, drop=0)
-    img = spec(img, circle(512, 540, 380), 470, 330, 110, 70, 0.0)
+def icon_hub():
+    img = lin("#FBF7F0", "#E6DED2", 90)
+    img = mesh(img, [(180, 150, 640, "#FFD9B0", 0.6), (880, 900, 640, "#C9D8FF", 0.6)])
+    dark = hexc("#2A2740")
+    nodes = [(512, 214, "#FF9F2E", bulb_glyph), (254, 661, "#2B8CFF", snow_glyph), (770, 661, "#FF4F7B", thermo_glyph)]
+    for cx, cy, _, _ in nodes:
+        img = over(img, dark, aa(capsule(512, 512, cx, cy, 15)) * 0.55)
+    for cx, cy, col, glyph in nodes:
+        sd = circle(cx, cy, 138)
+        img = shadow(img, sd, strength=0.28, color=(0.3, 0.2, 0.1))
+        img = over(img, hexc(col), aa(sd))
+        img = glass(img, sd, op=0.0, rim=0.55, shade=False, drop=0)
+        img = over(img, WHITE, aa(glyph(cx, cy, 0.95)))
+    core = circle(512, 512, 128)
+    img = shadow(img, core, strength=0.4, color=(0.2, 0.15, 0.25))
+    img = over(img, lin("#3B3760", "#1C1A30", 90), aa(core))
+    img = glass(img, core, op=0.04, drop=0)
+    img = lit(img, circle(512, 512, 44), "#FFC15C", 0.9)
     return img
 
 
-def icon_haven():
-    img = lin("#0B3D5C", "#0F6F86", 80)
-    img = mesh(img, [(200, 120, 700, "#3DD6C6", 0.5), (860, 900, 760, "#FF9A4D", 0.7), (120, 900, 560, "#2B6BFF", 0.45)])
-    roof = polygon([(512, 218), (812, 500), (212, 500)], radius=40)
-    body = rrect(512, 640, 460, 340, 52)
-    house = np.minimum(roof, body)
-    img = glass(img, house, op=0.19)
-    # glowing doorway
-    door = rrect(512, 700, 118, 200, 38)
-    glow = blur(aa(rrect(512, 700, 118, 200, 38)), 40)
-    img = screen(img, hexc("#FFB04A"), glow * 0.9 * aa(house))
-    img = over(img, lin("#FFE9B8", "#FFB04A", 90), aa(door))
-    img = glass(img, door, op=0.0, rim_w=7, rim=0.5, shade=False, drop=0)
-    img = spec(img, house, 420, 340, 180, 110, 0.28)
+def icon_gauge():
+    img = lin("#1B0F3B", "#301052", 90)
+    img = mesh(img, [(150, 900, 720, "#FF3FA4", 0.6), (900, 120, 720, "#3D6BFF", 0.7)])
+    panel = rrect(512, 512, 700, 700, 210)
+    img = glass(img, panel, op=0.14)
+    # temperature curve across the panel
+    pts = [(226, 640), (340, 690), (450, 560), (556, 610), (668, 410), (798, 340)]
+    xs = np.arange(N)
+    px, py = zip(*pts)
+    curve = np.full(N, py[0], dtype=np.float32)
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        m = (xs >= x0) & (xs <= x1)
+        t = (xs[m] - x0) / (x1 - x0)
+        curve[m] = y0 + (y1 - y0) * (1 - np.cos(t * np.pi)) / 2
+    curve[xs > pts[-1][0]] = py[-1]
+    under = np.clip((yy - curve[None, :]) / 3, 0, 1) * aa(panel) * np.clip(1 - (yy - curve[None, :]) / 300, 0, 1)
+    under *= ((xx >= pts[0][0]) & (xx <= pts[-1][0]))
+    img = screen(img, hexc("#FFB04A"), under * 0.6)
+    line = np.full((N, N), 1e9, dtype=np.float32)
+    idx = np.arange(pts[0][0], pts[-1][0] + 1, 8)
+    for i0, i1 in zip(idx, idx[1:]):
+        line = np.minimum(line, capsule(i0, curve[i0], i1, curve[i1], 20))
+    img = screen(img, hexc("#FF9A3C"), blur(aa(line), 30) * 1.0)
+    img = over(img, lin("#FFE2A8", "#FF8A3C", 180), aa(line))
+    img = lit(img, circle(pts[-1][0], py[-1], 44), "#FFFFFF", 0.7)
+    img = over(img, WHITE, aa(thermo_glyph(330, 350, 1.25)) * 0.96)
     return img
 
 
-ICONS = [("AppIcon", "Prism", icon_prism), ("Lumen", "Lumen", icon_lumen), ("Switch", "Switch", icon_switch),
-         ("Orbit", "Orbit", icon_orbit), ("Haven", "Haven", icon_haven)]
+ICONS = [("AppIcon", "Dial", icon_dial), ("Tiles", "Tiles", icon_tiles), ("Faders", "Faders", icon_faders),
+         ("Hub", "Hub", icon_hub), ("Gauge", "Gauge", icon_gauge)]
 
 
 def write_json(path, obj):

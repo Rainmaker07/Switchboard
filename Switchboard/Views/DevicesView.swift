@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Non-light devices. For now: Tuya air conditioners.
+/// Non-light devices: Tuya air conditioners and SwitchBot thermometers.
 struct DevicesView: View {
     @Environment(HomeStore.self) private var store
+    @Environment(SensorStore.self) private var sensors
 
     var body: some View {
         ZStack {
@@ -24,13 +25,14 @@ struct DevicesView: View {
                         .glass()
                     }
                     ForEach(store.climate) { ClimateCard(device: $0) }
+                    ThermometerSection()
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
                 .padding(.bottom, 24)
             }
             .scrollIndicators(.hidden)
-            .refreshable { await store.refreshAll() }
+            .refreshable { await store.refreshAll(); await sensors.refresh() }
         }
         .foregroundStyle(.white)
     }

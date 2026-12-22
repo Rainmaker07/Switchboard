@@ -3,13 +3,14 @@ import SwiftUI
 struct SetupView: View {
     @Environment(HomeStore.self) private var store
     @State private var showTuya = false
+    @State private var showSwitchBot = false
 
     var body: some View {
         ZStack {
             Backdrop()
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("Switchboard").font(.system(size: 42, weight: .bold)).padding(.leading, 6)
+                    Text("Control Center").font(.system(size: 42, weight: .bold)).padding(.leading, 6)
                     Text("Connect your Philips Hue Bridge to see and control your lights.")
                         .font(.system(size: 16)).foregroundStyle(Theme.secondaryText).padding(.leading, 6)
 
@@ -19,6 +20,16 @@ struct SetupView: View {
                         showTuya = true
                     } label: {
                         Text("Connect Smart Life lights instead")
+                            .font(.system(size: 17, weight: .semibold))
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                            .glass(radius: 26)
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        showSwitchBot = true
+                    } label: {
+                        Text("Connect SwitchBot thermometers")
                             .font(.system(size: 17, weight: .semibold))
                             .frame(maxWidth: .infinity, minHeight: 52)
                             .glass(radius: 26)
@@ -40,6 +51,7 @@ struct SetupView: View {
             }
         }
         .sheet(isPresented: $showTuya) { TuyaSetupView() }
+        .sheet(isPresented: $showSwitchBot) { SwitchBotSetupView() }
     }
 }
 

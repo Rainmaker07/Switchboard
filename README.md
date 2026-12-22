@@ -1,8 +1,8 @@
-# Switchboard
+# Control Center
 
-One native iOS app for all your smart lights and devices. It currently shows and controls **Philips Hue** lights and **Tuya** (Smart Life) lights and air conditioners; plugs, locks and other devices are planned.
+One native iOS app for all your smart lights and devices. It currently shows and controls **Philips Hue** lights and **Tuya** (Smart Life) lights and air conditioners, plus **SwitchBot** thermometers; plugs, locks and other devices are planned.
 
-Current version: **0.5.0 (build 11)**. The version is bumped on every update (see the changelog below) and shown in the app under Settings.
+Current version: **0.6.0 (build 12)**. The version is bumped on every update (see the changelog below) and shown in the app under Settings.
 
 ## Features
 
@@ -16,7 +16,8 @@ Current version: **0.5.0 (build 11)**. The version is bumped on every update (se
 - **Home network control**: Smart Life devices are read and controlled directly over your Wi-Fi when possible, so changes are instant and don't use the Tuya cloud quota. The cloud is only a fallback.
 - **Air conditioners** (Tuya): the Devices tab shows each AC with on/off, target temperature, current temperature, mode (cool, heat, dry, fan, auto) and fan speed. The options come from the device itself.
 - **Demo mode**: "Try the demo" in the app (or the `-demo` launch argument) runs on sample data without a bridge.
-- **Five app icons** (Prism, Lumen, Switch, Orbit, Haven), switchable in Settings.
+- **SwitchBot thermometers**: live readings, charts, Bluetooth history download and CSV import (see below).
+- **Five app icons** (Dial, Tiles, Faders, Hub, Gauge), switchable in Settings.
 - **Liquid-glass look**: frosted materials, specular edges and tinted glass on a dark ground.
 
 ### Screenshots
@@ -27,6 +28,10 @@ Taken by CI on every green run and kept on the [`screenshots`](https://github.co
 | --- | --- | --- | --- |
 | ![Home](https://github.com/Rainmaker07/Switchboard/blob/screenshots/01-home.png?raw=true) | ![Room](https://github.com/Rainmaker07/Switchboard/blob/screenshots/03-room.png?raw=true) | ![Light](https://github.com/Rainmaker07/Switchboard/blob/screenshots/04-light.png?raw=true) | ![Settings](https://github.com/Rainmaker07/Switchboard/blob/screenshots/06-settings.png?raw=true) |
 
+| Devices | Thermometer |
+| --- | --- |
+| ![Devices](https://github.com/Rainmaker07/Switchboard/blob/screenshots/05-devices.png?raw=true) | ![Thermometer](https://github.com/Rainmaker07/Switchboard/blob/screenshots/05b-thermometer.png?raw=true) |
+
 ## Connecting Smart Life (Tuya cloud)
 
 The Tuya Cloud is used to sign in and to fetch each device's local key (free for personal use, but with a monthly API-call quota):
@@ -34,11 +39,11 @@ The Tuya Cloud is used to sign in and to fetch each device's local key (free for
 1. Sign in at [iot.tuya.com](https://iot.tuya.com) with a developer account and create a **Cloud project** in the data center your Smart Life / Tuya Smart account uses (subscribe it to the *Smart Home* APIs).
 2. In the project, open *Devices > Link App Account* and scan the QR code with the Smart Life / Tuya Smart app, so your lights show up in the project.
 3. Copy the project's **Access ID** and **Access Secret** (Overview tab) and the linked account's **UID** (Devices > Link App Account).
-4. In Switchboard: Settings > **Connect Smart Life**, pick the same data center and paste the three values. The secret is stored in the iOS Keychain.
+4. In Control Center: Settings > **Connect Smart Life**, pick the same data center and paste the three values. The secret is stored in the iOS Keychain.
 
 ### Home network control and the cloud quota
 
-Once connected, Switchboard talks to your Smart Life lights and AC **directly over your Wi-Fi** (Tuya's local protocol, versions 3.3 and 3.4). That is faster and uses no cloud calls, so the quota does not matter for everyday use. The cloud is only asked:
+Once connected, Control Center talks to your Smart Life lights and AC **directly over your Wi-Fi** (Tuya's local protocol, versions 3.3 and 3.4). That is faster and uses no cloud calls, so the quota does not matter for everyday use. The cloud is only asked:
 
 - when you open the app and when you pull down to refresh (about one call, plus a one-time lookup of each device's data point numbers, which is cached),
 - every 10 minutes for devices that cannot be reached locally,
@@ -48,12 +53,21 @@ Local control needs the local-network permission (iOS asks the first time) and y
 
 **Error 28841107 ("data center is suspended")** comes from Tuya. On iot.tuya.com open your project, tap *Edit*, remove all data centers and save, then add yours back and save. Also check that the IoT Core trial has not expired.
 
+## SwitchBot thermometers
+
+1. In the SwitchBot app: Profile > Preferences > About, tap *App Version* 10 times, open *Developer Options*, and copy the Token and Secret Key.
+2. In Control Center: Settings > Connect SwitchBot. The thermometers appear on the Devices tab.
+
+- **Current values** (temperature, humidity, CO2, light level, battery, firmware) come from SwitchBot's cloud, so they need a SwitchBot Hub with Cloud Services on. Dew point, absolute humidity and VPD are calculated.
+- **History**: open a thermometer and tap *Download from thermometer* while standing near it. This reads what the thermometer has stored, over Bluetooth; later downloads fetch only what is new. You can also *Import CSV* exported from the SwitchBot app. The app keeps history on your phone and adds current values while it is open.
+- SwitchBot does not document the Bluetooth history format. It is based on community work ([UzukiLab/SwitchBot.Meter.Web](https://github.com/UzukiLab/SwitchBot.Meter.Web), [python-host issue 41](https://github.com/OpenWonderLabs/python-host/issues/41), [co2-switch-bot-ble-ctrl](https://github.com/calvincramer/co2-switch-bot-ble-ctrl)) and has not been tried on real hardware. Hubs (Hub 2/3) have no downloadable history.
+
 ## TestFlight
 
 You need a paid [Apple Developer Program](https://developer.apple.com/programs/) membership.
 
 1. [Register the App ID](https://developer.apple.com/account/resources/identifiers/list): Identifiers > + > App IDs > App, explicit bundle ID `app.switchboards.Switchboard`.
-2. In [App Store Connect](https://appstoreconnect.apple.com) > Apps > + > New App: iOS, that bundle ID, any SKU, and a name nobody else uses.
+2. In [App Store Connect](https://appstoreconnect.apple.com) > Apps > + > New App: iOS, that bundle ID, any SKU, and a name nobody else uses (Apple may refuse "Control Center", which is also the name of an iOS feature; the name under the icon on your phone stays "Control Center" either way).
 3. App Store Connect > Users and Access > Integrations > App Store Connect API: create a **Team key** with the **Admin** role and download the `.p8` file (only possible once).
 4. In GitHub: repository Settings > Secrets and variables > Actions > New repository secret, four times:
 
@@ -124,6 +138,7 @@ On every push (`.github/workflows/ios.yml`, macOS runner):
 - **0.3.1 (9)**: Renamed everything the app shows from "Tuya" to "Smart Life" (settings, tags, room name, setup text). Smart Life is the Tuya cloud's own consumer app, so the same connection controls Smart Life lights and ACs.
 - **0.4.0 (10)**: Smart Life home network control (Tuya local protocol 3.3 / 3.4: UDP discovery, a short conversation per command, cloud fallback) and far fewer cloud calls: the cloud is only asked when the app opens, on pull-to-refresh, and every 10 minutes for devices that can't be reached locally (was every minute). Pull to refresh on Home and Devices; Settings shows how many devices are local.
 - **0.5.0 (11)**: Fixes: Smart Life lights and ACs no longer jump back after a change; home network control now finds devices on a real iPhone (subnet search, since iOS blocks the broadcasts); colors over Wi-Fi use the right format; sliders aren't moved by refreshes; a Hue Bridge can be added from Settings; commands arrive in order; AC display lights aren't listed as lamps; AC temperatures can't be off by ten; offline lights are marked; a mistyped bridge address no longer crashes; a bridge with a new address is found again; the version shown in the app is now correct. Smoother: screens only redraw on changes, Hue changes arrive by event stream, one connection per Smart Life device, nothing runs in the background. Device keys are saved in the Keychain, error 28841107 shows how to fix it, and there is a TestFlight upload workflow.
+- **0.6.0 (12)**: Renamed to Control Center, five new icons (Dial is the default), and SwitchBot thermometers with current values, charts, Bluetooth history download and CSV import.
 - **0.2.1 (7)**: Tuya ceiling fan lights (category `fsd`) are recognised: their light switch is `light` instead of `switch_led`, they use 10-1000 brightness and 0-1000 temperature scales, and they have no `work_mode`. Fan speed is not controlled yet.
 - **0.2.0 (6)**: Tuya lights: connect a Tuya / Smart Life account in Settings and control its lights next to Hue (on/off, brightness, color, temperature). The store was renamed `HomeStore` and now routes commands per service. Settings shows both services and lets you disconnect each.
 - **0.1.4 (5)**: live sending while dragging removed again (it made control laggy); brightness, color and temperature are sent when you lift your finger, as in 0.1.0.

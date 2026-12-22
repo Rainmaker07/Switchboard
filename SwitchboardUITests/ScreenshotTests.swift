@@ -56,6 +56,15 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["Raise temperature"].tap()
         XCTAssertEqual(target.label, "23°")
         snap("05-devices")
+        let meter = app.buttons["meter-Bedroom meter"]
+        for _ in 0..<3 where !meter.isHittable { app.swipeUp() }
+        meter.tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Dew point"].firstMatch.exists)
+        snap("05b-thermometer")
+        app.swipeUp()
+        snap("05c-thermometer-history")
+        app.buttons["Done"].tap()
         app.tabBars.buttons["Settings"].tap()
         XCTAssertTrue(app.buttons["Leave demo"].waitForExistence(timeout: 5))
         snap("06-settings")
@@ -63,16 +72,16 @@ final class ScreenshotTests: XCTestCase {
 
     func testSwitchAppIcon() throws {
         app.tabBars.buttons["Settings"].tap()
-        let lumen = app.buttons["Icon Lumen"]
-        XCTAssertTrue(lumen.waitForExistence(timeout: 10))
+        let tiles = app.buttons["Icon Tiles"]
+        XCTAssertTrue(tiles.waitForExistence(timeout: 10))
         // iOS shows a system alert after an icon change; dismiss it if it appears.
         addUIInterruptionMonitor(withDescription: "Icon changed") { alert in
             for label in ["OK", "Ok"] where alert.buttons[label].exists { alert.buttons[label].tap(); return true }
             return false
         }
-        lumen.tap()
+        tiles.tap()
         sleep(2)
-        snap("07-icon-lumen")
+        snap("07-icon-tiles")
         app.tap()
         // The picker shows an orange error line if iOS refused the change.
         let err = app.staticTexts["icon-error"]
@@ -80,6 +89,6 @@ final class ScreenshotTests: XCTestCase {
         if err.exists {
             XCTAssertTrue(err.label.contains("iOS Simulator"), "Icon change failed: \(err.label)")
         }
-        XCTAssertTrue(app.buttons["Icon Prism"].exists)
+        XCTAssertTrue(app.buttons["Icon Dial"].exists)
     }
 }

@@ -7,8 +7,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.5.0"
-    CURRENT_PROJECT_VERSION: "11"
+    MARKETING_VERSION: "0.6.0"
+    CURRENT_PROJECT_VERSION: "12"
 targets:
   Switchboard:
     type: application
@@ -17,12 +17,13 @@ targets:
     info:
       path: Switchboard/Info.plist
       properties:
-        CFBundleDisplayName: Switchboard
+        CFBundleDisplayName: Control Center
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSLocalNetworkUsageDescription: Switchboard talks to your Philips Hue Bridge and your Smart Life lights on your home network so they respond instantly.
+        NSLocalNetworkUsageDescription: Control Center talks to your Philips Hue Bridge and your Smart Life lights on your home network so they respond instantly.
+        NSBluetoothAlwaysUsageDescription: Control Center uses Bluetooth to download the history stored on your SwitchBot thermometers.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
     settings:
@@ -30,7 +31,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.switchboards.Switchboard
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "Lumen Switch Orbit Haven"
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "Tiles Faders Hub Gauge"
   SwitchboardTests:
     type: bundle.unit-test
     platform: iOS

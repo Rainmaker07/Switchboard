@@ -2,22 +2,26 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(HomeStore.self) private var store
+    @Environment(SensorStore.self) private var sensors
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         content
             .onChange(of: scenePhase) { _, phase in
                 // Nothing runs in the background; coming back fetches fresh data.
-                if phase == .active { Task { await store.activate() } }
-                if phase == .background { store.suspend() }
+                if phase == .active { Task { await store.activate() }; sensors.start() }
+                if phase == .background { store.suspend(); sensors.stop() }
             }
+            .onChange(of: store.isDemo) { _, demo in
+                if demo { sensors.useDemo() } else { sensors.leaveDemo() }
+            }
+            .task { sensors.start() }
     }
 
     @ViewBuilder private var content: some View {
-        switch store.state {
-        case .needsSetup:
+        if store.state == .needsSetup && !sensors.connected {
             SetupView()
-        case .connected:
+        } else {
             TabView {
                 HomeView()
                     .tabItem { Label("Home", systemImage: "house.fill") }
@@ -59,6 +63,8 @@ struct SettingsView: View {
     @Environment(HomeStore.self) private var store
     @State private var showTuya = false
     @State private var showHue = false
+    @State private var showSwitchBot = false
+    @Environment(SensorStore.self) private var sensors
 
     private static var versionString: String {
         let info = Bundle.main.infoDictionary
@@ -92,9 +98,17 @@ struct SettingsView: View {
                     } else {
                         action("Connect Smart Life") { showTuya = true }
                     }
+                    serviceCard(title: "SwitchBot",
+                                detail: sensors.connected ? "\(sensors.thermometers.count) thermometers" : (sensors.isDemo ? "Demo thermometers" : "Not connected"),
+                                note: nil)
+                    if sensors.connected {
+                        action("Disconnect SwitchBot") { sensors.disconnect() }
+                    } else {
+                        action("Connect SwitchBot") { showSwitchBot = true }
+                    }
                     SectionLabel("App icon")
                     IconPicker()
-                    Text("Switchboard \(Self.versionString)").font(.footnote).foregroundStyle(Theme.secondaryText)
+                    Text("Control Center \(Self.versionString)").font(.footnote).foregroundStyle(Theme.secondaryText)
                         .frame(maxWidth: .infinity).padding(.top, 8)
                 }
                 .padding(16)
@@ -104,6 +118,7 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $showTuya) { TuyaSetupView() }
         .sheet(isPresented: $showHue) { HuePairingSheet() }
+        .sheet(isPresented: $showSwitchBot) { SwitchBotSetupView() }
     }
 
     /// Explains whether Smart Life devices are controlled over the home network (fast, no cloud limits).
@@ -142,11 +157,11 @@ struct AppIconOption: Identifiable {
     var id: String { title }
 
     static let all: [AppIconOption] = [
-        AppIconOption(title: "Prism", alternateName: nil, preview: "PreviewPrism"),
-        AppIconOption(title: "Lumen", alternateName: "Lumen", preview: "PreviewLumen"),
-        AppIconOption(title: "Switch", alternateName: "Switch", preview: "PreviewSwitch"),
-        AppIconOption(title: "Orbit", alternateName: "Orbit", preview: "PreviewOrbit"),
-        AppIconOption(title: "Haven", alternateName: "Haven", preview: "PreviewHaven"),
+        AppIconOption(title: "Dial", alternateName: nil, preview: "PreviewDial"),
+        AppIconOption(title: "Tiles", alternateName: "Tiles", preview: "PreviewTiles"),
+        AppIconOption(title: "Faders", alternateName: "Faders", preview: "PreviewFaders"),
+        AppIconOption(title: "Hub", alternateName: "Hub", preview: "PreviewHub"),
+        AppIconOption(title: "Gauge", alternateName: "Gauge", preview: "PreviewGauge"),
     ]
 }
 

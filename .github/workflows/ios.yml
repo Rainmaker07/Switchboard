@@ -58,7 +58,7 @@ jobs:
           APP=$(find ~/Library/Developer/Xcode/DerivedData -maxdepth 6 -path '*Debug-iphonesimulator/Switchboard.app' | head -1)
           echo "App: $APP"
           xcrun assetutil --info "$APP/Assets.car" > build/assets.json
-          for n in AppIcon Lumen Switch Orbit Haven; do
+          for n in AppIcon Tiles Faders Hub Gauge; do
             grep -q "$n" build/assets.json && echo "found icon set $n" || { echo "MISSING icon set $n"; exit 1; }
           done
 
