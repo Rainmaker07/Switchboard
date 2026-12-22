@@ -11,6 +11,7 @@ struct DevicesView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Devices")
                         .font(.system(size: 42, weight: .bold)).tracking(-1.2).padding(.leading, 6)
+                    ErrorBanner(message: store.lastError)
                     SectionLabel("Climate")
                     if store.climate.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {

@@ -8,10 +8,16 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: macos-15
     timeout-minutes: 45
+    outputs:
+      sha: ${{ steps.project.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
 
@@ -57,14 +63,18 @@ jobs:
           done
 
       - name: Commit the generated Xcode project
+        id: project
         if: github.event_name == 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f Switchboard.xcodeproj Switchboard/Info.plist
-          git diff --cached --quiet && { echo "Xcode project already up to date"; exit 0; }
-          git commit -m "CI: update generated Xcode project"
-          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
+          if ! git diff --cached --quiet; then
+            git commit -m "CI: update generated Xcode project"
+            # If the branch has moved on, the newer run takes care of it.
+            git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}" || { echo "::warning::branch moved; not promoting"; exit 0; }
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Export screenshots from result bundle
         if: always()
@@ -103,18 +113,18 @@ jobs:
           git checkout --orphan screenshots-publish
           git rm -rf . >/dev/null 2>&1 || true
           cp /tmp/shots/* .
-          git add -A
+          git add -- *.png README.md
           git commit -m "UI screenshots for ${GITHUB_SHA}"
           git push --force origin HEAD:refs/heads/screenshots
 
   promote:
     needs: test
-    if: github.event_name == 'push' && github.ref_name != 'main'
+    if: github.event_name == 'push' && github.ref_name != 'main' && needs.test.outputs.sha != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ needs.test.outputs.sha }}  # exactly what was tested
           fetch-depth: 0
       - name: Copy the green commit to main
         run: git push origin "HEAD:refs/heads/main"

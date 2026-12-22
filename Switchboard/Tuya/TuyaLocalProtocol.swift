@@ -26,6 +26,8 @@ enum TuyaLocalProtocol {
         case badChecksum
         case crypto
         case device(String)
+        /// The device only answers the alternate status request (Tuya's "device22" kind).
+        case needsAlternateQuery
 
         var errorDescription: String? {
             switch self {
@@ -33,6 +35,7 @@ enum TuyaLocalProtocol {
             case .badChecksum: return "Local Tuya packet failed its checksum."
             case .crypto: return "Local Tuya packet could not be decrypted (wrong local key?)."
             case .device(let m): return "Device refused the local command: \(m)"
+            case .needsAlternateQuery: return "The device needs a different status request."
             }
         }
     }
@@ -173,8 +176,9 @@ enum TuyaLocalProtocol {
 
     /// Decrypts a device reply and returns the data points it carries, if any.
     static func dps(from frame: Frame, _ v: Version, key: [UInt8]) throws -> [String: JSONValue]? {
-        if let ret = frame.retcode, ret != 0 { throw Failure.device("code \(ret)") }
         var bytes = frame.payload
+        if isUnvalidReply(bytes, v, key: key) { throw Failure.needsAlternateQuery }
+        if let ret = frame.retcode, ret != 0 { throw Failure.device("code \(ret)") }
         guard !bytes.isEmpty else { return nil }
         let header = Array(v.rawValue.utf8)
         if v == .v33, bytes.starts(with: header), bytes.count > 15 { bytes.removeFirst(15) }
@@ -198,33 +202,28 @@ enum TuyaLocalProtocol {
         return try? JSONDecoder().decode([String: JSONValue].self, from: data)
     }
 
+    /// "json obj data unvalid" (sic), sent plain or encrypted by devices that want the alternate query.
+    static func isUnvalidReply(_ payload: [UInt8], _ v: Version, key: [UInt8]) -> Bool {
+        var bytes = payload
+        if bytes.starts(with: Array(v.rawValue.utf8)), bytes.count > 15 { bytes.removeFirst(15) }
+        let marker = "data unvalid"
+        if String(decoding: bytes, as: UTF8.self).contains(marker) { return true }
+        guard bytes.count % 16 == 0, let plain = try? decrypt(bytes, key: key) else { return false }
+        return String(decoding: plain, as: UTF8.self).contains(marker)
+    }
+
+    /// Alternate status request: a "control" message that sets every wanted data point to null.
+    static func alternateQueryPayload(_ v: Version, deviceID: String, dpIDs: [Int], key: [UInt8]) throws -> (cmd: UInt32, payload: [UInt8]) {
+        var dps: [String: Any] = [:]
+        for n in dpIDs { dps[String(n)] = NSNull() }
+        let body = json(["devId": deviceID, "uid": deviceID, "t": timestamp(), "dps": dps] as [String: Any])
+        return (Cmd.controlNew, versionHeader(v) + (try encrypt(body, key: key)))
+    }
+
     // MARK: 3.4 session key
 
     /// Session key = AES-ECB(localKey, localNonce XOR remoteNonce), no padding.
     static func sessionKey(localKey: [UInt8], localNonce: [UInt8], remoteNonce: [UInt8]) throws -> [UInt8] {
         try encrypt(xor(localNonce, remoteNonce), key: localKey, pad: false)
-    }
-
-    // MARK: UDP discovery
-
-    static let discoveryKey: [UInt8] = Array(Insecure.MD5.hash(data: Data("yGAzoGChWvcrGQcG".utf8)))
-
-    struct Announcement: Equatable, Sendable {
-        var id: String
-        var ip: String
-        var version: String
-    }
-
-    /// Parses a broadcast a Tuya device sends on UDP ports 6666 / 6667.
-    static func parseAnnouncement(_ data: [UInt8]) -> Announcement? {
-        guard let frame = try? decode(.v33, data, hmacKey: []) else { return nil }
-        var candidates: [[UInt8]] = [frame.payload]
-        if let plain = try? decrypt(frame.payload, key: discoveryKey) { candidates.append(plain) }
-        for bytes in candidates {
-            guard let obj = try? JSONSerialization.jsonObject(with: Data(bytes)) as? [String: Any],
-                  let id = obj["gwId"] as? String, let ip = obj["ip"] as? String else { continue }
-            return Announcement(id: id, ip: ip, version: (obj["version"] as? String) ?? "")
-        }
-        return nil
     }
 }

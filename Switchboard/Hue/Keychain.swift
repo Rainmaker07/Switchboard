@@ -11,20 +11,28 @@ enum Keychain {
     }
 
     static func set(_ value: String, for account: String) {
+        setData(Data(value.utf8), for: account)
+    }
+
+    static func setData(_ value: Data, for account: String) {
         SecItemDelete(query(account) as CFDictionary)
         var add = query(account)
-        add[kSecValueData as String] = Data(value.utf8)
+        add[kSecValueData as String] = value
         add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         SecItemAdd(add as CFDictionary, nil)
     }
 
     static func get(_ account: String) -> String? {
+        getData(account).flatMap { String(data: $0, encoding: .utf8) }
+    }
+
+    static func getData(_ account: String) -> Data? {
         var q = query(account)
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
         var out: CFTypeRef?
-        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let data = out as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess else { return nil }
+        return out as? Data
     }
 
     static func delete(_ account: String) {

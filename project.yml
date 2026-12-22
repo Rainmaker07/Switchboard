@@ -7,8 +7,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.4.0"
-    CURRENT_PROJECT_VERSION: "10"
+    MARKETING_VERSION: "0.5.0"
+    CURRENT_PROJECT_VERSION: "11"
 targets:
   Switchboard:
     type: application
@@ -18,6 +18,8 @@ targets:
       path: Switchboard/Info.plist
       properties:
         CFBundleDisplayName: Switchboard
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSLocalNetworkUsageDescription: Switchboard talks to your Philips Hue Bridge and your Smart Life lights on your home network so they respond instantly.

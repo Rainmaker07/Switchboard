@@ -42,6 +42,8 @@ struct HueSnapshot {
     var lights: [HueLightDTO]
     var rooms: [HueRoomDTO]
     var scenes: [HueSceneDTO]
+    /// Ids of devices the bridge currently can't reach.
+    var offlineDevices: Set<String> = []
 
     /// Joins the three resource lists into app models.
     func toRooms() -> [HueRoom] {
@@ -58,7 +60,8 @@ struct HueSnapshot {
                         brightness: dto.dimming?.brightness ?? 100,
                         xy: dto.color.map { XY(x: $0.xy.x, y: $0.xy.y) },
                         mirek: dto.color_temperature?.mirek ?? (dto.color_temperature != nil ? 366 : nil),
-                        isWhiteMode: whiteMode
+                        isWhiteMode: whiteMode,
+                        online: !offlineDevices.contains(dto.owner.rid)
                     )
                 }
             let scenes = self.scenes
@@ -121,22 +124,51 @@ final class HueClient: NSObject, URLSessionDelegate, @unchecked Sendable {
         }
     }
 
+    // Addresses -------------------------------------------------------------
+
+    /// Turns what someone typed ("http://192.168.1.2/ ") into a bare host.
+    static func normalizedHost(_ text: String) -> String {
+        var host = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        for scheme in ["https://", "http://"] where host.lowercased().hasPrefix(scheme) { host.removeFirst(scheme.count) }
+        return String(host.prefix { $0 != "/" })
+    }
+
+    private func url(_ path: String) throws -> URL {
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: ".-:[]"))
+        guard !host.isEmpty, host.unicodeScalars.allSatisfy(allowed.contains),
+              let url = URL(string: "https://\(host)/\(path)") else {
+            throw HueError.badResponse("\"\(host)\" is not a valid bridge address.")
+        }
+        return url
+    }
+
+    /// Ends the session, which otherwise keeps this client alive.
+    func invalidate() { session.invalidateAndCancel() }
+
     // Discovery -------------------------------------------------------------
 
-    static func discover() async throws -> [String] {
-        struct Entry: Decodable { let internalipaddress: String }
+    struct Bridge: Decodable { let id: String; let internalipaddress: String }
+
+    static func discover() async throws -> [Bridge] {
         let url = URL(string: "https://discovery.meethue.com")!
         let (data, _) = try await URLSession.shared.data(from: url)
-        let ips = try JSONDecoder().decode([Entry].self, from: data).map(\.internalipaddress)
-        if ips.isEmpty { throw HueError.noBridgeFound }
-        return ips
+        let bridges = try JSONDecoder().decode([Bridge].self, from: data)
+        if bridges.isEmpty { throw HueError.noBridgeFound }
+        return bridges
+    }
+
+    /// The bridge's permanent id, used to find it again if the router gives it a new address.
+    func bridgeID() async throws -> String {
+        struct Config: Decodable { let bridgeid: String }
+        let (data, _) = try await session.data(from: url("api/0/config"))
+        return try JSONDecoder().decode(Config.self, from: data).bridgeid.lowercased()
     }
 
     // Pairing ---------------------------------------------------------------
 
     /// Registers this app with the bridge. The user must press the link button first.
     func pair() async throws -> String {
-        var req = URLRequest(url: URL(string: "https://\(host)/api")!)
+        var req = URLRequest(url: try url("api"))
         req.httpMethod = "POST"
         req.httpBody = try JSONSerialization.data(withJSONObject: ["devicetype": "switchboard#iphone"])
         let (data, _) = try await session.data(for: req)
@@ -156,7 +188,7 @@ final class HueClient: NSObject, URLSessionDelegate, @unchecked Sendable {
 
     private func request(_ path: String, method: String = "GET", body: [String: Any]? = nil) async throws -> Data {
         guard let appKey else { throw HueError.badResponse("Not paired with a bridge.") }
-        var req = URLRequest(url: URL(string: "https://\(host)/clip/v2/\(path)")!)
+        var req = URLRequest(url: try url("clip/v2/\(path)"))
         req.httpMethod = method
         req.setValue(appKey, forHTTPHeaderField: "hue-application-key")
         if let body {
@@ -175,11 +207,31 @@ final class HueClient: NSObject, URLSessionDelegate, @unchecked Sendable {
         return try JSONDecoder().decode(HueList<T>.self, from: data).data
     }
 
-    func snapshot() async throws -> HueSnapshot {
-        async let lights = list(HueLightDTO.self, "light")
+    /// Rooms and scenes change rarely, so they are fetched separately from the lights.
+    func layout() async throws -> (rooms: [HueRoomDTO], scenes: [HueSceneDTO]) {
         async let rooms = list(HueRoomDTO.self, "room")
         async let scenes = list(HueSceneDTO.self, "scene")
-        return try await HueSnapshot(lights: lights, rooms: rooms, scenes: scenes)
+        return try await (rooms, scenes)
+    }
+
+    func lights() async throws -> [HueLightDTO] { try await list(HueLightDTO.self, "light") }
+
+    func offlineDevices() async throws -> Set<String> {
+        struct Link: Decodable { let owner: HueRef; let status: String }
+        return Set(try await list(Link.self, "zigbee_connectivity").filter { $0.status != "connected" }.map(\.owner.rid))
+    }
+
+    /// Listens to the bridge's event stream until it ends. Calls `onEvent` with nil once connected,
+    /// then with each change the bridge reports.
+    func watchEvents(_ onEvent: @escaping @MainActor (String?) -> Void) async throws {
+        guard let appKey else { return }
+        var req = URLRequest(url: try url("eventstream/clip/v2"), timeoutInterval: 3600)
+        req.setValue(appKey, forHTTPHeaderField: "hue-application-key")
+        req.setValue("text/event-stream", forHTTPHeaderField: "Accept")
+        let (bytes, response) = try await session.bytes(for: req)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw HueError.badResponse("No event stream.") }
+        await onEvent(nil)
+        for try await line in bytes.lines where line.hasPrefix("data:") { await onEvent(line) }
     }
 
     func putLight(_ id: String, _ body: [String: Any]) async throws {

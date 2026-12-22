@@ -1,16 +1,22 @@
 import SwiftUI
 
 /// Thick glass slider with a white knob. `value` is 0...100 unless `range` says otherwise.
+/// While the finger is down the slider shows its own position, so only the slider redraws and a
+/// refresh can't move it; `onCommit` gets the final value when the finger lifts.
 struct GlassSlider: View {
-    @Binding var value: Double
+    var value: Double
     var range: ClosedRange<Double> = 0...100
     var track: AnyShapeStyle = AnyShapeStyle(Color.black.opacity(0.25))
-    var onCommit: () -> Void = {}
+    /// The value under the finger, or nil once the drag is over.
+    var onDrag: (Double?) -> Void = { _ in }
+    var onCommit: (Double) -> Void
+
+    @GestureState private var dragged: Double?
 
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
-            let fraction = (value - range.lowerBound) / (range.upperBound - range.lowerBound)
+            let fraction = ((dragged ?? value) - range.lowerBound) / (range.upperBound - range.lowerBound)
             let pos = w * CGFloat(min(max(fraction, 0), 1))
             ZStack(alignment: .leading) {
                 Capsule().fill(track).frame(height: 10)
@@ -24,18 +30,56 @@ struct GlassSlider: View {
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
-                    .onChanged { g in
-                        let f = min(max(Double(g.location.x / w), 0), 1)
-                        value = range.lowerBound + f * (range.upperBound - range.lowerBound)
-                    }
-                    .onEnded { _ in onCommit() }
+                    .updating($dragged) { g, state, _ in state = value(at: g.location.x, width: w) }
+                    .onEnded { g in onCommit(value(at: g.location.x, width: w)) }
             )
         }
         .frame(height: 26)
+        .onChange(of: dragged) { _, new in onDrag(new) }
         .accessibilityRepresentation {
-            Slider(value: $value, in: range) { editing in
-                if !editing { onCommit() }
+            Slider(value: Binding(get: { value }, set: { onCommit($0) }), in: range)
+        }
+    }
+
+    private func value(at x: CGFloat, width: CGFloat) -> Double {
+        let f = min(max(Double(x / max(width, 1)), 0), 1)
+        return range.lowerBound + f * (range.upperBound - range.lowerBound)
+    }
+}
+
+/// "Brightness 72%" with its slider, on glass.
+struct BrightnessPanel: View {
+    let value: Double
+    let accessibilityName: String
+    var tint: Color? = nil
+    let onCommit: (Double) -> Void
+
+    @State private var dragged: Double?
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack {
+                Text("Brightness").font(.system(size: 15, weight: .semibold))
+                Spacer()
+                Text("\(Int((dragged ?? value).rounded()))%").font(.system(size: 15, weight: .semibold))
             }
+            GlassSlider(value: value, onDrag: { dragged = $0 }, onCommit: onCommit)
+                .accessibilityLabel(accessibilityName)
+        }
+        .padding(.horizontal, 18).padding(.top, 14).padding(.bottom, 18)
+        .glass(tint: tint)
+    }
+}
+
+/// The last thing that went wrong, if anything.
+struct ErrorBanner: View {
+    let message: String?
+
+    var body: some View {
+        if let message {
+            Text(message).font(.system(size: 13)).foregroundStyle(Theme.accent)
+                .padding(.horizontal, 6)
+                .accessibilityIdentifier("store-error")
         }
     }
 }

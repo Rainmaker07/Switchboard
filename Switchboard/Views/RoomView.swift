@@ -22,20 +22,8 @@ struct RoomView: View {
                             .tracking(-1)
                             .padding(.leading, 6)
 
-                        VStack(spacing: 12) {
-                            HStack {
-                                Text("Brightness").font(.system(size: 15, weight: .semibold))
-                                Spacer()
-                                Text("\(Int(room.brightness.rounded()))%").font(.system(size: 15, weight: .semibold))
-                            }
-                            GlassSlider(
-                                value: Binding(get: { room.brightness }, set: { store.setRoomBrightness(room.id, $0) }),
-                                onCommit: { store.setRoomBrightness(room.id, room.brightness, commit: true) }
-                            )
-                            .accessibilityLabel("Room brightness")
-                        }
-                        .padding(.horizontal, 18).padding(.top, 14).padding(.bottom, 18)
-                        .glass(tint: room.isOn ? room.tint : nil)
+                        BrightnessPanel(value: room.brightness, accessibilityName: "Room brightness",
+                                        tint: room.isOn ? room.tint : nil) { store.setRoomBrightness(room.id, $0) }
 
                         if !room.scenes.isEmpty {
                             SectionLabel("My scenes")
@@ -60,11 +48,11 @@ struct RoomView: View {
                                         symbol: "lightbulb.fill",
                                         name: light.name,
                                         isOn: Binding(get: { light.isOn }, set: { store.setLight(light.id, in: room.id, on: $0) }),
-                                        brightness: Binding(get: { light.isOn ? light.brightness : 0 },
-                                                            set: { store.setLightBrightness(light.id, in: room.id, $0) }),
+                                        brightness: light.isOn ? light.brightness : 0,
                                         tint: light.isOn ? ColorMath.glassTint(for: light.color) : nil,
                                         badge: light.source == .tuya ? "Smart Life" : nil,
-                                        onCommit: { store.setLightBrightness(light.id, in: room.id, light.brightness, commit: true) }
+                                        isOnline: light.online,
+                                        onCommit: { store.setLightBrightness(light.id, in: room.id, $0) }
                                     )
                                 }
                                 .buttonStyle(.plain)

@@ -7,8 +7,9 @@ struct RootView: View {
     var body: some View {
         content
             .onChange(of: scenePhase) { _, phase in
-                // Coming back to the app is the moment to ask the Smart Life cloud for fresh data.
-                if phase == .active { Task { await store.refreshAll() } }
+                // Nothing runs in the background; coming back fetches fresh data.
+                if phase == .active { Task { await store.activate() } }
+                if phase == .background { store.suspend() }
             }
     }
 
@@ -57,6 +58,7 @@ struct PlaceholderView: View {
 struct SettingsView: View {
     @Environment(HomeStore.self) private var store
     @State private var showTuya = false
+    @State private var showHue = false
 
     private static var versionString: String {
         let info = Bundle.main.infoDictionary
@@ -79,6 +81,8 @@ struct SettingsView: View {
                         action("Leave demo") { store.leaveDemo() }
                     } else if store.hueConnected {
                         action("Disconnect Hue bridge") { store.disconnectHue() }
+                    } else {
+                        action("Connect Hue bridge") { showHue = true }
                     }
                     serviceCard(title: "Smart Life",
                                 detail: store.tuyaAccount.map { "Account \($0)" } ?? "Not connected",
@@ -99,6 +103,7 @@ struct SettingsView: View {
             .scrollIndicators(.hidden)
         }
         .sheet(isPresented: $showTuya) { TuyaSetupView() }
+        .sheet(isPresented: $showHue) { HuePairingSheet() }
     }
 
     /// Explains whether Smart Life devices are controlled over the home network (fast, no cloud limits).

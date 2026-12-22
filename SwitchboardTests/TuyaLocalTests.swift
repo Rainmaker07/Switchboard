@@ -55,15 +55,6 @@ final class TuyaLocalProtocolTests: XCTestCase {
         XCTAssertEqual(back.payload, [9, 9])
     }
 
-    func testParsesDiscoveryBroadcast() throws {
-        let json = #"{"ip":"192.168.1.50","gwId":"abc123","active":2,"encrypt":true,"version":"3.3"}"#
-        let enc = try P.encrypt(Array(json.utf8), key: P.discoveryKey)
-        let packet = P.encode(.v33, seq: 0, cmd: 0x13, payload: P.be32(0) + enc, hmacKey: [])
-        XCTAssertEqual(P.parseAnnouncement(packet), P.Announcement(id: "abc123", ip: "192.168.1.50", version: "3.3"))
-        let plain = P.encode(.v33, seq: 0, cmd: 0x13, payload: P.be32(0) + Array(json.utf8), hmacKey: [])
-        XCTAssertEqual(P.parseAnnouncement(plain)?.id, "abc123")
-    }
-
     func testSessionKeyIsXorEncrypted() throws {
         let a = (0..<16).map { UInt8($0) }
         let b = (0..<16).map { UInt8(255 - $0) }
@@ -84,12 +75,17 @@ private final class FakeTuyaDevice: @unchecked Sendable {
     private let lock = NSLock()
     private var _dps: [String: Any] = ["20": true, "22": 500, "21": "white"]
     private var _received: [[String: Any]] = []
+    private var _connections = 0
     private var running = true
+    /// Behaves like a "device22": rejects the normal status query.
+    private let alternateOnly: Bool
+    var connections: Int { lock.lock(); defer { lock.unlock() }; return _connections }
 
     var dps: [String: Any] { lock.lock(); defer { lock.unlock() }; return _dps }
     var received: [[String: Any]] { lock.lock(); defer { lock.unlock() }; return _received }
 
-    init(version: P.Version, key: [UInt8]) {
+    init(version: P.Version, key: [UInt8], alternateOnly: Bool = false) {
+        self.alternateOnly = alternateOnly
         self.version = version
         self.key = key
         let fd = socket(AF_INET, SOCK_STREAM, 0)
@@ -119,8 +115,11 @@ private final class FakeTuyaDevice: @unchecked Sendable {
         while running {
             let fd = accept(listener, nil, nil)
             if fd < 0 { return }
-            serve(fd)
-            Darwin.close(fd)
+            lock.lock(); _connections += 1; lock.unlock()
+            Thread.detachNewThread { [self] in
+                serve(fd)
+                Darwin.close(fd)
+            }
         }
     }
 
@@ -157,31 +156,40 @@ private final class FakeTuyaDevice: @unchecked Sendable {
                   let sk = try? P.sessionKey(localKey: key, localNonce: localNonce, remoteNonce: remoteNonce) else { return }
             sessionKey = sk
         }
-        guard let req = readFrame(fd, sessionKey) else { return }
-        switch req.cmd {
-        case P.Cmd.dpQuery, P.Cmd.dpQueryNew:
-            let json = P.json(["devId": "dev1", "dps": dps] as [String: Any])
-            write(fd, P.encode(version, seq: req.seq, cmd: req.cmd, payload: P.be32(0) + ((try? P.encrypt(json, key: sessionKey)) ?? []), hmacKey: sessionKey))
-        case P.Cmd.control, P.Cmd.controlNew:
-            var bytes = req.payload
-            if version == .v33 { bytes.removeFirst(15) }
-            guard var plain = try? P.decrypt(bytes, key: sessionKey) else { return }
-            if version == .v34 { plain.removeFirst(15) }
-            if let obj = try? JSONSerialization.jsonObject(with: Data(plain)) as? [String: Any] {
+        while let req = readFrame(fd, sessionKey) {
+            switch req.cmd {
+            case P.Cmd.dpQuery where alternateOnly:
+                write(fd, P.encode(version, seq: req.seq, cmd: req.cmd, payload: P.be32(1) + Array("json obj data unvalid".utf8), hmacKey: sessionKey))
+            case P.Cmd.dpQuery, P.Cmd.dpQueryNew:
+                guard (try? P.decrypt(req.payload, key: sessionKey)) != nil else { return }  // wrong key
+                reply(fd, req.seq, req.cmd, sessionKey, P.json(["devId": "dev1", "dps": dps] as [String: Any]))
+            case P.Cmd.control, P.Cmd.controlNew:
+                var bytes = req.payload
+                if version == .v33 { bytes.removeFirst(15) }
+                guard var plain = try? P.decrypt(bytes, key: sessionKey) else { return }
+                if version == .v34 { plain.removeFirst(15) }
+                guard let obj = try? JSONSerialization.jsonObject(with: Data(plain)) as? [String: Any] else { return }
                 let sent = (obj["dps"] as? [String: Any]) ?? ((obj["data"] as? [String: Any])?["dps"] as? [String: Any]) ?? [:]
-                lock.lock()
-                for (k, v) in sent { _dps[k] = v }
-                _received.append(sent)
-                lock.unlock()
+                let isQuery = !sent.isEmpty && sent.values.allSatisfy { $0 is NSNull }
+                if !isQuery {
+                    lock.lock()
+                    for (k, v) in sent { _dps[k] = v }
+                    _received.append(sent)
+                    lock.unlock()
+                }
+                // Devices acknowledge, and push an unsolicited status frame around it.
+                let push = P.json(["dps": dps])
+                let pushPayload: [UInt8] = P.be32(0) + ((try? P.encrypt(push, key: sessionKey)) ?? [])
+                if !isQuery { write(fd, P.encode(version, seq: 99, cmd: P.Cmd.status, payload: pushPayload, hmacKey: sessionKey)) }
+                write(fd, P.encode(version, seq: req.seq, cmd: req.cmd, payload: P.be32(0), hmacKey: sessionKey))
+                if isQuery { write(fd, P.encode(version, seq: 100, cmd: P.Cmd.status, payload: pushPayload, hmacKey: sessionKey)) }
+            default: return
             }
-            // Devices often push an unsolicited status frame before acknowledging.
-            let push = P.json(["dps": dps])
-            let pushPayload: [UInt8] = P.be32(0) + ((try? P.encrypt(push, key: sessionKey)) ?? [])
-            write(fd, P.encode(version, seq: 99, cmd: P.Cmd.status, payload: pushPayload, hmacKey: sessionKey))
-            write(fd, P.encode(version, seq: req.seq, cmd: req.cmd, payload: P.be32(0), hmacKey: sessionKey))
-        default: break
         }
-        usleep(100_000)
+    }
+
+    private func reply(_ fd: Int32, _ seq: UInt32, _ cmd: UInt32, _ key: [UInt8], _ json: [UInt8]) {
+        write(fd, P.encode(version, seq: seq, cmd: cmd, payload: P.be32(0) + ((try? P.encrypt(json, key: key)) ?? []), hmacKey: key))
     }
 }
 
@@ -219,6 +227,63 @@ final class TuyaLocalHubTests: XCTestCase {
 
     func testLocalConversationV33() async throws { try await roundTrip(.v33) }
     func testLocalConversationV34() async throws { try await roundTrip(.v34) }
+
+    func testOneConnectionIsReused() async {
+        let fake = FakeTuyaDevice(version: .v34, key: Array(keyString.utf8))
+        defer { fake.stop() }
+        let hub = await makeHub(for: fake)
+        _ = await hub.poll()
+        _ = await hub.send("dev1", [TuyaCommand(code: "switch_led", value: .bool(false))])
+        let readings = await hub.poll()
+        XCTAssertNotNil(readings["dev1"])
+        XCTAssertEqual(fake.connections, 1)
+    }
+
+    func testColorTravelsAsHexOverTheLAN() async {
+        let fake = FakeTuyaDevice(version: .v33, key: Array(keyString.utf8))
+        defer { fake.stop() }
+        let hub = TuyaLocalHub(port: fake.port)
+        await hub.register([TuyaDevice(id: "dev1", name: "Lamp", category: "dj", local_key: keyString)],
+                           dpMaps: ["dev1": ["colour_data_v2": 24]])
+        await hub.setAddress("dev1", ip: "127.0.0.1", version: .v33)
+        let ok = await hub.send("dev1", [TuyaCommand(code: "colour_data_v2", value: .hsv(h: 120, s: 1000, v: 500))])
+        XCTAssertTrue(ok)
+        XCTAssertEqual(fake.received.last?["24"] as? String, "007803e801f4")
+        let hsv = JSONValue.string("007803e801f4").hsv
+        XCTAssertEqual(hsv?.h, 120)
+        XCTAssertEqual(hsv?.s, 1000)
+        XCTAssertEqual(hsv?.v, 500)
+    }
+
+    func testAlternateStatusRequestIsUsedWhenNeeded() async {
+        let fake = FakeTuyaDevice(version: .v33, key: Array(keyString.utf8), alternateOnly: true)
+        defer { fake.stop() }
+        let hub = await makeHub(for: fake)
+        let readings = await hub.poll()
+        XCTAssertFalse((readings["dev1"] ?? []).isEmpty)
+        XCTAssertTrue(fake.received.isEmpty, "asking for status must not change anything")
+    }
+
+    func testScanFindsDeviceAndItsProtocolVersion() async {
+        for version in [P.Version.v33, .v34] {
+            let fake = FakeTuyaDevice(version: version, key: Array(keyString.utf8))
+            defer { fake.stop() }
+            let hub = TuyaLocalHub(port: fake.port, hosts: { ["127.0.0.1"] })
+            await hub.register([TuyaDevice(id: "dev1", name: "Lamp", category: "dj", local_key: keyString)],
+                               dpMaps: ["dev1": map])
+            await hub.discover()
+            let found = await hub.addresses()
+            XCTAssertEqual(found["dev1"], TuyaAddress(ip: "127.0.0.1", version: version.rawValue))
+        }
+    }
+
+    func testSubnetHosts() {
+        let hosts = TuyaScanner.hosts(ip: 0xC0A8_0105, mask: 0xFFFF_FF00)
+        XCTAssertEqual(hosts.count, 253)
+        XCTAssertTrue(hosts.contains("192.168.1.254"))
+        XCTAssertFalse(hosts.contains("192.168.1.5"))
+        XCTAssertEqual(TuyaScanner.hosts(ip: 0x0A00_0105, mask: 0xFF00_0000).count, 253, "large networks are capped")
+    }
 
     func testSendFallsBackWhenDeviceUnreachable() async {
         let hub = TuyaLocalHub(port: 1)  // nothing listens here

@@ -35,6 +35,8 @@ struct HueLight: Identifiable, Equatable {
     var isWhiteMode: Bool = false
     var source: LightSource = .hue
     var tuya: TuyaInfo?
+    /// False when the bridge or cloud says it can't be reached (e.g. switched off at the wall).
+    var online: Bool = true
     var supportsColor: Bool { xy != nil }
     var supportsTemperature: Bool { mirek != nil }
 

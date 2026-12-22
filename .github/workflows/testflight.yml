@@ -1,0 +1,60 @@
+name: Upload to TestFlight
+
+# Run by hand: Actions tab > Upload to TestFlight > Run workflow.
+on:
+  workflow_dispatch:
+
+jobs:
+  upload:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+      ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+      PRIVATE_KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Archive
+        run: |
+          xcodebuild archive \
+            -project Switchboard.xcodeproj -scheme Switchboard \
+            -destination "generic/platform=iOS" \
+            -archivePath build/Switchboard.xcarchive \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Sign and upload
+        run: |
+          missing=""
+          for n in TEAM_ID KEY_ID ISSUER_ID PRIVATE_KEY; do [ -n "${!n}" ] || missing="$missing $n"; done
+          if [ -n "$missing" ]; then
+            echo "::warning::Built the app but did not upload: add the APPLE_TEAM_ID, APPSTORE_KEY_ID, APPSTORE_ISSUER_ID and APPSTORE_PRIVATE_KEY secrets (see README)."
+            exit 0
+          fi
+          KEY="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"
+          printf '%s' "$PRIVATE_KEY" > "$KEY"
+          cat > "$RUNNER_TEMP/export.plist" <<EOT
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><true/>
+          </dict></plist>
+          EOT
+          xcodebuild -exportArchive \
+            -archivePath build/Switchboard.xcarchive \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath build/export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER_ID"
+          rm -f "$KEY"

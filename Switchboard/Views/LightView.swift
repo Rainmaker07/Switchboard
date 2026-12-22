@@ -50,22 +50,19 @@ struct LightView: View {
                         }
 
                         if mode == .color && light.supportsColor {
-                            ColorWheel(hue: $hue, sat: $sat,
-                                       onChange: { applyColor(commit: false) },
-                                       onCommit: { applyColor(commit: true) })
+                            ColorWheel(hue: $hue, sat: $sat, onCommit: applyColor)
                                 .frame(width: 236, height: 236)
                                 .frame(maxWidth: .infinity)
-                                .shadow(color: light.color.opacity(0.45), radius: 36)
+                                .shadow(color: Color(hue: hue, saturation: sat, brightness: 1).opacity(0.45), radius: 36)
                         } else if light.supportsTemperature {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text("Color temperature").font(.system(size: 15, weight: .semibold))
                                 GlassSlider(
-                                    value: Binding(get: { Double(light.mirek ?? 366) },
-                                                   set: { store.setLightTemperature(light.id, in: roomID, mirek: Int($0)) }),
+                                    value: Double(light.mirek ?? 366),
                                     range: 153...500,
                                     track: AnyShapeStyle(LinearGradient(colors: [Color(red: 0.7, green: 0.82, blue: 1.0), .white, Color(red: 1.0, green: 0.72, blue: 0.4)],
                                                                          startPoint: .leading, endPoint: .trailing)),
-                                    onCommit: { store.setLightTemperature(light.id, in: roomID, mirek: light.mirek ?? 366, commit: true) }
+                                    onCommit: { store.setLightTemperature(light.id, in: roomID, mirek: Int($0)) }
                                 )
                                 .accessibilityLabel("Color temperature")
                             }
@@ -73,21 +70,9 @@ struct LightView: View {
                             .glass()
                         }
 
-                        VStack(spacing: 12) {
-                            HStack {
-                                Text("Brightness").font(.system(size: 15, weight: .semibold))
-                                Spacer()
-                                Text("\(Int((light.isOn ? light.brightness : 0).rounded()))%").font(.system(size: 15, weight: .semibold))
-                            }
-                            GlassSlider(
-                                value: Binding(get: { light.isOn ? light.brightness : 0 },
-                                               set: { store.setLightBrightness(light.id, in: roomID, $0) }),
-                                onCommit: { store.setLightBrightness(light.id, in: roomID, light.brightness, commit: true) }
-                            )
-                            .accessibilityLabel("Brightness")
+                        BrightnessPanel(value: light.isOn ? light.brightness : 0, accessibilityName: "Brightness") {
+                            store.setLightBrightness(light.id, in: roomID, $0)
                         }
-                        .padding(.horizontal, 18).padding(.top, 14).padding(.bottom, 18)
-                        .glass()
 
                         if light.supportsColor {
                             SectionLabel("Recent colors")
@@ -95,7 +80,7 @@ struct LightView: View {
                                 ForEach(recent, id: \.0) { item in
                                     Button {
                                         mode = .color
-                                        store.setLightColor(light.id, in: roomID, item.1, commit: true)
+                                        store.setLightColor(light.id, in: roomID, item.1)
                                         let hs = ColorMath.hueSat(of: item.1); hue = hs.hue; sat = hs.sat
                                     } label: {
                                         Circle().fill(item.1).frame(width: 44, height: 44)
@@ -126,8 +111,8 @@ struct LightView: View {
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    private func applyColor(commit: Bool) {
-        store.setLightColor(lightID, in: roomID, Color(hue: hue, saturation: sat, brightness: 1), commit: commit)
+    private func applyColor() {
+        store.setLightColor(lightID, in: roomID, Color(hue: hue, saturation: sat, brightness: 1))
     }
 }
 
@@ -135,7 +120,6 @@ struct LightView: View {
 struct ColorWheel: View {
     @Binding var hue: Double
     @Binding var sat: Double
-    var onChange: () -> Void = {}
     var onCommit: () -> Void
 
     var body: some View {
@@ -164,7 +148,6 @@ struct ColorWheel: View {
                         var a = atan2(dy, dx)
                         if a < 0 { a += 2 * Double.pi }
                         hue = a / (2 * Double.pi)
-                        onChange()
                     }
                     .onEnded { _ in onCommit() }
             )

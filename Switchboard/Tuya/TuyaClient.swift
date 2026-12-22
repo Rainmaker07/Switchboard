@@ -36,9 +36,22 @@ enum TuyaError: LocalizedError {
     case api(code: Int?, message: String)
     case badResponse
 
+    /// Tuya's own fix for error 28841107.
+    static let suspendedDataCenterHelp = """
+    How to fix it on iot.tuya.com:
+    1. Open your cloud project and tap Edit.
+    2. Remove ALL data centers and save.
+    3. Tap Edit again, add your data center back and save.
+    4. Try again here.
+    Still failing? Check that the IoT Core trial has not expired.
+    """
+
     var errorDescription: String? {
         switch self {
-        case .api(let code, let message): return "Tuya: \(message)" + (code.map { " (\($0))" } ?? "")
+        case .api(let code, let message):
+            let base = "Tuya: \(message)" + (code.map { " (\($0))" } ?? "")
+            guard code == 28841107 else { return base }
+            return base + "\n\n" + TuyaError.suspendedDataCenterHelp
         case .badResponse: return "Tuya returned an unexpected response."
         }
     }
@@ -47,7 +60,7 @@ enum TuyaError: LocalizedError {
 // MARK: - JSON helpers
 
 /// Any JSON value; Tuya data point values can be bool, number, string or object.
-enum JSONValue: Decodable, Equatable {
+enum JSONValue: Codable, Equatable {
     case bool(Bool), int(Int), double(Double), string(String)
     case object([String: JSONValue]), array([JSONValue]), null
 
@@ -63,6 +76,19 @@ enum JSONValue: Decodable, Equatable {
         else { self = .null }
     }
 
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        switch self {
+        case .bool(let v): try c.encode(v)
+        case .int(let v): try c.encode(v)
+        case .double(let v): try c.encode(v)
+        case .string(let v): try c.encode(v)
+        case .object(let v): try c.encode(v)
+        case .array(let v): try c.encode(v)
+        case .null: try c.encodeNil()
+        }
+    }
+
     var boolValue: Bool? { if case .bool(let v) = self { return v }; return nil }
     var intValue: Int? {
         switch self {
@@ -73,8 +99,17 @@ enum JSONValue: Decodable, Equatable {
     }
     var stringValue: String? { if case .string(let v) = self { return v }; return nil }
 
-    /// Colour data points arrive either as an object or as a JSON string.
+    static func hsv(hex: String) -> (h: Int, s: Int, v: Int)? {
+        let c = Array(hex)
+        guard c.count == 12, c.allSatisfy(\.isHexDigit),
+              let h = Int(String(c[0..<4]), radix: 16), let s = Int(String(c[4..<8]), radix: 16),
+              let v = Int(String(c[8..<12]), radix: 16) else { return nil }
+        return (h, s, v)
+    }
+
+    /// Colour data points arrive as an object or JSON string (cloud), or as hex (home network).
     var hsv: (h: Int, s: Int, v: Int)? {
+        if case .string(let s) = self, let parsed = Self.hsv(hex: s) { return parsed }
         var dict: [String: JSONValue]?
         if case .object(let o) = self { dict = o }
         if case .string(let s) = self,
@@ -85,12 +120,12 @@ enum JSONValue: Decodable, Equatable {
     }
 }
 
-struct TuyaDevice: Decodable {
-    struct Status: Decodable { let code: String; let value: JSONValue }
+struct TuyaDevice: Codable {
+    struct Status: Codable { let code: String; var value: JSONValue }
     let id: String
     let name: String
     let category: String?
-    let online: Bool?
+    var online: Bool?
     var status: [Status]?
     /// Key for talking to the device directly over the home network.
     var local_key: String?

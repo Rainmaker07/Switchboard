@@ -15,10 +15,9 @@ struct HomeView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
                         HStack(spacing: 10) {
-                            GlassCircleButton(systemImage: "house.fill", label: "Home")
                             Spacer()
                             Menu {
-                                Button("Refresh") { Task { await store.refresh() } }
+                                Button("Refresh") { Task { await store.refreshAll() } }
                                 if store.isDemo { Button("Leave demo", role: .destructive) { store.leaveDemo() } }
                             } label: {
                                 Image(systemName: "ellipsis")
@@ -35,11 +34,7 @@ struct HomeView: View {
                             .font(.system(size: 42, weight: .bold))
                             .tracking(-1.2)
                             .padding(.leading, 6)
-                        if let error = store.lastError {
-                            Text(error).font(.system(size: 13)).foregroundStyle(Theme.accent)
-                                .padding(.horizontal, 6)
-                                .accessibilityIdentifier("store-error")
-                        }
+                        ErrorBanner(message: store.lastError)
                         SectionLabel("Rooms")
                         VStack(spacing: 10) {
                             ForEach(store.rooms) { room in
@@ -73,9 +68,10 @@ struct RoomRow: View {
             symbol: room.symbol,
             name: room.name,
             isOn: Binding(get: { room.isOn }, set: { store.setRoom(room.id, on: $0) }),
-            brightness: Binding(get: { room.brightness }, set: { store.setRoomBrightness(room.id, $0) }),
+            brightness: room.brightness,
             tint: room.isOn ? room.tint : nil,
-            onCommit: { store.setRoomBrightness(room.id, room.brightness, commit: true) }
+            isOnline: room.lights.isEmpty || room.lights.contains(where: \.online),
+            onCommit: { store.setRoomBrightness(room.id, $0) }
         )
     }
 }
@@ -85,10 +81,11 @@ struct LightCard: View {
     let symbol: String
     let name: String
     @Binding var isOn: Bool
-    @Binding var brightness: Double
+    let brightness: Double
     var tint: Color?
     var badge: String? = nil
-    var onCommit: () -> Void
+    var isOnline = true
+    var onCommit: (Double) -> Void
 
     var body: some View {
         VStack(spacing: 14) {
@@ -104,13 +101,18 @@ struct LightCard: View {
                         .background(.white.opacity(0.2), in: Capsule())
                 }
                 Spacer()
+                if !isOnline {
+                    Text("Offline").font(.system(size: 13)).foregroundStyle(Theme.secondaryText)
+                }
                 Toggle(name, isOn: $isOn)
                     .labelsHidden()
                     .tint(.white.opacity(0.38))
+                    .disabled(!isOnline)
             }
             .frame(height: 36)
-            GlassSlider(value: $brightness, onCommit: onCommit)
-                .opacity(isOn ? 1 : 0.45)
+            GlassSlider(value: brightness, onCommit: onCommit)
+                .disabled(!isOnline)
+                .opacity(isOn && isOnline ? 1 : 0.45)
                 .accessibilityLabel("\(name) brightness")
         }
         .padding(.horizontal, 18)

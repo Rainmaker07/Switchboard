@@ -11,7 +11,8 @@ extension TuyaDevice {
         return nil
     }
 
-    var isLight: Bool { lightPowerCode != nil }
+    /// Air conditioners often have a display light; that doesn't make them a lamp.
+    var isLight: Bool { lightPowerCode != nil && category != "kt" && !isClimate }
 
     func toLight() -> HueLight {
         let s = Dictionary((status ?? []).map { ($0.code, $0.value) }, uniquingKeysWith: { a, _ in a })
@@ -59,7 +60,7 @@ extension TuyaDevice {
 
         return HueLight(id: "tuya:\(id)", name: name, isOn: s[power]?.boolValue ?? false,
                         brightness: brightness, xy: xy, mirek: mirek, isWhiteMode: isWhite,
-                        source: .tuya, tuya: info)
+                        source: .tuya, tuya: info, online: online ?? true)
     }
 }
 

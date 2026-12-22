@@ -29,7 +29,7 @@ struct ClimateDevice: Identifiable, Equatable {
 }
 
 /// What a device says it supports (from Tuya's `specifications` call).
-struct TuyaSpec: Equatable {
+struct TuyaSpec: Codable, Equatable {
     var modes: [String]?
     var fans: [String]?
     var targetMin: Double?
@@ -91,7 +91,8 @@ extension TuyaDevice {
     func toClimate(spec: TuyaSpec?) -> ClimateDevice? {
         let s = statusMap
         guard let powerCode = climatePowerCode, let rawTarget = s["temp_set"]?.intValue else { return nil }
-        let scale = spec?.targetScale ?? 0
+        // Without the specification, a reading above any sensible temperature means tenths of a degree.
+        let scale = spec?.targetScale ?? (rawTarget > 95 ? 1 : 0)
         let divisor = pow(10.0, Double(scale))
         let fanCode = s["fan_speed_enum"] != nil ? "fan_speed_enum" : (s["windspeed"] != nil ? "windspeed" : nil)
         let mode = s["mode"]?.stringValue
@@ -100,14 +101,14 @@ extension TuyaDevice {
         if let mode, !modes.contains(mode) { modes.append(mode) }
         var fans = spec?.fans ?? ["low", "mid", "high", "auto"]
         if let fan, !fans.contains(fan) { fans.append(fan) }
-        let current = s["temp_current"]?.intValue.map { Double($0) / pow(10.0, Double(spec?.currentScale ?? 0)) }
+        let current = s["temp_current"]?.intValue.map { Double($0) / pow(10.0, Double(spec?.currentScale ?? ($0 > 95 ? 1 : 0))) }
         return ClimateDevice(
             deviceID: id, name: name, online: online ?? true,
             isOn: s[powerCode]?.boolValue ?? false,
             mode: mode, modes: modes,
             target: Double(rawTarget) / divisor, current: current,
-            minTemp: (spec?.targetMin ?? 16) / divisor, maxTemp: (spec?.targetMax ?? 32) / divisor,
-            step: max((spec?.targetStep ?? 1) / divisor, 0.5),
+            minTemp: spec?.targetMin.map { $0 / divisor } ?? 16, maxTemp: spec?.targetMax.map { $0 / divisor } ?? 32,
+            step: max(spec?.targetStep.map { $0 / divisor } ?? 1, 0.5),
             scale: scale,
             fan: fan, fans: fans,
             codes: .init(power: powerCode, mode: s["mode"] != nil ? "mode" : nil, target: "temp_set",

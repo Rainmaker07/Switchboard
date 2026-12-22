@@ -21,7 +21,7 @@ struct TuyaSetupView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text("Smart Life").font(.system(size: 42, weight: .bold)).padding(.leading, 6)
-                    Text("Create a free Cloud project at iot.tuya.com, link your Smart Life app account to it (Smart Life runs on the Tuya cloud) (Devices > Link App Account), then copy the project's Access ID and Access Secret and your account's UID here.")
+                    Text("Create a free Cloud project at iot.tuya.com, link your Smart Life app account to it (Devices > Link App Account; Smart Life runs on the Tuya cloud), then copy the project's Access ID and Access Secret and your account's UID here.")
                         .font(.system(size: 15)).foregroundStyle(Theme.secondaryText).padding(.horizontal, 6)
 
                     VStack(alignment: .leading, spacing: 12) {
