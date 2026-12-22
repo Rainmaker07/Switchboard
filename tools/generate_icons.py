@@ -239,23 +239,8 @@ def icon_dial():
     img = over(img, lin("#3A3950", "#1B1A28", 90), aa(knob))
     img = glass(img, knob, op=0.10, drop=0, rim_w=14)
     img = spec(img, knob, 440, 400, 170, 120, 0.3)
-    # pointer: a groove cut into the knob with a raised, rounded marker sitting in it
     a = np.deg2rad(135 + 17 * 270 / 24)
-    ux, uy = np.cos(a), np.sin(a)
-    p0, p1 = (512 + ux * 104, 512 + uy * 104), (512 + ux * 212, 512 + uy * 212)
-    groove = capsule(*p0, *p1, 30)
-    g = aa(groove)
-    img = over(img, hexc("#0C0B14"), g * 0.9)
-    img = over(img, np.zeros(3, dtype=np.float32), np.clip(g - np.roll(np.roll(g, 9, 0), -5, 1), 0, 1) * 0.55)  # shaded upper wall
-    img = over(img, WHITE, np.clip(g - np.roll(np.roll(g, -6, 0), 3, 1), 0, 1) * 0.35)  # lit lower lip
-    bar = capsule(*p0, *p1, 19)
-    b = aa(bar)
-    img = over(img, np.zeros(3, dtype=np.float32), blur(aa(np.roll(np.roll(bar, 10, 0), 5, 1)), 7) * 0.7 * g)
-    img = over(img, lin("#FFE7B0", "#FF8A2E", 90 + 0 * a), b)
-    across = (xx - 512) * uy - (yy - 512) * ux  # signed distance across the marker, for a rounded profile
-    img = over(img, WHITE, b * np.clip(1 - np.abs(across - 7) / 9, 0, 1) * 0.75)
-    img = over(img, hexc("#7A2E06"), b * np.clip((-across - 4) / 15, 0, 1) * 0.55)
-    img = screen(img, hexc("#FFA23C"), blur(b, 24) * 0.35)
+    img = lit(img, circle(512 + np.cos(a) * 170, 512 + np.sin(a) * 170, 30), "#FFC978")
     return img
 
 
