@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the five Control Center app icons (iOS 26-style layered glass) into the asset catalog.
+"""Draws the five Switchboard app icons (iOS 26-style layered glass) into the asset catalog.
 
     python3 tools/generate_icons.py
 

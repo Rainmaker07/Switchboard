@@ -7,8 +7,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.6.0"
-    CURRENT_PROJECT_VERSION: "12"
+    MARKETING_VERSION: "0.6.1"
+    CURRENT_PROJECT_VERSION: "13"
 targets:
   Switchboard:
     type: application
@@ -17,13 +17,13 @@ targets:
     info:
       path: Switchboard/Info.plist
       properties:
-        CFBundleDisplayName: Control Center
+        CFBundleDisplayName: Switchboard
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSLocalNetworkUsageDescription: Control Center talks to your Philips Hue Bridge and your Smart Life lights on your home network so they respond instantly.
-        NSBluetoothAlwaysUsageDescription: Control Center uses Bluetooth to download the history stored on your SwitchBot thermometers.
+        NSLocalNetworkUsageDescription: Switchboard talks to your Philips Hue Bridge and your Smart Life lights on your home network so they respond instantly.
+        NSBluetoothAlwaysUsageDescription: Switchboard uses Bluetooth to download the history stored on your SwitchBot thermometers.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
     settings:

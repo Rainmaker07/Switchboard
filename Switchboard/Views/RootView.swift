@@ -108,7 +108,7 @@ struct SettingsView: View {
                     }
                     SectionLabel("App icon")
                     IconPicker()
-                    Text("Control Center \(Self.versionString)").font(.footnote).foregroundStyle(Theme.secondaryText)
+                    Text("Switchboard \(Self.versionString)").font(.footnote).foregroundStyle(Theme.secondaryText)
                         .frame(maxWidth: .infinity).padding(.top, 8)
                 }
                 .padding(16)

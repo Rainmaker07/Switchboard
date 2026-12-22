@@ -10,7 +10,7 @@ struct SetupView: View {
             Backdrop()
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("Control Center").font(.system(size: 42, weight: .bold)).padding(.leading, 6)
+                    Text("Switchboard").font(.system(size: 42, weight: .bold)).padding(.leading, 6)
                     Text("Connect your Philips Hue Bridge to see and control your lights.")
                         .font(.system(size: 16)).foregroundStyle(Theme.secondaryText).padding(.leading, 6)
 
