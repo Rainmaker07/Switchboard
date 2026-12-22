@@ -56,6 +56,6 @@ final class StoreBehaviourTests: XCTestCase {
     }
 
     func testVersionComesFromTheProject() {
-        XCTAssertEqual(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String, "0.6.1")
+        XCTAssertEqual(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String, "0.6.2")
     }
 }

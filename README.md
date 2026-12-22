@@ -2,7 +2,7 @@
 
 One native iOS app for all your smart lights and devices. It currently shows and controls **Philips Hue** lights and **Tuya** (Smart Life) lights and air conditioners, plus **SwitchBot** thermometers; plugs, locks and other devices are planned.
 
-Current version: **0.6.1 (build 13)**. The version is bumped on every update (see the changelog below) and shown in the app under Settings.
+Current version: **0.6.2 (build 14)**. The version is bumped on every update (see the changelog below) and shown in the app under Settings.
 
 ## Features
 
@@ -79,7 +79,7 @@ You need a paid [Apple Developer Program](https://developer.apple.com/programs/)
 | `APPSTORE_PRIVATE_KEY` | The whole contents of the `.p8` file, including the BEGIN and END lines |
 
 5. Actions tab > **Upload to TestFlight** > Run workflow.
-6. After Apple finishes processing, open the app's TestFlight tab, answer the encryption question, add yourself to an internal testing group, and install with the TestFlight app.
+6. After Apple finishes processing, open the app's TestFlight tab, add yourself to an internal testing group, and install with the TestFlight app.
 
 ## Run it on your iPhone
 
@@ -138,6 +138,7 @@ On every push (`.github/workflows/ios.yml`, macOS runner):
 - **0.3.1 (9)**: Renamed everything the app shows from "Tuya" to "Smart Life" (settings, tags, room name, setup text). Smart Life is the Tuya cloud's own consumer app, so the same connection controls Smart Life lights and ACs.
 - **0.4.0 (10)**: Smart Life home network control (Tuya local protocol 3.3 / 3.4: UDP discovery, a short conversation per command, cloud fallback) and far fewer cloud calls: the cloud is only asked when the app opens, on pull-to-refresh, and every 10 minutes for devices that can't be reached locally (was every minute). Pull to refresh on Home and Devices; Settings shows how many devices are local.
 - **0.5.0 (11)**: Fixes: Smart Life lights and ACs no longer jump back after a change; home network control now finds devices on a real iPhone (subnet search, since iOS blocks the broadcasts); colors over Wi-Fi use the right format; sliders aren't moved by refreshes; a Hue Bridge can be added from Settings; commands arrive in order; AC display lights aren't listed as lamps; AC temperatures can't be off by ten; offline lights are marked; a mistyped bridge address no longer crashes; a bridge with a new address is found again; the version shown in the app is now correct. Smoother: screens only redraw on changes, Hue changes arrive by event stream, one connection per Smart Life device, nothing runs in the background. Device keys are saved in the Keychain, error 28841107 shows how to fix it, and there is a TestFlight upload workflow.
+- **0.6.2 (14)**: The app declares that it only uses the encryption built into iOS, so TestFlight uploads no longer ask about it.
 - **0.6.1 (13)**: The name is Switchboard again, because "Control Center" was too long for the home screen.
 - **0.6.0 (12)**: Renamed to Control Center, five new icons (Dial is the default), and SwitchBot thermometers with current values, charts, Bluetooth history download and CSV import.
 - **0.2.1 (7)**: Tuya ceiling fan lights (category `fsd`) are recognised: their light switch is `light` instead of `switch_led`, they use 10-1000 brightness and 0-1000 temperature scales, and they have no `work_mode`. Fan speed is not controlled yet.
