@@ -13,14 +13,19 @@
 		2393E212430BC14FE964E53C /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 357E9C638999419B4045D455 /* Components.swift */; };
 		249326EDC6DD6EC905232A7A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C8E0512EE0C4BC0D66C14FC6 /* PrivacyInfo.xcprivacy */; };
 		3161F11325627CD2BE5C29D1 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 148FB5D2B53715F0A3C17253 /* Models.swift */; };
+		340CCD5AE8D6592070918A65 /* MeterBluetooth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EE7E603D88AA901824DED19 /* MeterBluetooth.swift */; };
 		4F6A9BAD5044D08F070EFCFD /* TuyaClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 489FF98FA2D90E5D53D19B36 /* TuyaClient.swift */; };
 		52385DCD7E9BC8F4DD4EADE9 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4789F9B789E3FAFD57B1184 /* HomeView.swift */; };
+		578EE33C0621102AE1087E17 /* History.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08B85A30FE18D6533E402D66 /* History.swift */; };
 		5E4605CEF6D5B4F27EC4C108 /* HueClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3967085499B4BAFC0BB6ED90 /* HueClient.swift */; };
+		7D57C1C8B5E1451915505ED2 /* ThermometerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AF4DE538469363A309E4C2C /* ThermometerViews.swift */; };
 		81BAB2808DBE1A206FCEB4FD /* TuyaLocalIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9561DD660467B8BA83C5D8C0 /* TuyaLocalIO.swift */; };
 		879AB5082C6D81ABD1315C34 /* TuyaLocalProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE2573B49F8C72CCD3432B73 /* TuyaLocalProtocol.swift */; };
 		8E64DF97E12E20BF1122F0F4 /* TuyaLocalHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE7FD47B4491625BABEA1D16 /* TuyaLocalHub.swift */; };
+		920E1FBE5E305129EE1A2868 /* MeterProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FE75001B348AA70F480E202 /* MeterProtocol.swift */; };
 		952D8ACBF693A407ED2325E9 /* LightView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF98E561B6A65085E62A0A78 /* LightView.swift */; };
 		AF9B893A02D10DE61143B58C /* SwitchboardApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90E6556C95718A4512486AF9 /* SwitchboardApp.swift */; };
+		B049D54F5313AF560E0ADDA9 /* SwitchBotClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD50FE24E70E3127317C25B3 /* SwitchBotClient.swift */; };
 		C57F86B2656641E88F9F8D9A /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18DC80A99418FAFB686A5187 /* Keychain.swift */; };
 		C6BF73DD0B996B43190C1551 /* TuyaLocalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F8F59D771E9CBD4F4B7F76 /* TuyaLocalTests.swift */; };
 		CFFA7415021CF2275B38B053 /* TuyaSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C93CD3586A266E5EBA27575C /* TuyaSetupView.swift */; };
@@ -32,7 +37,9 @@
 		E5D0B97C54E2CEA3BC64C0C8 /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FD327F1CD778E5D83AA76A4 /* ScreenshotTests.swift */; };
 		E826485CA77D0E4BB839211A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF49656E31E00F535E0CB517 /* Theme.swift */; };
 		EC23790849EA8C3EFB716211 /* RoomView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4927613CA694BC9F390CFA5E /* RoomView.swift */; };
+		EE9F0DB090C98443B8A2C2B0 /* SensorStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AA9DB26251203C1DAF82933 /* SensorStore.swift */; };
 		EFE19B1A5D2B0C2ED82FFAE1 /* TuyaMapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F3B1EAE976DDC25F3C57B40 /* TuyaMapping.swift */; };
+		F002EFFDBEC81F05E2301614 /* SwitchBotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 794D03793A7553F6373A2BCB /* SwitchBotTests.swift */; };
 		F22DE98F5478599D7A3100DB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F5AEA8ABFB9E4FB7596DA695 /* Assets.xcassets */; };
 		F8B3F267B3660B7781C87342 /* HomeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAD1053C736BD0D475E3F7DC /* HomeStore.swift */; };
 /* End PBXBuildFile section */
@@ -55,6 +62,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		08B85A30FE18D6533E402D66 /* History.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = History.swift; sourceTree = "<group>"; };
 		148FB5D2B53715F0A3C17253 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		18DC80A99418FAFB686A5187 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		23CCDE42D9FF9C5723547A09 /* SetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
@@ -65,11 +73,16 @@
 		489FF98FA2D90E5D53D19B36 /* TuyaClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaClient.swift; sourceTree = "<group>"; };
 		4927613CA694BC9F390CFA5E /* RoomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomView.swift; sourceTree = "<group>"; };
 		4F6C7124BCF2D20EC1E6BABB /* StoreBehaviourTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreBehaviourTests.swift; sourceTree = "<group>"; };
+		4FE75001B348AA70F480E202 /* MeterProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeterProtocol.swift; sourceTree = "<group>"; };
 		5FD327F1CD778E5D83AA76A4 /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		60F8F59D771E9CBD4F4B7F76 /* TuyaLocalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaLocalTests.swift; sourceTree = "<group>"; };
 		738C35C3F59A8F18EB192FFB /* DemoData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoData.swift; sourceTree = "<group>"; };
+		794D03793A7553F6373A2BCB /* SwitchBotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwitchBotTests.swift; sourceTree = "<group>"; };
+		7AA9DB26251203C1DAF82933 /* SensorStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorStore.swift; sourceTree = "<group>"; };
 		7F9DDCF1DE8BFB34EA2E5A52 /* SwitchboardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwitchboardTests.swift; sourceTree = "<group>"; };
 		8A1CF3B505B9C15B45F1D2D1 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		8AF4DE538469363A309E4C2C /* ThermometerViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThermometerViews.swift; sourceTree = "<group>"; };
+		8EE7E603D88AA901824DED19 /* MeterBluetooth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeterBluetooth.swift; sourceTree = "<group>"; };
 		90E6556C95718A4512486AF9 /* SwitchboardApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwitchboardApp.swift; sourceTree = "<group>"; };
 		91EA732BBFDE52F306868A9C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9561DD660467B8BA83C5D8C0 /* TuyaLocalIO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaLocalIO.swift; sourceTree = "<group>"; };
@@ -81,6 +94,7 @@
 		CC62221EBF4FDBF60F680DC3 /* SwitchboardUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SwitchboardUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CF98E561B6A65085E62A0A78 /* LightView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightView.swift; sourceTree = "<group>"; };
 		CFEDAA11780B152562D4240A /* DevicesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicesView.swift; sourceTree = "<group>"; };
+		DD50FE24E70E3127317C25B3 /* SwitchBotClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwitchBotClient.swift; sourceTree = "<group>"; };
 		E0E64F01041837B763125FAE /* ColorMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorMath.swift; sourceTree = "<group>"; };
 		E4789F9B789E3FAFD57B1184 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		EE7FD47B4491625BABEA1D16 /* TuyaLocalHub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaLocalHub.swift; sourceTree = "<group>"; };
@@ -100,6 +114,7 @@
 				30DC49467C1C946F24205662 /* Hue */,
 				2B624AED26B69B7A9D488540 /* Model */,
 				8CBDD46D268C0EFAAB2B214E /* Store */,
+				3C1FE87F24690B304DD19055 /* SwitchBot */,
 				3ED0925D66F4965EC2F99A6A /* Tuya */,
 				A49570240DADA4DBFD79C923 /* Views */,
 			);
@@ -137,9 +152,21 @@
 			children = (
 				4F6C7124BCF2D20EC1E6BABB /* StoreBehaviourTests.swift */,
 				7F9DDCF1DE8BFB34EA2E5A52 /* SwitchboardTests.swift */,
+				794D03793A7553F6373A2BCB /* SwitchBotTests.swift */,
 				60F8F59D771E9CBD4F4B7F76 /* TuyaLocalTests.swift */,
 			);
 			path = SwitchboardTests;
+			sourceTree = "<group>";
+		};
+		3C1FE87F24690B304DD19055 /* SwitchBot */ = {
+			isa = PBXGroup;
+			children = (
+				08B85A30FE18D6533E402D66 /* History.swift */,
+				8EE7E603D88AA901824DED19 /* MeterBluetooth.swift */,
+				4FE75001B348AA70F480E202 /* MeterProtocol.swift */,
+				DD50FE24E70E3127317C25B3 /* SwitchBotClient.swift */,
+			);
+			path = SwitchBot;
 			sourceTree = "<group>";
 		};
 		3ED0925D66F4965EC2F99A6A /* Tuya */ = {
@@ -160,6 +187,7 @@
 			children = (
 				738C35C3F59A8F18EB192FFB /* DemoData.swift */,
 				FAD1053C736BD0D475E3F7DC /* HomeStore.swift */,
+				7AA9DB26251203C1DAF82933 /* SensorStore.swift */,
 			);
 			path = Store;
 			sourceTree = "<group>";
@@ -185,6 +213,7 @@
 				8A1CF3B505B9C15B45F1D2D1 /* RootView.swift */,
 				23CCDE42D9FF9C5723547A09 /* SetupView.swift */,
 				BF49656E31E00F535E0CB517 /* Theme.swift */,
+				8AF4DE538469363A309E4C2C /* ThermometerViews.swift */,
 				C93CD3586A266E5EBA27575C /* TuyaSetupView.swift */,
 			);
 			path = Views;
@@ -318,6 +347,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D56D1619F97273AE824BA827 /* StoreBehaviourTests.swift in Sources */,
+				F002EFFDBEC81F05E2301614 /* SwitchBotTests.swift in Sources */,
 				03067EBFBC4308BEEF667B32 /* SwitchboardTests.swift in Sources */,
 				C6BF73DD0B996B43190C1551 /* TuyaLocalTests.swift in Sources */,
 			);
@@ -331,17 +361,23 @@
 				2393E212430BC14FE964E53C /* Components.swift in Sources */,
 				E2BAA453EB8CF7AFC9F3C571 /* DemoData.swift in Sources */,
 				0EF2D6C8BACFCF8113C901B9 /* DevicesView.swift in Sources */,
+				578EE33C0621102AE1087E17 /* History.swift in Sources */,
 				F8B3F267B3660B7781C87342 /* HomeStore.swift in Sources */,
 				52385DCD7E9BC8F4DD4EADE9 /* HomeView.swift in Sources */,
 				5E4605CEF6D5B4F27EC4C108 /* HueClient.swift in Sources */,
 				C57F86B2656641E88F9F8D9A /* Keychain.swift in Sources */,
 				952D8ACBF693A407ED2325E9 /* LightView.swift in Sources */,
+				340CCD5AE8D6592070918A65 /* MeterBluetooth.swift in Sources */,
+				920E1FBE5E305129EE1A2868 /* MeterProtocol.swift in Sources */,
 				3161F11325627CD2BE5C29D1 /* Models.swift in Sources */,
 				EC23790849EA8C3EFB716211 /* RoomView.swift in Sources */,
 				D3AD6E5EAE06D601C11C8ACD /* RootView.swift in Sources */,
+				EE9F0DB090C98443B8A2C2B0 /* SensorStore.swift in Sources */,
 				D6DEF1DD71D1309DD7B511C3 /* SetupView.swift in Sources */,
+				B049D54F5313AF560E0ADDA9 /* SwitchBotClient.swift in Sources */,
 				AF9B893A02D10DE61143B58C /* SwitchboardApp.swift in Sources */,
 				E826485CA77D0E4BB839211A /* Theme.swift in Sources */,
+				7D57C1C8B5E1451915505ED2 /* ThermometerViews.swift in Sources */,
 				4F6A9BAD5044D08F070EFCFD /* TuyaClient.swift in Sources */,
 				D8141530670C15FA9C68ABFB /* TuyaClimate.swift in Sources */,
 				8E64DF97E12E20BF1122F0F4 /* TuyaLocalHub.swift in Sources */,
@@ -388,7 +424,7 @@
 		3BC1F0366BE9BBFD061899EE /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "Lumen Switch Orbit Haven";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "Tiles Faders Hub Gauge";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = Switchboard/Info.plist;
@@ -470,7 +506,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -483,7 +519,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.5.0;
+				MARKETING_VERSION = 0.6.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -497,7 +533,7 @@
 		C6E0E6181320EE5BDCD93941 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "Lumen Switch Orbit Haven";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "Tiles Faders Hub Gauge";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = Switchboard/Info.plist;
@@ -562,7 +598,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -581,7 +617,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.5.0;
+				MARKETING_VERSION = 0.6.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
