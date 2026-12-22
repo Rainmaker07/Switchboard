@@ -108,8 +108,8 @@ actor TuyaLocalHub {
         }
         guard !missing.isEmpty else { return }
         let inUse = Set(entries.compactMap { id, e in broken[id] == nil ? e.address?.ip : nil })
-        let hosts = self.hosts, port = self.port
-        let candidates = await Task.detached { TuyaScanner.openHosts(hosts(), port: port) }.value.filter { !inUse.contains($0) }
+        let search = self.hosts, searchPort = self.port
+        let candidates = await Task.detached { TuyaScanner.openHosts(search(), port: searchPort) }.value.filter { !inUse.contains($0) }
 
         let results = await withTaskGroup(of: (String, TuyaAddress)?.self, returning: [(String, TuyaAddress)].self) { group in
             for ip in candidates {
