@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   test:
-    runs-on: macos-15
+    runs-on: macos-15-intel  # Apple-chip runners were out of capacity
     timeout-minutes: 45
     outputs:
       sha: ${{ steps.project.outputs.sha }}
