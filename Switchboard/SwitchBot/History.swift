@@ -35,17 +35,37 @@ enum Air {
 struct History: Equatable, Sendable {
     private(set) var samples: [Sample] = []
 
+    /// Adds readings, replacing any from the same minute. Usually the new ones simply go at the end.
     mutating func merge(_ new: [Sample]) {
-        guard !new.isEmpty else { return }
-        var byMinute: [Int: Sample] = Dictionary(samples.map { ($0.time / 60, $0) }, uniquingKeysWith: { _, b in b })
-        for var sample in new {
-            if let old = byMinute[sample.time / 60] {
-                sample.humidity = sample.humidity ?? old.humidity
-                sample.co2 = sample.co2 ?? old.co2
-            }
-            byMinute[sample.time / 60] = sample
+        let incoming = zip(new, new.dropFirst()).allSatisfy { $0.time <= $1.time } ? new : new.sorted { $0.time < $1.time }
+        guard let first = incoming.first else { return }
+        let split = index(ofMinute: first.time / 60)
+        let tail = Array(samples[split...])
+        samples.removeSubrange(split...)
+        var i = 0
+        for sample in incoming {
+            while i < tail.count, tail[i].time / 60 <= sample.time / 60 { put(tail[i]); i += 1 }
+            put(sample)
         }
-        samples = byMinute.values.sorted { $0.time < $1.time }
+        while i < tail.count { put(tail[i]); i += 1 }
+    }
+
+    private mutating func put(_ sample: Sample) {
+        guard let last = samples.last, last.time / 60 == sample.time / 60 else { samples.append(sample); return }
+        var merged = sample
+        merged.humidity = sample.humidity ?? last.humidity
+        merged.co2 = sample.co2 ?? last.co2
+        samples[samples.count - 1] = merged
+    }
+
+    /// The first reading at or after this minute (binary search).
+    private func index(ofMinute minute: Int) -> Int {
+        var low = 0, high = samples.count
+        while low < high {
+            let middle = (low + high) / 2
+            if samples[middle].time / 60 < minute { low = middle + 1 } else { high = middle }
+        }
+        return low
     }
 
     private static let recordSize = 12
@@ -96,8 +116,8 @@ struct History: Equatable, Sendable {
 
     /// The readings since `start`, squeezed into at most `limit` points for a chart.
     func summary(since start: Date?, limit: Int = 160, value: (Sample) -> Double?) -> Summary {
-        let from = start.map { Int($0.timeIntervalSince1970) } ?? 0
-        let points = samples.drop { $0.time < from }.compactMap { s in value(s).map { (time: s.time, value: $0) } }
+        let from = start.map { self.index(ofMinute: Int($0.timeIntervalSince1970) / 60) } ?? 0
+        let points = samples[from...].compactMap { s in value(s).map { (time: s.time, value: $0) } }
         guard let first = points.first, let last = points.last else { return Summary() }
         let width = max((last.time - first.time) / limit + 1, 60)
         var result = Summary()
@@ -152,6 +172,15 @@ enum HistoryCSV {
         return out.map { $0.trimmingCharacters(in: .whitespaces) }
     }
 
+    static func read(_ url: URL) throws -> [Sample] {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let data = try Data(contentsOf: url)
+        let utf16 = data.starts(with: [0xFF, 0xFE]) || data.starts(with: [0xFE, 0xFF])
+        let text = String(data: data, encoding: utf16 ? .utf16 : .utf8) ?? String(decoding: data, as: UTF8.self)
+        return try parse(text)
+    }
+
     static func parse(_ text: String, timeZone: TimeZone = .current) throws -> [Sample] {
         let lines = text.replacingOccurrences(of: "\u{FEFF}", with: "").split(whereSeparator: \.isNewline).map(String.init)
         let header = lines.first ?? ""
@@ -171,16 +200,21 @@ enum HistoryCSV {
         formatter.isLenient = false
         var format: String?
         func date(_ s: String) -> Date? {
-            if let format { formatter.dateFormat = format; if let d = formatter.date(from: s) { return d } }
+            if format != nil, let d = formatter.date(from: s) { return d }  // still set to the format that worked
             for candidate in dateFormats {
                 formatter.dateFormat = candidate
                 // A two-digit year would otherwise be read as year 26.
                 if let d = formatter.date(from: s), d.timeIntervalSince1970 > 0 { format = candidate; return d }
             }
+            if let format { formatter.dateFormat = format }
             return nil
         }
         // With a ";" file the decimals are usually commas.
-        func number(_ s: String) -> Double? { Double(separator == "," ? s : s.replacingOccurrences(of: ",", with: ".")) }
+        func number(_ s: String) -> Double? {
+            guard let v = Double(separator == "," ? s : s.replacingOccurrences(of: ",", with: ".")),
+                  abs(v) < 100_000 else { return nil }  // also refuses "nan"
+            return v
+        }
 
         let samples = lines.dropFirst().compactMap { line -> Sample? in
             let f = fields(line, separator)

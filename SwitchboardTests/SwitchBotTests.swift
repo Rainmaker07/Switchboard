@@ -78,6 +78,40 @@ final class SwitchBotTests: XCTestCase {
         XCTAssertEqual(summary.high, 21)
     }
 
+    func testMergeInterleavesOutOfOrderReadings() {
+        func s(_ minute: Int, _ t: Double) -> Sample { Sample(time: minute * 60, temperature: t) }
+        var history = History(samples: [s(10, 1), s(20, 2), s(30, 3)])
+        history.merge([s(40, 4)])
+        history.merge([s(25, 9), s(5, 8), s(20, 7)])
+        XCTAssertEqual(history.samples, [s(5, 8), s(10, 1), s(20, 7), s(25, 9), s(30, 3), s(40, 4)])
+        XCTAssertEqual(history.summary(since: Date(timeIntervalSince1970: 25 * 60)) { $0.temperature }.low, 3)
+    }
+
+    func testLongHistoryStaysFast() {
+        var history = History(samples: (0..<100_000).map { Sample(time: $0 * 60, temperature: 20, humidity: 50) })
+        let start = Date()
+        for i in 0..<200 { history.merge([Sample(time: (100_000 + i) * 60, temperature: 21)]) }
+        XCTAssertLessThan(Date().timeIntervalSince(start), 1)
+        XCTAssertEqual(history.samples.count, 100_200)
+    }
+
+    @MainActor
+    func testHistoryIsKeptBetweenLaunches() {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        SensorStore(folder: folder).add([Sample(time: 600, temperature: 20)], to: "ABC")
+        let next = SensorStore(folder: folder)
+        next.add([Sample(time: 1200, temperature: 21)], to: "ABC")
+        XCTAssertEqual(next.histories["ABC"]?.samples.map(\.temperature), [20, 21])
+    }
+
+    func testStatusWithoutANumberIsIgnored() throws {
+        let status = try JSONDecoder().decode(SwitchBotClient.StatusBody.self,
+                                              from: Data(#"{"temperature":"nan","battery":"inf"}"#.utf8)).status
+        XCTAssertNil(status.temperature)
+        XCTAssertNil(status.battery)
+    }
+
     func testImportsCSV() throws {
         let utc = TimeZone(secondsFromGMT: 0)!
         let comma = "Date,Temperature_Celsius(°C),Relative_Humidity(%),Abs Humidity(g/m³)\n2026-12-01 10:00,21.5,48,9.1\n"

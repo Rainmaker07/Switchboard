@@ -6,7 +6,8 @@ import SwiftUI
 struct GlassSlider: View {
     var value: Double
     var range: ClosedRange<Double> = 0...100
-    var track: AnyShapeStyle = AnyShapeStyle(Color.black.opacity(0.25))
+    /// Replaces the plain track and its white fill, e.g. with a gradient that shows what each position means.
+    var track: AnyShapeStyle?
     /// The value under the finger, or nil once the drag is over.
     var onDrag: (Double?) -> Void = { _ in }
     var onCommit: (Double) -> Void
@@ -19,9 +20,9 @@ struct GlassSlider: View {
             let fraction = ((dragged ?? value) - range.lowerBound) / (range.upperBound - range.lowerBound)
             let pos = w * CGFloat(min(max(fraction, 0), 1))
             ZStack(alignment: .leading) {
-                Capsule().fill(track).frame(height: 10)
+                Capsule().fill(track ?? AnyShapeStyle(Color.black.opacity(0.25))).frame(height: 10)
                     .overlay(Capsule().strokeBorder(.white.opacity(0.08), lineWidth: 1))
-                Capsule().fill(.white.opacity(0.9)).frame(width: max(pos, 0), height: 10)
+                if track == nil { Capsule().fill(.white.opacity(0.9)).frame(width: max(pos, 0), height: 10) }
                 Circle().fill(.white).frame(width: 26, height: 26)
                     .shadow(color: .black.opacity(0.3), radius: 4, y: 2)
                     .offset(x: min(max(pos - 13, -2), w - 24))
@@ -30,8 +31,8 @@ struct GlassSlider: View {
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
-                    .updating($dragged) { g, state, _ in state = value(at: g.location.x, width: w) }
-                    .onEnded { g in onCommit(value(at: g.location.x, width: w)) }
+                    .updating($dragged) { g, state, _ in state = isScroll(g) ? nil : value(at: g.location.x, width: w) }
+                    .onEnded { g in if !isScroll(g) { onCommit(value(at: g.location.x, width: w)) } }
             )
         }
         .frame(height: 26)
@@ -39,6 +40,11 @@ struct GlassSlider: View {
         .accessibilityRepresentation {
             Slider(value: Binding(get: { value }, set: { onCommit($0) }), in: range)
         }
+    }
+
+    /// A mostly vertical swipe that happens to start on the slider is meant for the page.
+    private func isScroll(_ g: DragGesture.Value) -> Bool {
+        abs(g.translation.height) > 24 && abs(g.translation.height) > 2 * abs(g.translation.width)
     }
 
     private func value(at x: CGFloat, width: CGFloat) -> Double {
@@ -68,6 +74,22 @@ struct BrightnessPanel: View {
         }
         .padding(.horizontal, 18).padding(.top, 14).padding(.bottom, 18)
         .glass(tint: tint)
+    }
+}
+
+/// Says what is missing when a list is empty.
+struct EmptyCard: View {
+    let title: String
+    let text: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.system(size: 19, weight: .semibold))
+            Text(text).font(.system(size: 14)).foregroundStyle(Theme.secondaryText)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(18)
+        .glass()
     }
 }
 

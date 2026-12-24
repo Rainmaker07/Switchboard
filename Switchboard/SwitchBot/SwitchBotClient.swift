@@ -50,7 +50,7 @@ enum SwitchBotError: LocalizedError {
 }
 
 /// SwitchBot Cloud API v1.1. It only reports current values; history comes from Bluetooth.
-struct SwitchBotClient: Sendable {
+struct SwitchBotClient: Sendable, Equatable {
     let token: String
     let secret: String
 
@@ -116,10 +116,11 @@ struct SwitchBotClient: Sendable {
                 if let i = try? c.decode(Int.self, forKey: key) { return String(i) }
                 return (try? c.decode(Double.self, forKey: key)).map { String($0) }
             }
-            func number(_ name: String) -> Double? { text(name).flatMap(Double.init) }
+            func number(_ name: String) -> Double? { text(name).flatMap(Double.init).flatMap { $0.isFinite ? $0 : nil } }
+            func integer(_ name: String) -> Int? { number(name).flatMap { Int(exactly: $0.rounded()) } }
             status = SensorStatus(temperature: number("temperature"), humidity: number("humidity"),
-                                  battery: number("battery").map { Int($0) }, co2: number("CO2").map { Int($0) },
-                                  lightLevel: number("lightLevel").map { Int($0) }, version: text("version"))
+                                  battery: integer("battery"), co2: integer("CO2"),
+                                  lightLevel: integer("lightLevel"), version: text("version"))
         }
     }
 

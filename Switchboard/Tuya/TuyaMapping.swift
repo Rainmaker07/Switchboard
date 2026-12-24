@@ -60,7 +60,8 @@ extension TuyaDevice {
 
         return HueLight(id: "tuya:\(id)", name: name, isOn: s[power]?.boolValue ?? false,
                         brightness: brightness, xy: xy, mirek: mirek, isWhiteMode: isWhite,
-                        source: .tuya, tuya: info, online: online ?? true)
+                        source: .tuya, tuya: info, online: online ?? true,
+                        dimmable: bCode != nil || hasColor)
     }
 }
 

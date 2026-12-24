@@ -15,14 +15,8 @@ struct DevicesView: View {
                     ErrorBanner(message: store.lastError)
                     SectionLabel("Climate")
                     if store.climate.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("No air conditioners yet").font(.system(size: 19, weight: .semibold))
-                            Text("Connect your Smart Life account in Settings and your portable AC will show up here.")
-                                .font(.system(size: 14)).foregroundStyle(Theme.secondaryText)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(18)
-                        .glass()
+                        EmptyCard(title: "No air conditioners yet",
+                                  text: "Connect your Smart Life account in Settings and your portable AC will show up here.")
                     }
                     ForEach(store.climate) { ClimateCard(device: $0) }
                     ThermometerSection()

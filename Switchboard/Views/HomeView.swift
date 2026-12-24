@@ -36,7 +36,14 @@ struct HomeView: View {
                             .padding(.leading, 6)
                         ErrorBanner(message: store.lastError)
                         SectionLabel("Rooms")
-                        VStack(spacing: 10) {
+                        if store.rooms.isEmpty {
+                            if store.hueConnected || store.tuyaConnected {
+                                EmptyCard(title: "Looking for your lights…", text: "They show up here as soon as they answer.")
+                            } else {
+                                EmptyCard(title: "No lights yet", text: "Connect Philips Hue or Smart Life in Settings.")
+                            }
+                        }
+                        LazyVStack(spacing: 10) {
                             ForEach(store.rooms) { room in
                                 NavigationLink(value: room.id) { RoomRow(room: room) }
                                     .buttonStyle(.plain)
@@ -71,6 +78,7 @@ struct RoomRow: View {
             brightness: room.brightness,
             tint: room.isOn ? room.tint : nil,
             isOnline: room.lights.isEmpty || room.lights.contains(where: \.online),
+            isDimmable: room.lights.contains(where: \.dimmable),
             onCommit: { store.setRoomBrightness(room.id, $0) }
         )
     }
@@ -85,6 +93,7 @@ struct LightCard: View {
     var tint: Color?
     var badge: String? = nil
     var isOnline = true
+    var isDimmable = true
     var onCommit: (Double) -> Void
 
     var body: some View {
@@ -110,10 +119,12 @@ struct LightCard: View {
                     .disabled(!isOnline)
             }
             .frame(height: 36)
-            GlassSlider(value: brightness, onCommit: onCommit)
-                .disabled(!isOnline)
-                .opacity(isOn && isOnline ? 1 : 0.45)
-                .accessibilityLabel("\(name) brightness")
+            if isDimmable {
+                GlassSlider(value: brightness, onCommit: onCommit)
+                    .disabled(!isOnline)
+                    .opacity(isOn && isOnline ? 1 : 0.45)
+                    .accessibilityLabel("\(name) brightness")
+            }
         }
         .padding(.horizontal, 18)
         .padding(.top, 14)

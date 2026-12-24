@@ -28,15 +28,19 @@ final class SensorStore {
     @ObservationIgnored private var downloadTask: Task<Void, Never>?
     @ObservationIgnored private var lastRefresh = Date.distantPast
     @ObservationIgnored private var pollTask: Task<Void, Never>?
+    @ObservationIgnored private var refreshTask: Task<Void, Never>?
     @ObservationIgnored private let folder: URL
 
     private static let tokenAccount = "switchBotToken"
     private static let secretAccount = "switchBotSecret"
     private static let listKey = "switchBotThermometers"
-    private static let syncedKey = "switchBotSynced"
-    private static let peripheralKey = "switchBotPeripherals"
+    private nonisolated static let syncedKey = "switchBotSynced"
+    private nonisolated static let peripheralKey = "switchBotPeripherals"
     /// The cloud allows 10,000 requests a day; every 5 minutes is far below that.
     private static let interval: TimeInterval = 300
+    private static let retryInterval: TimeInterval = 60
+    /// Reads and writes the history files, in order and off the main thread.
+    private static let disk = DispatchQueue(label: "thermometer.history", qos: .utility)
 
     init(demo: Bool = false, folder: URL? = nil) {
         self.folder = folder ?? URL.applicationSupportDirectory.appending(path: "thermometers")
@@ -58,7 +62,7 @@ final class SensorStore {
            let list = try? JSONDecoder().decode([Thermometer].self, from: data) {
             thermometers = list
         }
-        loadHistories()
+        Task { await loadHistories() }
     }
 
     func useDemo() {
@@ -87,8 +91,7 @@ final class SensorStore {
         connected = true
         error = nil
         setList(list)
-        loadHistories()
-        lastRefresh = .distantPast
+        lastRefresh = .distantPast  // in case a refresh for the previous account is still finishing
         await refresh()
         start()
     }
@@ -134,32 +137,65 @@ final class SensorStore {
         if Date().timeIntervalSince(lastRefresh) >= Self.interval { await refresh() }
     }
 
+    /// Runs one refresh at a time. It carries on if the caller goes away, e.g. when a pull-to-refresh is cancelled.
     func refresh() async {
+        if let refreshTask { return await refreshTask.value }
+        let task = Task {
+            await performRefresh()
+            refreshTask = nil
+        }
+        refreshTask = task
+        await task.value
+    }
+
+    private func performRefresh() async {
         guard let client else { return }
         lastRefresh = Date()
         do {
             let list = try await client.thermometers()
-            guard connected else { return }
-            if list != thermometers {
-                setList(list)
-                loadHistories()
-            }
-            var failure: Error?
-            for meter in list {
-                do {
-                    let status = try await client.status(meter.id)
-                    guard connected else { return }
-                    statuses[meter.id] = status
-                    // Zero for everything means the cloud has nothing yet (no hub in range).
-                    if let t = status.temperature, t != 0 || (status.humidity ?? 0) != 0 {
-                        add([Sample(time: Int(status.date.timeIntervalSince1970), temperature: t,
-                                    humidity: status.humidity, co2: status.co2)], to: meter.id)
+            guard client == self.client else { return }
+            if list != thermometers { setList(list) }
+            await loadHistories()
+            let results = await withTaskGroup(of: (String, Result<SensorStatus, Error>).self,
+                                              returning: [(String, Result<SensorStatus, Error>)].self) { group in
+                for id in list.map(\.id) {
+                    group.addTask {
+                        do { return (id, .success(try await client.status(id))) } catch { return (id, .failure(error)) }
                     }
-                } catch { failure = error }
+                }
+                var all: [(String, Result<SensorStatus, Error>)] = []
+                for await result in group { all.append(result) }
+                return all
             }
-            self.error = failure?.localizedDescription
+            guard client == self.client else { return }
+            var failure: Error?
+            for (id, result) in results {
+                switch result {
+                case .success(let status): record(status, for: id)
+                case .failure(let error): failure = error
+                }
+            }
+            report(failure)
         } catch {
-            self.error = error.localizedDescription
+            if client == self.client { report(error) }
+        }
+    }
+
+    private func report(_ failure: Error?) {
+        error = failure?.localizedDescription
+        if failure != nil { lastRefresh = Date().addingTimeInterval(Self.retryInterval - Self.interval) }
+    }
+
+    private func record(_ new: SensorStatus, for id: String) {
+        var status = new
+        if (status.temperature ?? 0) == 0, (status.humidity ?? 0) == 0 {  // the cloud has nothing yet (no hub in range)
+            status.temperature = nil
+            status.humidity = nil
+        }
+        statuses[id] = status
+        if let t = status.temperature {
+            add([Sample(time: Int(status.date.timeIntervalSince1970), temperature: t,
+                        humidity: status.humidity, co2: status.co2)], to: id)
         }
     }
 
@@ -169,32 +205,49 @@ final class SensorStore {
         folder.appending(path: id.filter { $0.isLetter || $0.isNumber } + ".history")
     }
 
-    private func loadHistories() {
-        for meter in thermometers where histories[meter.id] == nil {
-            if let data = try? Data(contentsOf: file(meter.id)) { histories[meter.id] = History(data: data) }
+    private nonisolated static func read(_ url: URL) -> History {
+        (try? Data(contentsOf: url)).map { History(data: $0) } ?? History()
+    }
+
+    private func loadHistories() async {
+        for id in thermometers.map(\.id) where histories[id] == nil {
+            let url = file(id)
+            let loaded = await withCheckedContinuation { done in
+                Self.disk.async { done.resume(returning: Self.read(url)) }
+            }
+            if histories[id] == nil, thermometers.contains(where: { $0.id == id }) { histories[id] = loaded }
         }
     }
 
-    func add(_ samples: [Sample], to id: String) {
+    /// Adds readings and saves them. `synced` marks how far the Bluetooth download has got; it is
+    /// only remembered once the readings are safely stored.
+    func add(_ samples: [Sample], to id: String, synced: Int? = nil) {
         guard !samples.isEmpty else { return }
-        var history = histories[id] ?? History()
+        let url = file(id)
+        var history = histories[id] ?? (isDemo ? History() : Self.disk.sync { Self.read(url) })
         history.merge(samples)
         histories[id] = history
         guard !isDemo else { return }
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try? history.encoded().write(to: file(id), options: .atomic)
+        Self.disk.async { [folder, history] in
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                try history.encoded().write(to: url, options: .atomic)
+                if let synced { Self.save(String(synced), Self.syncedKey, id) }
+            } catch {}
+        }
     }
 
     /// Adds the readings from a CSV file exported by the SwitchBot app.
     func importCSV(_ url: URL, into id: String) {
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        do {
-            let samples = try HistoryCSV.parse(String(contentsOf: url, encoding: .utf8))
-            add(samples, to: id)
-            downloadMessage = "Imported \(samples.count) readings."
-        } catch {
-            downloadMessage = error.localizedDescription
+        downloadMessage = "Importing…"
+        Task {
+            do {
+                let samples = try await Task.detached { try HistoryCSV.read(url) }.value
+                add(samples, to: id)
+                downloadMessage = "Imported \(samples.count) readings."
+            } catch {
+                downloadMessage = error.localizedDescription
+            }
         }
     }
 
@@ -204,7 +257,7 @@ final class SensorStore {
         (UserDefaults.standard.dictionary(forKey: key) as? [String: String])?[id]
     }
 
-    private func save(_ value: String, _ key: String, _ id: String) {
+    private nonisolated static func save(_ value: String, _ key: String, _ id: String) {
         var all = (UserDefaults.standard.dictionary(forKey: key) as? [String: String]) ?? [:]
         all[id] = value
         UserDefaults.standard.set(all, forKey: key)
@@ -226,33 +279,33 @@ final class SensorStore {
         nearby = []
         let bluetooth = self.bluetooth ?? MeterBluetooth()
         self.bluetooth = bluetooth
-        let known = picked ?? saved(Self.peripheralKey, meter.id).flatMap(UUID.init(uuidString:))
+        let known = saved(Self.peripheralKey, meter.id).flatMap(UUID.init(uuidString:))
         let synced = saved(Self.syncedKey, meter.id).flatMap { Int($0) }
+        UIApplication.shared.isIdleTimerDisabled = true  // a locked phone would interrupt the download
         downloadTask = Task {
             var count = 0
             var newest = synced ?? 0
             do {
                 let peripheral = try await bluetooth.download(
-                    deviceID: meter.id, dialect: meter.measuresCO2 ? .co2 : .standard, picked: known, after: synced
+                    deviceID: meter.id, dialect: meter.measuresCO2 ? .co2 : .standard, picked: picked, known: known,
+                    after: synced
                 ) { samples, done, total in
                     count += samples.count
                     newest = max(newest, samples.last?.time ?? 0)
-                    self.add(samples, to: meter.id)
                     // Saved as we go, so that an interrupted download carries on where it stopped.
-                    if !samples.isEmpty { self.save(String(newest), Self.syncedKey, meter.id) }
+                    self.add(samples, to: meter.id, synced: newest)
                     self.download = Download(deviceID: meter.id, done: done, total: total)
                 }
-                save(peripheral.uuidString, Self.peripheralKey, meter.id)
+                Self.save(peripheral.uuidString, Self.peripheralKey, meter.id)
                 downloadMessage = count == 0 ? "Already up to date." : "Downloaded \(count) readings."
             } catch is CancellationError {
                 downloadMessage = "Stopped. What arrived is saved."
             } catch {
-                // The remembered thermometer may be wrong or gone, so search afresh next time.
-                save("", Self.peripheralKey, meter.id)
                 downloadMessage = error.localizedDescription
                 nearby = bluetooth.nearby
             }
             download = nil
+            UIApplication.shared.isIdleTimerDisabled = false
         }
     }
 }

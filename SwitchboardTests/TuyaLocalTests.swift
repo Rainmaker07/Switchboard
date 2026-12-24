@@ -304,6 +304,23 @@ final class TuyaLocalHubTests: XCTestCase {
         XCTAssertTrue(fake.received.isEmpty)
     }
 
+    func testDeviceThatRecoversIsNoLongerMissing() async {
+        let fake = FakeTuyaDevice(version: .v33, key: Array(keyString.utf8))
+        defer { fake.stop() }
+        let hub = await makeHub(for: fake)
+        await hub.setAddress("dev1", ip: "bad address", version: .v33)
+        let command = [TuyaCommand(code: "switch_led", value: .bool(false))]
+        let first = await hub.send("dev1", command)
+        XCTAssertFalse(first)
+        await hub.setAddress("dev1", ip: "127.0.0.1", version: .v33)
+        let skipped = await hub.send("dev1", command)
+        XCTAssertFalse(skipped, "a device that just failed is left alone for a while")
+        let forced = await hub.send("dev1", command, evenIfBroken: true)
+        XCTAssertTrue(forced)
+        let count = await hub.localCount
+        XCTAssertEqual(count, 1)
+    }
+
     func testDevicesWithoutLocalKeyAreIgnored() async {
         let hub = TuyaLocalHub()
         await hub.register([TuyaDevice(id: "x", name: "No key", category: "dj")], dpMaps: [:])

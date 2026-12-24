@@ -51,11 +51,26 @@ final class StoreBehaviourTests: XCTestCase {
         XCTAssertTrue(error.localizedDescription.contains("Remove ALL data centers"))
     }
 
+    func testEventStreamTellsWhatChanged() {
+        let line = #"data: [{"creationtime":"2026-12-24T10:00:00Z","data":[{"id":"1","owner":{"rid":"r","rtype":"room"},"type":"grouped_light"},{"id":"2","type":"light"}],"id":"3","type":"update"}]"#
+        XCTAssertEqual(HueClient.changedTypes(inEvent: line), ["grouped_light", "light"], "the owner's type is not a change")
+        XCTAssertEqual(HueClient.changedTypes(inEvent: "data: nonsense"), [])
+    }
+
+    func testLightsWithoutARoomAndPlugsAreKept() throws {
+        let json = #"{"data":[{"id":"L1","owner":{"rid":"D1","rtype":"device"},"metadata":{"name":"Plug"},"on":{"on":true}}]}"#
+        let lights = try JSONDecoder().decode(HueList<HueLightDTO>.self, from: Data(json.utf8)).data
+        let rooms = HueSnapshot(lights: lights, rooms: [], scenes: []).toRooms()
+        XCTAssertEqual(rooms.map(\.name), ["Other lights"])
+        XCTAssertEqual(rooms.first?.lights.first?.dimmable, false)
+        XCTAssertEqual(rooms.first?.brightness, 100)
+    }
+
     func testBridgeAddressIsCleanedUp() {
         XCTAssertEqual(HueClient.normalizedHost(" http://192.168.1.2/ "), "192.168.1.2")
     }
 
     func testVersionComesFromTheProject() {
-        XCTAssertEqual(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String, "0.6.2")
+        XCTAssertEqual(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String, "0.7.0")
     }
 }

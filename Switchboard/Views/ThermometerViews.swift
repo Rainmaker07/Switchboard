@@ -20,15 +20,9 @@ struct ThermometerSection: View {
         SectionLabel("Thermometers")
         ErrorBanner(message: sensors.error)
         if sensors.thermometers.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("No thermometers yet").font(.system(size: 19, weight: .semibold))
-                Text(sensors.connected ? "No SwitchBot thermometers were found in your account."
-                     : "Connect SwitchBot in Settings and your thermometers will show up here.")
-                    .font(.system(size: 14)).foregroundStyle(Theme.secondaryText)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(18)
-            .glass()
+            EmptyCard(title: "No thermometers yet",
+                      text: sensors.connected ? "No SwitchBot thermometers were found in your account."
+                          : "Connect SwitchBot in Settings and your thermometers will show up here.")
         }
         ForEach(sensors.thermometers) { meter in
             Button { selected = meter } label: { card(meter) }
@@ -111,9 +105,6 @@ struct ThermometerDetail: View {
     @Environment(\.dismiss) private var dismiss
     let meter: Thermometer
 
-    @State private var metric = Metric.temperature
-    @State private var period = Period.day
-    @State private var touched: Date?
     @State private var importing = false
 
     private var history: History { sensors.histories[meter.id] ?? History() }
@@ -134,7 +125,7 @@ struct ThermometerDetail: View {
                     .padding(.horizontal, 6)
 
                     now
-                    chartPanel
+                    HistoryChart(history: history, measuresCO2: meter.measuresCO2)
                     if meter.storesHistory { historyPanel }
                 }
                 .padding(16)
@@ -181,63 +172,6 @@ struct ThermometerDetail: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glass()
-    }
-
-    // MARK: Chart
-
-    private var chartPanel: some View {
-        let metrics = Metric.allCases.filter { m in m != .co2 || meter.measuresCO2 || history.samples.contains { $0.co2 != nil } }
-        let summary = history.summary(since: period.start) { metric.value($0) }
-        let selected = touched.flatMap { t in
-            summary.buckets.min { abs($0.date.timeIntervalSince(t)) < abs($1.date.timeIntervalSince(t)) }
-        }
-        let digits = metric == .co2 ? 0 : 1
-        return VStack(alignment: .leading, spacing: 14) {
-            Picker("Measure", selection: $metric) {
-                ForEach(metrics) { Text($0.rawValue).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            Picker("Period", selection: $period) {
-                ForEach(Period.allCases) { Text($0.rawValue).tag($0) }
-            }
-            .pickerStyle(.segmented)
-
-            if summary.buckets.isEmpty {
-                Text("No readings for this period yet.")
-                    .font(.system(size: 14)).foregroundStyle(Theme.secondaryText)
-                    .frame(maxWidth: .infinity, minHeight: 200)
-            } else {
-                Text(selected.map { "\($0.date.formatted(date: .abbreviated, time: .shortened)): \(decimal($0.average, digits))\(metric.unit)" }
-                     ?? "Touch the chart to read a point")
-                    .font(.system(size: 13, weight: .semibold))
-                Chart {
-                    ForEach(summary.buckets) { b in
-                        AreaMark(x: .value("Time", b.date), yStart: .value("Low", b.low), yEnd: .value("High", b.high))
-                            .foregroundStyle(metric.color.opacity(0.25))
-                        LineMark(x: .value("Time", b.date), y: .value(metric.rawValue, b.average))
-                            .foregroundStyle(metric.color)
-                    }
-                    if let selected {
-                        RuleMark(x: .value("Selected", selected.date)).foregroundStyle(.white.opacity(0.6))
-                    }
-                }
-                .chartYScale(domain: .automatic(includesZero: false))
-                .chartXSelection(value: $touched)
-                .frame(height: 200)
-
-                HStack {
-                    ForEach([("Lowest", summary.low), ("Average", summary.average), ("Highest", summary.high)], id: \.0) { item in
-                        VStack(spacing: 2) {
-                            Text(item.0).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.secondaryText)
-                            Text(item.1.map { decimal($0, digits) + metric.unit } ?? "–").font(.system(size: 18, weight: .bold))
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
-                }
-            }
-        }
-        .padding(18)
         .glass()
     }
 
@@ -292,9 +226,97 @@ struct ThermometerDetail: View {
     }
 }
 
+/// Chart of one measure over a period. The points are worked out in the background and only when the
+/// readings or choices change, so touching the chart stays smooth however long the history is.
+private struct HistoryChart: View {
+    let history: History
+    let measuresCO2: Bool
+
+    private struct Request: Equatable {
+        var metric: Metric
+        var period: Period
+        var count: Int
+        var last: Sample?
+    }
+
+    @State private var metric = Metric.temperature
+    @State private var period = Period.day
+    @State private var summary: History.Summary?
+    @State private var touched: Date?
+
+    private var request: Request {
+        Request(metric: metric, period: period, count: history.samples.count, last: history.samples.last)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Picker("Measure", selection: $metric) {
+                ForEach(Metric.allCases.filter { $0 != .co2 || measuresCO2 }) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            Picker("Period", selection: $period) {
+                ForEach(Period.allCases) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+
+            if let summary, !summary.buckets.isEmpty {
+                chart(summary)
+            } else {
+                Text(summary == nil ? "" : "No readings for this period yet.")
+                    .font(.system(size: 14)).foregroundStyle(Theme.secondaryText)
+                    .frame(maxWidth: .infinity, minHeight: 200)
+            }
+        }
+        .padding(18)
+        .glass()
+        .task(id: request) {
+            let history = self.history, metric = self.metric, start = period.start
+            let result = await Task.detached(priority: .userInitiated) {
+                history.summary(since: start) { metric.value($0) }
+            }.value
+            if !Task.isCancelled { summary = result }
+        }
+    }
+
+    @ViewBuilder private func chart(_ summary: History.Summary) -> some View {
+        let selected = touched.flatMap { t in
+            summary.buckets.min { abs($0.date.timeIntervalSince(t)) < abs($1.date.timeIntervalSince(t)) }
+        }
+        let digits = metric == .co2 ? 0 : 1
+        Text(selected.map { "\($0.date.formatted(date: .abbreviated, time: .shortened)): \(decimal($0.average, digits))\(metric.unit)" }
+             ?? "Touch the chart to read a point")
+            .font(.system(size: 13, weight: .semibold))
+        Chart {
+            ForEach(summary.buckets) { b in
+                AreaMark(x: .value("Time", b.date), yStart: .value("Low", b.low), yEnd: .value("High", b.high))
+                    .foregroundStyle(metric.color.opacity(0.25))
+                LineMark(x: .value("Time", b.date), y: .value("Average", b.average))
+                    .foregroundStyle(metric.color)
+            }
+            if let selected {
+                RuleMark(x: .value("Selected", selected.date)).foregroundStyle(.white.opacity(0.6))
+            }
+        }
+        .chartYScale(domain: .automatic(includesZero: false))
+        .chartXSelection(value: $touched)
+        .frame(height: 200)
+
+        HStack {
+            ForEach([("Lowest", summary.low), ("Average", summary.average), ("Highest", summary.high)], id: \.0) { item in
+                VStack(spacing: 2) {
+                    Text(item.0).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.secondaryText)
+                    Text(item.1.map { decimal($0, digits) + metric.unit } ?? "–").font(.system(size: 18, weight: .bold))
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+    }
+}
+
 /// Connects a SwitchBot account with the token and secret key from the SwitchBot app.
 struct SwitchBotSetupView: View {
     @Environment(SensorStore.self) private var sensors
+    @Environment(HomeStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var token = ""
     @State private var secret = ""
@@ -357,6 +379,7 @@ struct SwitchBotSetupView: View {
         do {
             try await sensors.connect(token: token.trimmingCharacters(in: .whitespacesAndNewlines),
                                       secret: secret.trimmingCharacters(in: .whitespacesAndNewlines))
+            store.leaveDemo()  // don't mix real thermometers with demo lights
             dismiss()
         } catch {
             message = error.localizedDescription

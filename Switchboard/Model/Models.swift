@@ -37,6 +37,8 @@ struct HueLight: Identifiable, Equatable {
     var tuya: TuyaInfo?
     /// False when the bridge or cloud says it can't be reached (e.g. switched off at the wall).
     var online: Bool = true
+    /// False for smart plugs and other things that only switch on and off.
+    var dimmable: Bool = true
     var supportsColor: Bool { xy != nil }
     var supportsTemperature: Bool { mirek != nil }
 
@@ -84,24 +86,18 @@ struct HueRoom: Identifiable, Equatable {
     var scenes: [HueScene]
 
     var isOn: Bool { lights.contains { $0.isOn } }
-    var hasHueLights: Bool { lights.contains { $0.source == .hue } }
     var litCount: Int { lights.filter(\.isOn).count }
 
     /// Average brightness of the lights that are on (0 when everything is off).
     var brightness: Double {
-        let lit = lights.filter(\.isOn)
-        guard !lit.isEmpty else { return 0 }
-        return lit.map(\.brightness).reduce(0, +) / Double(lit.count)
+        guard isOn else { return 0 }
+        let dimmed = lights.filter { $0.isOn && $0.dimmable }
+        return dimmed.isEmpty ? 100 : dimmed.map(\.brightness).reduce(0, +) / Double(dimmed.count)
     }
 
     var tint: Color {
         let lit = lights.first(where: \.isOn) ?? lights.first
         return ColorMath.glassTint(for: lit?.color ?? .orange)
-    }
-
-    var statusText: String {
-        if lights.isEmpty { return "No lights" }
-        return isOn ? "\(litCount) of \(lights.count) on" : "Off"
     }
 
     var symbol: String {

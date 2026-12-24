@@ -195,10 +195,18 @@ final class TuyaLocalLink {
             return try body(c)
         } catch {
             close()
-            guard reused, error is TuyaSocketError else { throw error }
+            guard reused, Self.isConnectionFault(error) else { throw error }
             let c = try open()
             conn = c
             do { return try body(c) } catch { close(); throw error }
+        }
+    }
+
+    /// Faults that a fresh connection can cure, as opposed to the device saying no.
+    private static func isConnectionFault(_ error: Error) -> Bool {
+        switch error {
+        case is TuyaSocketError, P.Failure.malformed, P.Failure.badChecksum, P.Failure.crypto: return true
+        default: return false
         }
     }
 

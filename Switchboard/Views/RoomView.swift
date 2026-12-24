@@ -22,8 +22,10 @@ struct RoomView: View {
                             .tracking(-1)
                             .padding(.leading, 6)
 
-                        BrightnessPanel(value: room.brightness, accessibilityName: "Room brightness",
-                                        tint: room.isOn ? room.tint : nil) { store.setRoomBrightness(room.id, $0) }
+                        if room.lights.contains(where: \.dimmable) {
+                            BrightnessPanel(value: room.brightness, accessibilityName: "Room brightness",
+                                            tint: room.isOn ? room.tint : nil) { store.setRoomBrightness(room.id, $0) }
+                        }
 
                         if !room.scenes.isEmpty {
                             SectionLabel("My scenes")
@@ -41,7 +43,7 @@ struct RoomView: View {
                         }
 
                         SectionLabel("Lights")
-                        VStack(spacing: 10) {
+                        LazyVStack(spacing: 10) {
                             ForEach(room.lights) { light in
                                 NavigationLink(value: LightRoute(roomID: room.id, lightID: light.id)) {
                                     LightCard(
@@ -52,6 +54,7 @@ struct RoomView: View {
                                         tint: light.isOn ? ColorMath.glassTint(for: light.color) : nil,
                                         badge: light.source == .tuya ? "Smart Life" : nil,
                                         isOnline: light.online,
+                                        isDimmable: light.dimmable,
                                         onCommit: { store.setLightBrightness(light.id, in: room.id, $0) }
                                     )
                                 }
@@ -64,6 +67,8 @@ struct RoomView: View {
                     .padding(.bottom, 24)
                 }
                 .scrollIndicators(.hidden)
+            } else {
+                Color.clear.onAppear { dismiss() }  // the room is gone, e.g. after disconnecting
             }
         }
         .foregroundStyle(.white)

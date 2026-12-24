@@ -93,7 +93,7 @@ enum JSONValue: Codable, Equatable {
     var intValue: Int? {
         switch self {
         case .int(let v): return v
-        case .double(let v): return Int(v)
+        case .double(let v): return Int(exactly: v.rounded())
         default: return nil
         }
     }
@@ -205,7 +205,8 @@ actor TuyaClient {
         return r.access_token
     }
 
-    private func call<T: Decodable>(_ method: String, _ pathAndQuery: String, body: Data? = nil, authed: Bool = true) async throws -> T {
+    private func call<T: Decodable>(_ method: String, _ pathAndQuery: String, body: Data? = nil, authed: Bool = true,
+                                    retrying: Bool = false) async throws -> T {
         let t = String(Int(Date().timeIntervalSince1970 * 1000))
         let tok = authed ? try await accessToken() : ""
         guard let url = URL(string: config.region.host + pathAndQuery) else { throw TuyaError.badResponse }
@@ -222,7 +223,10 @@ actor TuyaClient {
         let (data, _) = try await URLSession.shared.data(for: req)
         let r = try JSONDecoder().decode(TuyaResponse<T>.self, from: data)
         guard r.success, let result = r.result else {
-            if authed, r.code == 1010 { token = nil }  // token invalid: fetch a new one next time
+            if authed, !retrying, r.code == 1010 {  // the token is no longer valid: get a new one and try again
+                token = nil
+                return try await call(method, pathAndQuery, body: body, retrying: true)
+            }
             throw TuyaError.api(code: r.code, message: r.msg ?? "Request failed")
         }
         return result

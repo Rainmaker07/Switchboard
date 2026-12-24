@@ -62,7 +62,11 @@ actor TuyaLocalHub {
         for d in devices {
             guard let key = d.local_key, key.utf8.count == 16 else { continue }
             var map = dpMaps[d.id] ?? [:]
-            if map.isEmpty, ["dj", "dd", "xdd", "fwd"].contains(d.category ?? "") { map = Self.bulbDefaults }
+            if map.isEmpty, ["dj", "dd", "xdd", "fwd"].contains(d.category ?? "") {
+                // Old and new names share a number, so keep the ones this device really uses.
+                let used = Set((d.status ?? []).map(\.code))
+                map = Self.bulbDefaults.filter { used.isEmpty ? !["bright_value", "temp_value"].contains($0.key) : used.contains($0.key) }
+            }
             var e = entries[d.id] ?? Entry(key: Array(key.utf8), dps: map, address: addresses[d.id])
             e.key = Array(key.utf8)
             if !map.isEmpty { e.dps = map }
@@ -79,10 +83,10 @@ actor TuyaLocalHub {
     /// Number of devices that can currently be reached locally.
     var localCount: Int { entries.keys.filter { target($0) != nil }.count }
 
-    private func target(_ id: String) -> TuyaLocalTarget? {
+    private func target(_ id: String, evenIfBroken: Bool = false) -> TuyaLocalTarget? {
         guard let e = entries[id], let a = e.address, let v = TuyaLocalProtocol.Version(rawValue: a.version),
               !e.dps.isEmpty else { return nil }
-        if let until = broken[id], until > Date() { return nil }
+        if !evenIfBroken, let until = broken[id], until > Date() { return nil }
         return TuyaLocalTarget(id: id, ip: a.ip, key: e.key, version: v, port: port, dpIDs: e.dps.values.sorted())
     }
 
@@ -168,6 +172,7 @@ actor TuyaLocalHub {
                 if let readings { result[id] = readings } else { failed.append(id) }
             }
         }
+        for id in result.keys { broken[id] = nil }
         failed.forEach(markBroken)
         return result
     }
@@ -176,8 +181,9 @@ actor TuyaLocalHub {
 
     /// Sends commands locally. Returns false (and sends nothing) if the device can't be reached
     /// locally or a command has no known data point, so the caller can fall back to the cloud.
-    func send(_ id: String, _ commands: [TuyaCommand]) async -> Bool {
-        guard let t = target(id), let map = entries[id]?.dps else { return false }
+    /// `evenIfBroken` also tries a device that failed moments ago, for when the cloud is no help either.
+    func send(_ id: String, _ commands: [TuyaCommand], evenIfBroken: Bool = false) async -> Bool {
+        guard let t = target(id, evenIfBroken: evenIfBroken), let map = entries[id]?.dps else { return false }
         var dps: [String: Any] = [:]
         for c in commands {
             guard let n = map[c.code] else { return false }
@@ -192,6 +198,7 @@ actor TuyaLocalHub {
         let box = SendBox(dps: dps)
         do {
             try await channel(id).run(t) { try $0.control(box.dps) }
+            broken[id] = nil
             return true
         } catch {
             markBroken(id)

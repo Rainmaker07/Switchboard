@@ -47,36 +47,39 @@ struct HueSnapshot {
 
     /// Joins the three resource lists into app models.
     func toRooms() -> [HueRoom] {
-        rooms.map { room in
-            let deviceIDs = Set(room.children.map(\.rid))
-            let lights = self.lights
-                .filter { deviceIDs.contains($0.owner.rid) }
-                .map { dto -> HueLight in
-                    let whiteMode = dto.color_temperature?.mirek_valid ?? false
-                    return HueLight(
-                        id: dto.id,
-                        name: dto.metadata.name,
-                        isOn: dto.on?.on ?? false,
-                        brightness: dto.dimming?.brightness ?? 100,
-                        xy: dto.color.map { XY(x: $0.xy.x, y: $0.xy.y) },
-                        mirek: dto.color_temperature?.mirek ?? (dto.color_temperature != nil ? 366 : nil),
-                        isWhiteMode: whiteMode,
-                        online: !offlineDevices.contains(dto.owner.rid)
-                    )
-                }
-            let scenes = self.scenes
-                .filter { $0.group.rid == room.id }
-                .map { HueScene(id: $0.id, name: $0.metadata.name) }
+        var unassigned = lights
+        var result = rooms.map { room -> HueRoom in
+            let devices = Set(room.children.map(\.rid))
+            unassigned.removeAll { devices.contains($0.owner.rid) }
             return HueRoom(
                 id: room.id,
                 name: room.metadata.name,
                 archetype: room.metadata.archetype ?? "other",
-                groupedLightID: room.services.first(where: { $0.rtype == "grouped_light" })?.rid,
-                lights: lights,
-                scenes: scenes
+                groupedLightID: room.services.first { $0.rtype == "grouped_light" }?.rid,
+                lights: lights.filter { devices.contains($0.owner.rid) }.map(model),
+                scenes: scenes.filter { $0.group.rid == room.id }.map { HueScene(id: $0.id, name: $0.metadata.name) }
             )
         }
         .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        if !unassigned.isEmpty {
+            result.append(HueRoom(id: "hue-unassigned", name: "Other lights", archetype: "other",
+                                  groupedLightID: nil, lights: unassigned.map(model), scenes: []))
+        }
+        return result
+    }
+
+    private func model(_ dto: HueLightDTO) -> HueLight {
+        HueLight(
+            id: dto.id,
+            name: dto.metadata.name,
+            isOn: dto.on?.on ?? false,
+            brightness: dto.dimming?.brightness ?? 100,
+            xy: dto.color.map { XY(x: $0.xy.x, y: $0.xy.y) },
+            mirek: dto.color_temperature.map { $0.mirek ?? 366 },
+            isWhiteMode: dto.color_temperature?.mirek_valid ?? false,
+            online: !offlineDevices.contains(dto.owner.rid),
+            dimmable: dto.dimming != nil
+        )
     }
 }
 
@@ -102,15 +105,17 @@ enum HueError: LocalizedError {
 final class HueClient: NSObject, URLSessionDelegate, @unchecked Sendable {
     let host: String
     private let appKey: String?
-    private lazy var session: URLSession = {
-        let cfg = URLSessionConfiguration.ephemeral
-        cfg.timeoutIntervalForRequest = 8
-        return URLSession(configuration: cfg, delegate: self, delegateQueue: nil)
-    }()
+    /// Set once in `init`: requests run concurrently, so it must not be created on first use.
+    private var session: URLSession!
+    private static let timeout: TimeInterval = 8
 
     init(host: String, appKey: String?) {
         self.host = host
         self.appKey = appKey
+        super.init()
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.timeoutIntervalForRequest = 3600  // for the event stream; ordinary requests set their own
+        session = URLSession(configuration: cfg, delegate: self, delegateQueue: nil)
     }
 
     func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge,
@@ -160,7 +165,7 @@ final class HueClient: NSObject, URLSessionDelegate, @unchecked Sendable {
     /// The bridge's permanent id, used to find it again if the router gives it a new address.
     func bridgeID() async throws -> String {
         struct Config: Decodable { let bridgeid: String }
-        let (data, _) = try await session.data(from: url("api/0/config"))
+        let (data, _) = try await session.data(for: URLRequest(url: url("api/0/config"), timeoutInterval: Self.timeout))
         return try JSONDecoder().decode(Config.self, from: data).bridgeid.lowercased()
     }
 
@@ -168,7 +173,7 @@ final class HueClient: NSObject, URLSessionDelegate, @unchecked Sendable {
 
     /// Registers this app with the bridge. The user must press the link button first.
     func pair() async throws -> String {
-        var req = URLRequest(url: try url("api"))
+        var req = URLRequest(url: try url("api"), timeoutInterval: Self.timeout)
         req.httpMethod = "POST"
         req.httpBody = try JSONSerialization.data(withJSONObject: ["devicetype": "switchboard#iphone"])
         let (data, _) = try await session.data(for: req)
@@ -188,16 +193,22 @@ final class HueClient: NSObject, URLSessionDelegate, @unchecked Sendable {
 
     private func request(_ path: String, method: String = "GET", body: [String: Any]? = nil) async throws -> Data {
         guard let appKey else { throw HueError.badResponse("Not paired with a bridge.") }
-        var req = URLRequest(url: try url("clip/v2/\(path)"))
+        var req = URLRequest(url: try url("clip/v2/\(path)"), timeoutInterval: Self.timeout)
         req.httpMethod = method
         req.setValue(appKey, forHTTPHeaderField: "hue-application-key")
         if let body {
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.httpBody = try JSONSerialization.data(withJSONObject: body)
         }
-        let (data, resp) = try await session.data(for: req)
+        var (data, resp) = try await session.data(for: req)
+        if let status = (resp as? HTTPURLResponse)?.statusCode, status == 429 || status == 503 {
+            try await Task.sleep(nanoseconds: 400_000_000)  // the bridge is busy, e.g. after many changes at once
+            (data, resp) = try await session.data(for: req)
+        }
         if let http = resp as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-            throw HueError.badResponse("Bridge returned HTTP \(http.statusCode).")
+            throw HueError.badResponse(http.statusCode == 403
+                ? "The Hue Bridge no longer accepts this app. Disconnect it in Settings and pair again."
+                : "Bridge returned HTTP \(http.statusCode).")
         }
         return data
     }
@@ -221,9 +232,19 @@ final class HueClient: NSObject, URLSessionDelegate, @unchecked Sendable {
         return Set(try await list(Link.self, "zigbee_connectivity").filter { $0.status != "connected" }.map(\.owner.rid))
     }
 
+    /// The kinds of resource ("light", "room", …) that an event stream line says have changed.
+    static func changedTypes(inEvent line: String) -> Set<String> {
+        struct Event: Decodable {
+            struct Change: Decodable { let type: String }
+            let data: [Change]
+        }
+        let json = Data(line.dropFirst("data:".count).utf8)
+        return Set(((try? JSONDecoder().decode([Event].self, from: json)) ?? []).flatMap(\.data).map(\.type))
+    }
+
     /// Listens to the bridge's event stream until it ends. Calls `onEvent` with nil once connected,
-    /// then with each change the bridge reports.
-    func watchEvents(_ onEvent: @escaping @MainActor (String?) -> Void) async throws {
+    /// then with the kinds of resource that changed.
+    func watchEvents(_ onEvent: @escaping @MainActor (Set<String>?) -> Void) async throws {
         guard let appKey else { return }
         var req = URLRequest(url: try url("eventstream/clip/v2"), timeoutInterval: 3600)
         req.setValue(appKey, forHTTPHeaderField: "hue-application-key")
@@ -231,7 +252,9 @@ final class HueClient: NSObject, URLSessionDelegate, @unchecked Sendable {
         let (bytes, response) = try await session.bytes(for: req)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw HueError.badResponse("No event stream.") }
         await onEvent(nil)
-        for try await line in bytes.lines where line.hasPrefix("data:") { await onEvent(line) }
+        for try await line in bytes.lines where line.hasPrefix("data:") {
+            await onEvent(Self.changedTypes(inEvent: line))
+        }
     }
 
     func putLight(_ id: String, _ body: [String: Any]) async throws {

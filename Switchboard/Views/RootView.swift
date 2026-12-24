@@ -99,7 +99,7 @@ struct SettingsView: View {
                         action("Connect Smart Life") { showTuya = true }
                     }
                     serviceCard(title: "SwitchBot",
-                                detail: sensors.connected ? "\(sensors.thermometers.count) thermometers" : (sensors.isDemo ? "Demo thermometers" : "Not connected"),
+                                detail: sensors.connected ? "\(sensors.thermometers.count) thermometer\(sensors.thermometers.count == 1 ? "" : "s")" : (sensors.isDemo ? "Demo thermometers" : "Not connected"),
                                 note: nil)
                     if sensors.connected {
                         action("Disconnect SwitchBot") { sensors.disconnect() }
@@ -123,8 +123,10 @@ struct SettingsView: View {
 
     /// Explains whether Smart Life devices are controlled over the home network (fast, no cloud limits).
     private var localNote: String {
-        guard store.localCapableCount > 0 else { return "Using the Smart Life cloud" }
-        return "Home network control: \(store.localDeviceCount) of \(store.localCapableCount) devices"
+        let control = store.localCapableCount > 0
+            ? "Home network control: \(store.localDeviceCount) of \(store.localCapableCount) devices"
+            : "Using the Smart Life cloud"
+        return control + (store.tuyaError.map { "\n\n\($0)" } ?? "")
     }
 
     private func serviceCard(title: String, detail: String, note: String?) -> some View {

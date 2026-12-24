@@ -36,7 +36,7 @@ struct LightView: View {
                         }
                         VStack(alignment: .leading, spacing: 4) {
                             Text(light.name).font(.system(size: 36, weight: .bold)).tracking(-1)
-                            Text("\(room.name) · \(Int(light.brightness.rounded()))%")
+                            Text("\(room.name) · \(light.online ? (light.isOn ? "\(Int(light.brightness.rounded()))%" : "Off") : "Offline")")
                                 .font(.system(size: 14)).foregroundStyle(Theme.secondaryText)
                         }
                         .padding(.leading, 6)
@@ -50,7 +50,11 @@ struct LightView: View {
                         }
 
                         if mode == .color && light.supportsColor {
-                            ColorWheel(hue: $hue, sat: $sat, onCommit: applyColor)
+                            ColorWheel(hue: hue, sat: sat) { newHue, newSat in
+                                hue = newHue
+                                sat = newSat
+                                store.setLightColor(light.id, in: roomID, Color(hue: newHue, saturation: newSat, brightness: 1))
+                            }
                                 .frame(width: 236, height: 236)
                                 .frame(maxWidth: .infinity)
                                 .shadow(color: Color(hue: hue, saturation: sat, brightness: 1).opacity(0.45), radius: 36)
@@ -70,8 +74,10 @@ struct LightView: View {
                             .glass()
                         }
 
-                        BrightnessPanel(value: light.isOn ? light.brightness : 0, accessibilityName: "Brightness") {
-                            store.setLightBrightness(light.id, in: roomID, $0)
+                        if light.dimmable {
+                            BrightnessPanel(value: light.isOn ? light.brightness : 0, accessibilityName: "Brightness") {
+                                store.setLightBrightness(light.id, in: roomID, $0)
+                            }
                         }
 
                         if light.supportsColor {
@@ -81,7 +87,7 @@ struct LightView: View {
                                     Button {
                                         mode = .color
                                         store.setLightColor(light.id, in: roomID, item.1)
-                                        let hs = ColorMath.hueSat(of: item.1); hue = hs.hue; sat = hs.sat
+                                        showColor(item.1)
                                     } label: {
                                         Circle().fill(item.1).frame(width: 44, height: 44)
                                             .overlay(Circle().strokeBorder(.white.opacity(0.55), lineWidth: 2))
@@ -102,57 +108,72 @@ struct LightView: View {
                 .onAppear {
                     guard !loaded else { return }
                     loaded = true
-                    let hs = ColorMath.hueSat(of: light.color); hue = hs.hue; sat = hs.sat
+                    showColor(light.color)
                     mode = (light.isWhiteMode || !light.supportsColor) ? .white : .color
                 }
+                // Follow changes made elsewhere, such as a scene or the Hue app.
+                .onChange(of: light.xy) { _, new in
+                    let shown = ColorMath.xy(for: Color(hue: hue, saturation: sat, brightness: 1))
+                    if !light.isWhiteMode, new != shown { showColor(light.color) }
+                }
+            } else {
+                Color.clear.onAppear { dismiss() }  // the light is gone, e.g. after disconnecting
             }
         }
         .foregroundStyle(.white)
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    private func applyColor() {
-        store.setLightColor(lightID, in: roomID, Color(hue: hue, saturation: sat, brightness: 1))
+    private func showColor(_ color: Color) {
+        (hue, sat) = ColorMath.hueSat(of: color)
     }
 }
 
 /// Hue/saturation disc: angle is hue, distance from the centre is saturation.
+/// Like the slider it follows the finger by itself, so nothing else redraws until the finger lifts.
 struct ColorWheel: View {
-    @Binding var hue: Double
-    @Binding var sat: Double
-    var onCommit: () -> Void
+    let hue: Double
+    let sat: Double
+    var onCommit: (_ hue: Double, _ sat: Double) -> Void
+
+    private struct Spot: Equatable { var hue: Double; var sat: Double }
+    @GestureState private var dragged: Spot?
+
+    private static let spectrum = (0...12).map { Color(hue: Double($0) / 12, saturation: 1, brightness: 1) }
 
     var body: some View {
         GeometryReader { geo in
-            let d = min(geo.size.width, geo.size.height)
-            let r = d / 2
-            let angle = hue * 2 * Double.pi
+            let r = min(geo.size.width, geo.size.height) / 2
+            let spot = dragged ?? Spot(hue: hue, sat: sat)
+            let angle = spot.hue * 2 * Double.pi
             ZStack {
-                Circle().fill(AngularGradient(colors: (0...12).map { Color(hue: Double($0) / 12, saturation: 1, brightness: 1) },
-                                              center: .center))
+                Circle().fill(AngularGradient(colors: Self.spectrum, center: .center))
                 Circle().fill(RadialGradient(colors: [.white, .white.opacity(0)], center: .center, startRadius: 0, endRadius: r))
                 Circle().strokeBorder(.white.opacity(0.45), lineWidth: 3)
-                Circle().fill(Color(hue: hue, saturation: sat, brightness: 1))
+                Circle().fill(Color(hue: spot.hue, saturation: spot.sat, brightness: 1))
                     .frame(width: 34, height: 34)
                     .overlay(Circle().strokeBorder(.white, lineWidth: 4))
                     .shadow(color: .black.opacity(0.45), radius: 5, y: 2)
-                    .position(x: r + CGFloat(cos(angle) * sat) * r, y: r + CGFloat(sin(angle) * sat) * r)
+                    .position(x: r + CGFloat(cos(angle) * spot.sat) * r, y: r + CGFloat(sin(angle) * spot.sat) * r)
             }
-            .frame(width: d, height: d)
+            .frame(width: 2 * r, height: 2 * r)
             .contentShape(Circle())
             .gesture(
                 DragGesture(minimumDistance: 0)
-                    .onChanged { g in
-                        let dx = Double(g.location.x - r), dy = Double(g.location.y - r)
-                        sat = min(hypot(dx, dy) / Double(r), 1)
-                        var a = atan2(dy, dx)
-                        if a < 0 { a += 2 * Double.pi }
-                        hue = a / (2 * Double.pi)
+                    .updating($dragged) { g, state, _ in state = Self.spot(at: g.location, radius: r) }
+                    .onEnded { g in
+                        let end = Self.spot(at: g.location, radius: r)
+                        onCommit(end.hue, end.sat)
                     }
-                    .onEnded { _ in onCommit() }
             )
         }
         .accessibilityElement()
         .accessibilityLabel("Color wheel")
+    }
+
+    private static func spot(at p: CGPoint, radius r: CGFloat) -> Spot {
+        let dx = Double(p.x - r), dy = Double(p.y - r)
+        let turn = atan2(dy, dx) / (2 * Double.pi)
+        return Spot(hue: turn < 0 ? turn + 1 : turn, sat: min(hypot(dx, dy) / Double(r), 1))
     }
 }

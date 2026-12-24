@@ -15,7 +15,8 @@ enum Keychain {
     }
 
     static func setData(_ value: Data, for account: String) {
-        SecItemDelete(query(account) as CFDictionary)
+        let update = [kSecValueData as String: value] as CFDictionary
+        if SecItemUpdate(query(account) as CFDictionary, update) == errSecSuccess { return }
         var add = query(account)
         add[kSecValueData as String] = value
         add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly

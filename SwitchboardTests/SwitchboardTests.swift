@@ -168,7 +168,7 @@ final class TuyaTests: XCTestCase {
         let store = HomeStore(demo: true)
         let room = store.findRoom("tuya-room")
         XCTAssertEqual(room?.lights.count, 2)
-        XCTAssertFalse(room?.hasHueLights ?? true)
+        XCTAssertEqual(room?.lights.contains { $0.source == .hue }, false)
         store.setRoom("tuya-room", on: false)
         XCTAssertFalse(store.findRoom("tuya-room")!.isOn)
     }
