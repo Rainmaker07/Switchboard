@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// Thick glass slider with a white knob. `value` is 0...100 unless `range` says otherwise.
+/// Slim slider with a small white knob and a fill that brightens towards it. At its lowest value (a light
+/// that is off) only a faint bar shows. `value` is 0...100 unless `range` says otherwise.
 /// While the finger is down the slider shows its own position, so only the slider redraws and a
 /// refresh can't move it; `onCommit` gets the final value when the finger lifts.
 struct GlassSlider: View {
     var value: Double
     var range: ClosedRange<Double> = 0...100
-    /// Replaces the plain track and its white fill, e.g. with a gradient that shows what each position means.
+    /// Replaces the plain bar and its fill, e.g. with a gradient that shows what each position means.
     var track: AnyShapeStyle?
     /// The value under the finger, or nil once the drag is over.
     var onDrag: (Double?) -> Void = { _ in }
@@ -14,20 +15,34 @@ struct GlassSlider: View {
 
     @GestureState private var dragged: Double?
 
+    private static let barHeight: CGFloat = 8
+    private static let knobSize: CGFloat = 16
+    /// Taller than what is drawn, so the slider stays easy to grab.
+    private static let touchHeight: CGFloat = 26
+    private static let fill = LinearGradient(colors: [.white.opacity(0.1), .white.opacity(0.46)],
+                                             startPoint: .leading, endPoint: .trailing)
+
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
+            let isLit = track != nil || dragged != nil || value > range.lowerBound
             let fraction = ((dragged ?? value) - range.lowerBound) / (range.upperBound - range.lowerBound)
-            let pos = w * CGFloat(min(max(fraction, 0), 1))
+            let radius = Self.knobSize / 2
+            let knob = min(max(w * CGFloat(fraction), radius), max(w - radius, radius))  // its centre
             ZStack(alignment: .leading) {
-                Capsule().fill(track ?? AnyShapeStyle(Color.black.opacity(0.25))).frame(height: 10)
-                    .overlay(Capsule().strokeBorder(.white.opacity(0.08), lineWidth: 1))
-                if track == nil { Capsule().fill(.white.opacity(0.9)).frame(width: max(pos, 0), height: 10) }
-                Circle().fill(.white).frame(width: 26, height: 26)
-                    .shadow(color: .black.opacity(0.3), radius: 4, y: 2)
-                    .offset(x: min(max(pos - 13, -2), w - 24))
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(track ?? AnyShapeStyle(isLit ? Color.black.opacity(0.18) : Color.white.opacity(0.09)))
+                    if isLit && track == nil { Rectangle().fill(Self.fill).frame(width: knob) }
+                }
+                .frame(height: Self.barHeight)
+                .clipShape(Capsule())
+                if isLit {
+                    Circle().fill(.white).frame(width: Self.knobSize, height: Self.knobSize)
+                        .shadow(color: .black.opacity(0.35), radius: 3, y: 1)
+                        .offset(x: knob - radius)
+                }
             }
-            .frame(width: w, height: 26)
+            .frame(width: w, height: Self.touchHeight)
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
@@ -35,7 +50,7 @@ struct GlassSlider: View {
                     .onEnded { g in if !isScroll(g) { onCommit(value(at: g.location.x, width: w)) } }
             )
         }
-        .frame(height: 26)
+        .frame(height: Self.touchHeight)
         .onChange(of: dragged) { _, new in onDrag(new) }
         .accessibilityRepresentation {
             Slider(value: Binding(get: { value }, set: { onCommit($0) }), in: range)

@@ -122,7 +122,7 @@ struct LightCard: View {
             if isDimmable {
                 GlassSlider(value: brightness, onCommit: onCommit)
                     .disabled(!isOnline)
-                    .opacity(isOn && isOnline ? 1 : 0.45)
+                    .opacity(isOnline ? 1 : 0.45)
                     .accessibilityLabel("\(name) brightness")
             }
         }

@@ -2,7 +2,7 @@
 
 One native iOS app for all your smart lights and devices. It currently shows and controls **Philips Hue** lights and **Tuya** (Smart Life) lights and air conditioners, plus **SwitchBot** thermometers; plugs, locks and other devices are planned.
 
-Current version: **0.7.0 (build 15)**. The version is bumped on every update (see the changelog below) and shown in the app under Settings.
+Current version: **0.7.1 (build 16)**. The version is bumped on every update (see the changelog below) and shown in the app under Settings.
 
 ## Features
 
@@ -138,6 +138,7 @@ On every push (`.github/workflows/ios.yml`, macOS runner):
 - **0.3.1 (9)**: Renamed everything the app shows from "Tuya" to "Smart Life" (settings, tags, room name, setup text). Smart Life is the Tuya cloud's own consumer app, so the same connection controls Smart Life lights and ACs.
 - **0.4.0 (10)**: Smart Life home network control (Tuya local protocol 3.3 / 3.4: UDP discovery, a short conversation per command, cloud fallback) and far fewer cloud calls: the cloud is only asked when the app opens, on pull-to-refresh, and every 10 minutes for devices that can't be reached locally (was every minute). Pull to refresh on Home and Devices; Settings shows how many devices are local.
 - **0.5.0 (11)**: Fixes: Smart Life lights and ACs no longer jump back after a change; home network control now finds devices on a real iPhone (subnet search, since iOS blocks the broadcasts); colors over Wi-Fi use the right format; sliders aren't moved by refreshes; a Hue Bridge can be added from Settings; commands arrive in order; AC display lights aren't listed as lamps; AC temperatures can't be off by ten; offline lights are marked; a mistyped bridge address no longer crashes; a bridge with a new address is found again; the version shown in the app is now correct. Smoother: screens only redraw on changes, Hue changes arrive by event stream, one connection per Smart Life device, nothing runs in the background. Device keys are saved in the Keychain, error 28841107 shows how to fix it, and there is a TestFlight upload workflow.
+- **0.7.1 (16)**: New slider look: a slimmer bar, a smaller knob and a fill that brightens towards it; lights that are off show only a faint bar.
 - **0.7.0 (15)**: Full code review.
   - Smoother: thermometer charts are worked out in the background; dragging the color wheel redraws only the wheel; thermometer history is read and saved off the main thread and new readings no longer re-sort all of it; long lists build only what is visible.
   - Less waiting: Hue and Smart Life refresh side by side, thermometers are asked all at once, motion sensors and scenes no longer trigger extra Hue reloads, and missing Smart Life devices are searched for less and less often.
