@@ -60,7 +60,7 @@ enum TuyaError: LocalizedError {
 // MARK: - JSON helpers
 
 /// Any JSON value; Tuya data point values can be bool, number, string or object.
-enum JSONValue: Codable, Equatable {
+enum JSONValue: Codable, Equatable, Sendable {
     case bool(Bool), int(Int), double(Double), string(String)
     case object([String: JSONValue]), array([JSONValue]), null
 
@@ -150,14 +150,14 @@ struct TuyaDevice: Codable {
     }
 }
 
-enum TuyaValue: Sendable {
+enum TuyaValue: Sendable, Equatable {
     case bool(Bool)
     case int(Int)
     case string(String)
     case hsv(h: Int, s: Int, v: Int)
 }
 
-struct TuyaCommand: Sendable {
+struct TuyaCommand: Sendable, Equatable {
     let code: String
     let value: TuyaValue
 }

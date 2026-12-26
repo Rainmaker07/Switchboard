@@ -96,12 +96,14 @@ final class SwitchBotTests: XCTestCase {
     }
 
     @MainActor
-    func testHistoryIsKeptBetweenLaunches() {
+    func testHistoryIsKeptBetweenLaunches() async {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
         SensorStore(folder: folder).add([Sample(time: 600, temperature: 20)], to: "ABC")
         let next = SensorStore(folder: folder)
-        next.add([Sample(time: 1200, temperature: 21)], to: "ABC")
+        next.add([Sample(time: 1200, temperature: 21)], to: "ABC")  // not loaded yet, so this only adds to the file
+        XCTAssertNil(next.histories["ABC"])
+        await next.loadHistory("ABC")
         XCTAssertEqual(next.histories["ABC"]?.samples.map(\.temperature), [20, 21])
     }
 
@@ -122,6 +124,61 @@ final class SwitchBotTests: XCTestCase {
         XCTAssertEqual(sample.time, 1_796_119_200)
         XCTAssertEqual(sample.temperature, 21, accuracy: 0.001)
         XCTAssertThrowsError(try HistoryCSV.parse("hello\nworld"))
+    }
+
+    func testCSVDatesAreReadTheRightWayRound() throws {
+        let utc = TimeZone(secondsFromGMT: 0)!
+        func month(_ rows: [String], dayFirst: Bool) throws -> [Int] {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = utc
+            return try HistoryCSV.parse("Time,Temperature(°C)\n" + rows.map { $0 + ",20" }.joined(separator: "\n"), timeZone: utc, dayFirst: dayFirst)
+                .map { calendar.component(.month, from: $0.date) }
+        }
+        XCTAssertEqual(try month(["05/12/2026 10:00 AM", "05/13/2026 01:30 PM"], dayFirst: true), [5, 5], "13 can't be a month")
+        XCTAssertEqual(try month(["05/11/2026 10:00", "05/12/2026 10:00"], dayFirst: true), [5, 5], "a day apart, not a month")
+        XCTAssertEqual(try month(["05/12/2026 10:00"], dayFirst: true), [12])
+        XCTAssertEqual(try month(["05/12/2026 10:00"], dayFirst: false), [5])
+    }
+
+    func testAppendedFileIsMergedWhenRead() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        try History.append([Sample(time: 600, temperature: 1), Sample(time: 1200, temperature: 2)], to: url)
+        try (Data(contentsOf: url) + Data([1, 2, 3])).write(to: url)  // cut short by a crash
+        try History.append([Sample(time: 900, temperature: 3), Sample(time: 1200, temperature: 4)], to: url)
+        XCTAssertEqual(try History(data: Data(contentsOf: url)).samples.map(\.temperature), [1, 3, 4])
+    }
+
+    func testDevicesBecomeLightsPlugsAndAccessories() throws {
+        let json = #"""
+        {"deviceList":[{"deviceId":"A","deviceName":"Bulb","deviceType":"Color Bulb"},{"deviceId":"B","deviceName":"Heater","deviceType":"Plug Mini (EU)"},
+          {"deviceId":"C","deviceName":"Door","deviceType":"Smart Lock"},{"deviceId":"D","deviceName":"Hub","deviceType":"Hub Mini"},
+          {"deviceId":"E","deviceName":"Bed","deviceType":"MeterPlus"},{"deviceId":"F","deviceType":null}],
+         "infraredRemoteList":[{"deviceId":"R","deviceName":"TV","remoteType":"TV"}]}
+        """#
+        let all = try JSONDecoder().decode(SwitchBotDevice.List.self, from: Data(json.utf8)).all
+        XCTAssertEqual(all.filter(\.isLight).map(\.id), ["A", "B"])
+        XCTAssertEqual(all.compactMap(Accessory.init).map(\.kind), [.lock, .remote])
+        XCTAssertEqual(all.compactMap(\.thermometer).map(\.id), ["E"])
+        let bulb = try XCTUnwrap(all[0].light(["power": .string("on"), "brightness": .int(40), "color": .string("255:0:0"), "colorTemperature": .int(0)]))
+        XCTAssertTrue(bulb.isOn && bulb.supportsColor && !bulb.isWhiteMode)
+        XCTAssertEqual(bulb.brightness, 40)
+        XCTAssertEqual(LightChange.power(false).switchBotCommands(bulb), [SwitchBotCommand("turnOff")])
+        XCTAssertEqual(all[1].light(["power": .string("off")])?.kind, .plug)
+        XCTAssertEqual(all[1].light(nil)?.online, false)
+        XCTAssertTrue(try XCTUnwrap(Accessory(all[2])).actions.first { $0.title == "Unlock" }!.confirm)
+    }
+
+    func testAlertsWarnOnceUntilBackToNormal() {
+        var alert = ClimateAlert(maxTemperature: 25, minHumidity: 40)
+        func status(_ t: Double, _ h: Double) -> SensorStatus { SensorStatus(temperature: t, humidity: h) }
+        XCTAssertEqual(alert.check(status(24, 50)), [])
+        XCTAssertEqual(alert.check(status(26, 50)).count, 1)
+        XCTAssertEqual(alert.check(status(27, 50)), [], "already warned")
+        XCTAssertEqual(alert.check(status(24.8, 50)), [], "too close to the limit to count as normal")
+        XCTAssertEqual(alert.check(status(26, 50)), [])
+        XCTAssertEqual(alert.check(status(23, 30)).count, 1, "too dry")
+        XCTAssertEqual(alert.check(status(26, 30)).count, 1, "warm again")
     }
 
     func testDewPoint() {

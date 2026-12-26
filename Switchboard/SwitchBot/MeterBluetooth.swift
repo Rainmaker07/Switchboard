@@ -64,7 +64,10 @@ final class MeterBluetooth: NSObject {
 
     private func powerOn() async throws {
         if central == nil { central = CBCentralManager(delegate: self, queue: .main) }
-        for _ in 0..<50 {
+        var tries = 0
+        while tries < 50 {
+            // While iOS is still asking for permission, take all the time the user needs.
+            if CBManager.authorization != .notDetermined { tries += 1 }
             switch central?.state {
             case .poweredOn: return
             case .unauthorized: throw Failure.denied

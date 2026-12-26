@@ -1,4 +1,5 @@
 import SwiftUI
+import Observation
 
 /// Slim slider with a small white knob and a fill that brightens towards it. At its lowest value (a light
 /// that is off) only a faint bar shows. `value` is 0...100 unless `range` says otherwise.
@@ -47,7 +48,11 @@ struct GlassSlider: View {
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .updating($dragged) { g, state, _ in state = isScroll(g) ? nil : value(at: g.location.x, width: w) }
-                    .onEnded { g in if !isScroll(g) { onCommit(value(at: g.location.x, width: w)) } }
+                    .onEnded { g in
+                        guard !isScroll(g) else { return }
+                        Haptics.tap()
+                        onCommit(value(at: g.location.x, width: w))
+                    }
             )
         }
         .frame(height: Self.touchHeight)
@@ -68,27 +73,164 @@ struct GlassSlider: View {
     }
 }
 
-/// "Brightness 72%" with its slider, on glass.
-struct BrightnessPanel: View {
+/// A title, the value under the finger and a slider, on glass. The value is anything with a unit.
+struct ValuePanel: View {
+    let title: String
     let value: Double
-    let accessibilityName: String
+    var unit = "%"
     var tint: Color? = nil
+    var isEnabled = true
     let onCommit: (Double) -> Void
 
-    @State private var dragged: Double?
+    @State private var drag = DragValue()
 
     var body: some View {
         VStack(spacing: 12) {
             HStack {
-                Text("Brightness").font(.system(size: 15, weight: .semibold))
+                Text(title)
                 Spacer()
-                Text("\(Int((dragged ?? value).rounded()))%").font(.system(size: 15, weight: .semibold))
+                DragLabel(drag: drag, value: value, unit: unit)
             }
-            GlassSlider(value: value, onDrag: { dragged = $0 }, onCommit: onCommit)
-                .accessibilityLabel(accessibilityName)
+            .scaledFont(15, .semibold)
+            GlassSlider(value: value, onDrag: { drag.value = $0 }, onCommit: onCommit)
+                .accessibilityLabel(title)
         }
+        .disabled(!isEnabled)
+        .opacity(isEnabled ? 1 : 0.5)
         .padding(.horizontal, 18).padding(.top, 14).padding(.bottom, 18)
         .glass(tint: tint)
+    }
+}
+
+/// The value under the finger. Kept apart, so that only the number redraws during a drag.
+@Observable
+final class DragValue { var value: Double? }
+
+struct DragLabel: View {
+    let drag: DragValue
+    /// Shown when nothing is being dragged.
+    var value: Double?
+    var unit = "%"
+
+    var body: some View {
+        if let shown = drag.value ?? value { Text("\(Int(shown.rounded()))\(unit)").monospacedDigit() }
+    }
+}
+
+/// A small tag, such as the brand of a device.
+struct Badge: View {
+    let text: String
+
+    var body: some View {
+        Text(text).scaledFont(11, .semibold).lineLimit(1)
+            .padding(.horizontal, 8).padding(.vertical, 3)
+            .background(.white.opacity(0.2), in: Capsule())
+    }
+}
+
+/// One choice out of several, side by side.
+struct ChipRow: View {
+    let options: [String]
+    let selected: String?
+    var label: (String) -> String = { $0 }
+    let pick: (String) -> Void
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach(options, id: \.self) { option in
+                    let isSelected = option == selected
+                    Button { Haptics.tick(); pick(option) } label: {
+                        Text(label(option)).scaledFont(14, .semibold)
+                            .padding(.horizontal, 14).frame(minWidth: 44, minHeight: 40)
+                            .foregroundStyle(isSelected ? Color.black.opacity(0.85) : .white)
+                            .background(isSelected ? Color.white.opacity(0.92) : Color.white.opacity(0.18), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+            }
+        }
+        .scrollIndicators(.hidden)
+    }
+}
+
+/// A text field on a dark rounded ground.
+struct FormField: View {
+    let title: String
+    @Binding var text: String
+    var isSecret = false
+
+    init(_ title: String, text: Binding<String>, isSecret: Bool = false) {
+        self.title = title
+        _text = text
+        self.isSecret = isSecret
+    }
+
+    var body: some View {
+        Group {
+            if isSecret { SecureField(title, text: $text) } else { TextField(title, text: $text) }
+        }
+        .autocorrectionDisabled()
+        .padding(14)
+        .background(.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityLabel(title)
+    }
+}
+
+/// The big title at the top of a screen.
+struct ScreenTitle: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).scaledFont(42, .bold).tracking(-1.2).padding(.leading, 6)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// The ground, scrolling and margins that every screen shares.
+struct Screen<Content: View>: View {
+    var glow = Color(red: 1.0, green: 0.59, blue: 0.24)
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ZStack {
+            Backdrop(glow: glow)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) { content }
+                    .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 24)
+            }
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
+        }
+        .foregroundStyle(.white)
+    }
+}
+
+/// Numbered instructions, each with an optional link.
+struct Steps: View {
+    struct Step { var text: String; var link: (title: String, url: String)? = nil }
+    let steps: [Step]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+                HStack(alignment: .top, spacing: 12) {
+                    Text("\(index + 1)").scaledFont(13, .bold)
+                        .frame(minWidth: 26, minHeight: 26)
+                        .background(.white.opacity(0.2), in: Circle())
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(step.text).scaledFont(15).fixedSize(horizontal: false, vertical: true)
+                        if let link = step.link, let url = URL(string: link.url) {
+                            Link(destination: url) { Label(link.title, systemImage: "arrow.up.right.square").scaledFont(15, .semibold) }
+                                .foregroundStyle(Theme.accent)
+                        }
+                    }
+                }
+            }
+        }
+        .card()
     }
 }
 
@@ -99,12 +241,10 @@ struct EmptyCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.system(size: 19, weight: .semibold))
-            Text(text).font(.system(size: 14)).foregroundStyle(Theme.secondaryText)
+            Text(title).scaledFont(19, .semibold)
+            Text(text).scaledFont(14).foregroundStyle(Theme.secondaryText)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18)
-        .glass()
+        .card()
     }
 }
 
@@ -114,7 +254,7 @@ struct ErrorBanner: View {
 
     var body: some View {
         if let message {
-            Text(message).font(.system(size: 13)).foregroundStyle(Theme.accent)
+            Text(message).scaledFont(13).foregroundStyle(Theme.accent)
                 .padding(.horizontal, 6)
                 .accessibilityIdentifier("store-error")
         }
@@ -128,11 +268,7 @@ struct GlassCircleButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 48, height: 48)
-                .glass(radius: 24)
+            CircleIcon(systemImage: systemImage)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -145,7 +281,7 @@ struct SectionLabel: View {
 
     var body: some View {
         Text(text.uppercased())
-            .font(.system(size: 13, weight: .semibold))
+            .scaledFont(13, .semibold)
             .tracking(1.8)
             .foregroundStyle(Theme.secondaryText)
             .padding(.leading, 6)
@@ -158,7 +294,7 @@ struct MasterToggle: View {
     let label: String
 
     var body: some View {
-        Toggle(label, isOn: $isOn)
+        Toggle(label, isOn: Binding(get: { isOn }, set: { Haptics.tap(); isOn = $0 }))
             .labelsHidden()
             .tint(Theme.accent)
             .scaleEffect(1.15)

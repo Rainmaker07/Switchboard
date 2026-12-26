@@ -1,11 +1,13 @@
 import SwiftUI
 import Observation
 
-/// Holds every room and light from all connected services (Philips Hue, Tuya) and routes commands.
+/// Holds every room and device from all connected services and routes commands.
 ///
-/// `hueRooms` and `tuyaDevices` are the source of truth; `rooms` and `climate` are built from them.
-/// A command updates the source at once and is "held" for a few seconds, so that a reading taken
-/// before the device caught up can't flip the screen back.
+/// Each service has its own source of truth (`hueRooms`, `tuyaDevices`, `switchBotDevices`). `compose()` builds
+/// what the screens show from them and from the user's own `layout`. A command updates the source at once and is
+/// "held" for a few seconds, so that a reading taken before the device caught up can't flip the screen back.
+///
+/// The services live in their own files: HomeStore+Hue, +Tuya and +SwitchBot. Widgets and Siri use this class too.
 @Observable
 @MainActor
 final class HomeStore {
@@ -14,99 +16,129 @@ final class HomeStore {
         case connected
     }
 
-    private(set) var rooms: [HueRoom] = []
-    private(set) var climate: [ClimateDevice] = []
-    private(set) var isDemo = false
-    private(set) var bridgeHost: String?
-    private(set) var tuyaAccount: String?
+    /// The store of the running app, for Siri and Shortcuts.
+    static weak var shared: HomeStore?
+
+    // What the screens show
+    /// Rooms, then zones. A zone repeats lights that also belong to a room.
+    internal(set) var rooms: [Room] = []
+    internal(set) var climate: [ClimateDevice] = []
+    internal(set) var fans: [Fan] = []
+    internal(set) var accessories: [Accessory] = []
+    internal(set) var timers: [OffTimer] = []
+    internal(set) var isDemo = false
+    internal(set) var bridgeHost: String?
+    internal(set) var tuyaAccount: String?
     /// How many Smart Life devices are controlled directly over the home network, and how many could be.
-    private(set) var localDeviceCount = 0
-    private(set) var localCapableCount = 0
+    internal(set) var localDeviceCount = 0
+    internal(set) var localCapableCount = 0
 
-    private var commandError: String?
-    private var hueError: String?
-    /// The Smart Life cloud's last problem.
-    private(set) var tuyaError: String?
-
-    /// What to show on the main screens. A cloud problem doesn't matter while every device answers locally.
-    var lastError: String? { commandError ?? hueError ?? (allTuyaLocal ? nil : tuyaError) }
-
-    private var allTuyaLocal: Bool {
-        localDeviceCount > 0 && localDeviceCount >= climate.count + (findRoom(Self.tuyaRoomID)?.lights.count ?? 0)
+    var layout = HomeLayout() {
+        didSet {
+            guard layout != oldValue else { return }
+            if !isDemo { Keychain.encode(layout, for: Self.layoutKey) }
+            compose()
+        }
     }
 
+    var commandError: String?
+    var hueError: String?
+    /// The Smart Life cloud's last problem.
+    var tuyaError: String?
+    @ObservationIgnored var commandErrorDate = Date.distantPast
+
     // Hue
-    private var hueClient: HueClient?
-    @ObservationIgnored private var hueRooms: [HueRoom] = []
-    @ObservationIgnored private var hueLayout: (rooms: [HueRoomDTO], scenes: [HueSceneDTO])?
-    @ObservationIgnored private var lastLayoutFetch = Date.distantPast
-    @ObservationIgnored private var lastHueFetch = Date.distantPast
-    @ObservationIgnored private var hueDirty = false
-    @ObservationIgnored private var hueOffline: Set<String> = []
-    @ObservationIgnored private var lastOfflineFetch = Date.distantPast
-    @ObservationIgnored private var hueFailures = 0
-    @ObservationIgnored private var lastRelocation = Date.distantPast
-    @ObservationIgnored private var eventTask: Task<Void, Never>?
-    @ObservationIgnored private var eventsAlive = false
+    var hueClient: HueClient?
+    @ObservationIgnored var hueRooms: [Room] = []
+    @ObservationIgnored var hueLayout: HueLayout?
+    @ObservationIgnored var lastLayoutFetch = Date.distantPast
+    @ObservationIgnored var lastHueFetch = Date.distantPast
+    @ObservationIgnored var hueDirty = false
+    @ObservationIgnored var hueOffline: Set<String> = []
+    @ObservationIgnored var lastOfflineFetch = Date.distantPast
+    @ObservationIgnored var hueFailures = 0
+    @ObservationIgnored var lastRelocation = Date.distantPast
+    @ObservationIgnored var eventTask: Task<Void, Never>?
+    @ObservationIgnored var eventsAlive = false
+    @ObservationIgnored var hueOutbox: Outbox<[String: Any]>?
 
     // Smart Life
-    private var tuyaClient: TuyaClient?
-    @ObservationIgnored private var tuyaDevices: [TuyaDevice] = []
-    @ObservationIgnored private var hub = TuyaLocalHub()
-    @ObservationIgnored private var dpMaps: [String: [String: Int]] = [:]
-    @ObservationIgnored private var dpMapsTried: Set<String> = []
-    @ObservationIgnored private var specs: [String: TuyaSpec] = [:]
-    @ObservationIgnored private var discoveryTask: Task<Void, Never>?
-    @ObservationIgnored private var lastDiscovery = Date.distantPast
+    var tuyaClient: TuyaClient?
+    @ObservationIgnored var tuyaDevices: [TuyaDevice] = []
+    @ObservationIgnored var hub = TuyaLocalHub()
+    @ObservationIgnored var hubReady: Task<Void, Never>?
+    @ObservationIgnored var dpMaps: [String: [String: Int]] = [:]
+    @ObservationIgnored var dpMapsTried: Set<String> = []
+    @ObservationIgnored var specs: [String: TuyaSpec] = [:]
+    @ObservationIgnored var discoveryTask: Task<Void, Never>?
+    @ObservationIgnored var lastDiscovery = Date.distantPast
     /// Grows while devices stay missing, so the network isn't searched over and over.
-    @ObservationIgnored private var discoveryInterval = HomeStore.firstDiscoveryInterval
-    @ObservationIgnored private var lastLocalPoll = Date.distantPast
-    @ObservationIgnored private var lastTuyaFetch = Date.distantPast
-    @ObservationIgnored private var forceCloud = false
-    @ObservationIgnored private var localPollInFlight = false
-
-    // Commands
-    @ObservationIgnored private var hueHolds: [String: (light: HueLight, until: Date)] = [:]
-    @ObservationIgnored private var tuyaHolds: [String: (values: [String: JSONValue], until: Date)] = [:]
-    @ObservationIgnored private var sendQueues: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored var discoveryInterval = HomeStore.firstDiscoveryInterval
+    @ObservationIgnored var lastLocalPoll = Date.distantPast
+    @ObservationIgnored var lastTuyaFetch = Date.distantPast
+    @ObservationIgnored var forceCloud = false
+    @ObservationIgnored var localPollInFlight = false
+    @ObservationIgnored var tuyaHolds: [String: (values: [String: JSONValue], until: Date)] = [:]
+    @ObservationIgnored var tuyaOutboxes: [String: Outbox<[TuyaCommand]>] = [:]
     /// Target temperatures that wait for the user to stop tapping.
-    @ObservationIgnored private var climateTasks: [String: Task<Void, Never>] = [:]
-    @ObservationIgnored private var climatePending: [String: (deviceID: String, commands: [TuyaCommand])] = [:]
+    @ObservationIgnored var climateTasks: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored var climatePending: [String: (deviceID: String, commands: [TuyaCommand])] = [:]
+
+    // SwitchBot
+    @ObservationIgnored var switchBotClient: SwitchBotClient?
+    @ObservationIgnored var switchBotDevices: [SwitchBotDevice] = []
+    /// Lights and plugs from SwitchBot, or the sample ones of the demo.
+    @ObservationIgnored var extraLights: [Light] = []
+    @ObservationIgnored var switchBotOutbox: Outbox<SwitchBotCommand>?
+
+    /// Lights that were just told to do something (Hue and SwitchBot).
+    @ObservationIgnored var lightHolds: [String: (light: Light, until: Date)] = [:]
+    @ObservationIgnored var pollTask: Task<Void, Never>?
+    @ObservationIgnored var refreshTask: Task<Void, Never>?
+    @ObservationIgnored var cacheTask: Task<Void, Never>?
+    /// When the restored state was saved.
+    @ObservationIgnored private(set) var cacheDate = Date.distantPast
+    #if !WIDGET
     @ObservationIgnored private var backgroundTask = UIBackgroundTaskIdentifier.invalid
-    @ObservationIgnored private var commandErrorDate = Date.distantPast
-    @ObservationIgnored private var pollTask: Task<Void, Never>?
-    @ObservationIgnored private var refreshTask: Task<Void, Never>?
+    #endif
 
-    private static let hostKey = "bridgeHost"
-    private static let bridgeIDKey = "bridgeID"
-    private static let keyAccount = "appKey"
-    private static let tuyaIDKey = "tuyaAccessID"
-    private static let tuyaRegionKey = "tuyaRegion"
-    private static let tuyaUIDKey = "tuyaUID"
-    private static let tuyaSecretAccount = "tuyaSecret"
-    /// The device list holds local keys, so it lives in the Keychain.
-    private static let tuyaDevicesAccount = "tuyaDevices"
-    private static let dpMapsKey = "tuyaDPMaps"
-    private static let specsKey = "tuyaSpecs"
-    private static let addressesKey = "tuyaAddresses"
-    private static let tuyaRoomID = "tuya-room"
+    static let hostKey = "bridgeHost"
+    static let bridgeIDKey = "bridgeID"
+    static let keyAccount = "appKey"
+    static let tuyaIDKey = "tuyaAccessID"
+    static let tuyaRegionKey = "tuyaRegion"
+    static let tuyaUIDKey = "tuyaUID"
+    static let tuyaSecretAccount = "tuyaSecret"
+    static let tuyaDevicesAccount = "tuyaDevices"
+    static let dpMapsKey = "tuyaDPMaps"
+    static let specsKey = "tuyaSpecs2"
+    static let addressesKey = "tuyaAddresses"
+    static let switchBotTokenAccount = "switchBotToken"
+    static let switchBotSecretAccount = "switchBotSecret"
+    static let layoutKey = "homeLayout"
+    static let cacheKey = "homeCache"
+    static let timersKey = "offTimers"
 
-    /// Tuya's cloud has API-call quotas. It is only asked when the app opens, on pull-to-refresh, and every
-    /// 10 minutes for devices that can't be reached over the home network. Local devices are read every 5 s.
-    private static let tuyaCloudFallbackInterval: TimeInterval = 600
-    private static let localPollInterval: TimeInterval = 5
-    private static let holdTime: TimeInterval = 6
-    private static let firstDiscoveryInterval: TimeInterval = 60
+    static let tuyaRoomID = "tuya-room"
+    static let switchBotRoomID = "switchbot-room"
+    static let holdTime: TimeInterval = 6
+    static let firstDiscoveryInterval: TimeInterval = 60
 
     init(demo: Bool = false) {
         if demo { useDemo() }
     }
 
-    /// Demo mode with `-demo`; otherwise resume saved Hue / Tuya connections.
+    /// Demo mode with `-demo`; otherwise resume the saved connections.
     static func make() -> HomeStore {
-        if CommandLine.arguments.contains("-demo") { return HomeStore(demo: true) }
-        let store = HomeStore()
-        store.restore()
+        let store = HomeStore(demo: CommandLine.arguments.contains("-demo"))
+        if !store.isDemo {
+            Keychain.migrate(
+                settings: [hostKey, bridgeIDKey, tuyaIDKey, tuyaRegionKey, tuyaUIDKey, dpMapsKey, addressesKey,
+                           Thermometer.listKey],
+                secrets: [keyAccount, tuyaSecretAccount, tuyaDevicesAccount, switchBotTokenAccount, switchBotSecretAccount])
+            store.restore()
+        }
+        shared = store
         return store
     }
 
@@ -114,183 +146,180 @@ final class HomeStore {
     var hueConnected: Bool { hueClient != nil }
     var tuyaConnected: Bool { tuyaClient != nil }
 
+    /// What to show on the main screens. A cloud problem doesn't matter while every device answers locally.
+    var lastError: String? {
+        let allLocal = localDeviceCount > 0 && localDeviceCount >= tuyaDevices.filter(Self.isControllable).count
+        return commandError ?? hueError ?? (allLocal ? nil : tuyaError)
+    }
+
+    func showCommandError(_ error: Error?) {
+        commandError = error?.localizedDescription
+        commandErrorDate = Date()
+    }
+
     // MARK: Lookup
 
-    func findRoom(_ id: String) -> HueRoom? { rooms.first { $0.id == id } }
+    var realRooms: [Room] { rooms.filter { $0.kind != .zone } }
+    var zones: [Room] { rooms.filter { $0.kind == .zone } }
+    var allLights: [Light] { realRooms.flatMap(\.lights) }
 
-    func light(_ id: String, in roomID: String) -> HueLight? {
+    func findRoom(_ id: String) -> Room? { rooms.first { $0.id == id } }
+    func findClimate(_ id: String) -> ClimateDevice? { climate.first { $0.id == id } }
+    func findFan(_ id: String) -> Fan? { fans.first { $0.id == id } }
+    func findAccessory(_ id: String) -> Accessory? { accessories.first { $0.id == id } }
+
+    func light(_ id: String) -> Light? {
+        for room in rooms { if let l = room.lights.first(where: { $0.id == id }) { return l } }
+        return nil
+    }
+
+    func light(_ id: String, in roomID: String) -> Light? {
         findRoom(roomID)?.lights.first { $0.id == id }
     }
 
     var anyOn: Bool { rooms.contains { $0.isOn } }
 
-    // MARK: Connections
+    // MARK: Demo
 
     func useDemo() {
         isDemo = true
-        rooms = DemoData.rooms
+        layout = DemoData.layout
+        hueRooms = DemoData.rooms
+        extraLights = DemoData.extraLights
         climate = DemoData.climate
+        fans = DemoData.fans
+        accessories = DemoData.accessories
         bridgeHost = "Demo Bridge"
+        compose()
     }
 
     func leaveDemo() {
         guard isDemo else { return }
-        isDemo = false
-        rooms = []
+        hueRooms = []
+        extraLights = []
         climate = []
+        fans = []
+        accessories = []
+        timers = []
         bridgeHost = nil
+        layout = HomeLayout()
+        isDemo = false
+        layout = Keychain.decode(HomeLayout.self, Self.layoutKey) ?? HomeLayout()
         compose()
     }
 
-    private func restore() {
-        let d = UserDefaults.standard
-        if let host = d.string(forKey: Self.hostKey), let key = Keychain.get(Self.keyAccount) {
-            connectHue(host: host, key: key)
+    // MARK: Saved state
+
+    /// What the bridge and SwitchBot last said, so that the app and its widgets have something to show at once.
+    private struct Cache: Codable {
+        var hueRooms: [Room]
+        var switchBotDevices: [SwitchBotDevice]
+        var switchBotLights: [Light]
+        var accessories: [Accessory]
+        var date: Date?
+    }
+
+    /// Brings back the saved connections and the last known state. Nothing is sent or fetched yet.
+    func restore() {
+        layout = Keychain.decode(HomeLayout.self, Self.layoutKey) ?? HomeLayout()
+        timers = Keychain.decode([OffTimer].self, Self.timersKey) ?? []
+        let cache = Keychain.decode(Cache.self, Self.cacheKey)
+        cacheDate = cache?.date ?? .distantPast
+        if let host = Keychain.get(Self.hostKey), let key = Keychain.get(Self.keyAccount) {
+            hueRooms = cache?.hueRooms ?? []
+            openHue(host: host, key: key)
         }
-        if let id = d.string(forKey: Self.tuyaIDKey), let secret = Keychain.get(Self.tuyaSecretAccount),
-           let uid = d.string(forKey: Self.tuyaUIDKey),
-           let region = TuyaRegion(rawValue: d.string(forKey: Self.tuyaRegionKey) ?? "") {
+        if let id = Keychain.get(Self.tuyaIDKey), let secret = Keychain.get(Self.tuyaSecretAccount),
+           let uid = Keychain.get(Self.tuyaUIDKey),
+           let region = TuyaRegion(rawValue: Keychain.get(Self.tuyaRegionKey) ?? "") {
             tuyaClient = TuyaClient(config: TuyaConfig(accessID: id, accessSecret: secret, region: region, uid: uid))
             tuyaAccount = uid
             restoreTuyaCache()
-            startPolling()
+        }
+        if let token = Keychain.get(Self.switchBotTokenAccount), let secret = Keychain.get(Self.switchBotSecretAccount) {
+            openSwitchBot(SwitchBotClient(token: token, secret: secret))
+            switchBotDevices = cache?.switchBotDevices ?? []
+            extraLights = cache?.switchBotLights ?? []
+            accessories = cache?.accessories ?? []
+        }
+        compose()
+    }
+
+    /// Saves the current state for the next launch and for the widgets.
+    func saveCache() {
+        cacheTask?.cancel()
+        cacheTask = nil
+        guard !isDemo else { return }
+        Keychain.encode(Cache(hueRooms: hueRooms, switchBotDevices: switchBotDevices,
+                              switchBotLights: extraLights, accessories: accessories, date: Date()), for: Self.cacheKey)
+        if !tuyaDevices.isEmpty { Keychain.encode(tuyaDevices, for: Self.tuyaDevicesAccount) }
+    }
+
+    private func saveCacheSoon() {
+        guard !isDemo, cacheTask == nil, pollTask != nil else { return }
+        cacheTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            if !Task.isCancelled { self?.saveCache() }
         }
     }
 
-    /// Brings back the last device list and keys, so home network control works even if the cloud doesn't.
-    private func restoreTuyaCache() {
-        let d = UserDefaults.standard
-        func decode<T: Decodable>(_ type: T.Type, _ data: Data?) -> T? {
-            data.flatMap { try? JSONDecoder().decode(type, from: $0) }
+    // MARK: Building the rooms
+
+    /// Builds what the screens show. Only assigns on a real change, so idle polls don't redraw anything.
+    func compose() {
+        var all = hueRooms.filter { $0.kind != .zone }
+        all += layout.rooms.map { Room(id: $0.id, name: $0.name, archetype: $0.archetype, lights: [], scenes: [], kind: .custom) }
+
+        // Lights the bridge has no room for can be put anywhere, just like those of other brands.
+        var loose: [Light] = []
+        if let i = all.firstIndex(where: { $0.id == HueSnapshot.unsortedID }) {
+            loose = all[i].lights.filter { layout.placement[$0.id] != nil }
+            all[i].lights.removeAll { layout.placement[$0.id] != nil }
         }
-        dpMaps = decode([String: [String: Int]].self, d.data(forKey: Self.dpMapsKey)) ?? [:]
-        specs = decode([String: TuyaSpec].self, d.data(forKey: Self.specsKey)) ?? [:]
-        let addresses = decode([String: TuyaAddress].self, d.data(forKey: Self.addressesKey)) ?? [:]
-        guard let devices = decode([TuyaDevice].self, Keychain.getData(Self.tuyaDevicesAccount)) else { return }
-        load(devices: devices)
-        let hub = self.hub, maps = dpMaps
-        Task {
-            await hub.register(devices, dpMaps: maps, addresses: addresses)
-            guard hub === self.hub else { return }
-            startDiscovery()
+        loose += tuyaDevices.flatMap(\.lights) + extraLights
+        for light in loose {
+            if let room = layout.placement[light.id], let i = all.firstIndex(where: { $0.id == room }) {
+                all[i].lights.append(light)
+            } else {
+                let (id, name) = light.source == .tuya ? (Self.tuyaRoomID, "Smart Life lights")
+                    : light.source == .switchBot ? (Self.switchBotRoomID, "SwitchBot lights") : (HueSnapshot.unsortedID, "Other lights")
+                if let i = all.firstIndex(where: { $0.id == id }) { all[i].lights.append(light) } else {
+                    all.append(Room(id: id, name: name, archetype: "other", lights: [light], scenes: [], kind: .unsorted))
+                }
+            }
         }
-    }
+        all.removeAll { $0.kind == .unsorted && $0.lights.isEmpty }
+        all += hueRooms.filter { $0.kind == .zone }
 
-    /// Shows a device list without talking to anything.
-    func load(devices: [TuyaDevice]) {
-        tuyaDevices = devices
-        localCapableCount = devices.filter(Self.isLocalCapable).count
-        compose()
-    }
+        if !layout.names.isEmpty {
+            for i in all.indices {
+                if let name = layout.names[all[i].id] { all[i].name = name }
+                for j in all[i].lights.indices { if let name = layout.names[all[i].lights[j].id] { all[i].lights[j].name = name } }
+            }
+        }
+        var changed = rooms != all
+        if changed { rooms = all }
 
-    private static func isControllable(_ d: TuyaDevice) -> Bool { d.isLight || d.isClimate }
-    private static func isLocalCapable(_ d: TuyaDevice) -> Bool { isControllable(d) && d.local_key?.utf8.count == 16 }
-
-    private func connectHue(host: String, key: String) {
-        eventTask?.cancel()
-        eventTask = nil
-        hueClient?.invalidate()
-        hueClient = HueClient(host: host, appKey: key)
-        bridgeHost = host
-        hueLayout = nil
-        hueFailures = 0
-        lastOfflineFetch = .distantPast
-        hueDirty = true
-        startPolling()
-    }
-
-    func discoverBridges() async -> [String] {
-        ((try? await HueClient.discover()) ?? []).map(\.internalipaddress)
-    }
-
-    /// Pairs with the bridge at `host`. Throws `HueError.linkButtonNotPressed` until the user presses the button.
-    func pair(host text: String) async throws {
-        let host = HueClient.normalizedHost(text)
-        let client = HueClient(host: host, appKey: nil)
-        defer { client.invalidate() }
-        let key = try await client.pair()
-        let id = try? await client.bridgeID()
-        leaveDemo()
-        UserDefaults.standard.set(host, forKey: Self.hostKey)
-        UserDefaults.standard.set(id, forKey: Self.bridgeIDKey)
-        Keychain.set(key, for: Self.keyAccount)
-        connectHue(host: host, key: key)
-    }
-
-    func disconnectHue() {
-        eventTask?.cancel()
-        eventTask = nil
-        eventsAlive = false
-        hueClient?.invalidate()
-        hueClient = nil
-        bridgeHost = nil
-        hueRooms = []
-        hueLayout = nil
-        hueHolds = [:]
-        hueError = nil
-        commandError = nil
-        UserDefaults.standard.removeObject(forKey: Self.hostKey)
-        UserDefaults.standard.removeObject(forKey: Self.bridgeIDKey)
-        Keychain.delete(Self.keyAccount)
-        stopPollingIfIdle()
-        compose()
-    }
-
-    /// Checks the credentials by listing the devices, then saves them.
-    func connectTuya(_ config: TuyaConfig) async throws {
-        let client = TuyaClient(config: config)
-        let devices = try await client.devices()
-        leaveDemo()
-        let d = UserDefaults.standard
-        d.set(config.accessID, forKey: Self.tuyaIDKey)
-        d.set(config.region.rawValue, forKey: Self.tuyaRegionKey)
-        d.set(config.uid, forKey: Self.tuyaUIDKey)
-        Keychain.set(config.accessSecret, for: Self.tuyaSecretAccount)
-        tuyaClient = client
-        tuyaAccount = config.uid
-        lastTuyaFetch = Date()
-        await applyCloudDevices(devices, using: client)
-        compose()
-        startPolling()
-    }
-
-    func disconnectTuya() {
-        tuyaClient = nil
-        tuyaAccount = nil
-        tuyaDevices = []
-        tuyaHolds = [:]
-        specs = [:]
-        dpMaps = [:]
-        dpMapsTried = []
-        climateTasks.values.forEach { $0.cancel() }
-        climateTasks = [:]
-        climatePending = [:]
-        discoveryTask?.cancel()
-        discoveryTask = nil
-        let old = hub
-        Task { await old.closeAll() }
-        hub = TuyaLocalHub()
-        localDeviceCount = 0
-        localCapableCount = 0
-        lastTuyaFetch = .distantPast
-        tuyaError = nil
-        commandError = nil
-        let d = UserDefaults.standard
-        [Self.tuyaIDKey, Self.tuyaRegionKey, Self.tuyaUIDKey, Self.dpMapsKey, Self.specsKey, Self.addressesKey]
-            .forEach { d.removeObject(forKey: $0) }
-        Keychain.delete(Self.tuyaSecretAccount)
-        Keychain.delete(Self.tuyaDevicesAccount)
-        stopPollingIfIdle()
-        compose()
+        if !isDemo {
+            var devices = tuyaDevices.filter(\.isClimate).compactMap { $0.toClimate(spec: specs[$0.id]) }
+            for i in devices.indices { if let name = layout.names[devices[i].id] { devices[i].name = name } }
+            if climate != devices { climate = devices; changed = true }
+            var motors = tuyaDevices.compactMap { $0.toFan(spec: specs[$0.id]) }
+            for i in motors.indices { if let name = layout.names[motors[i].id] { motors[i].name = name } }
+            if fans != motors { fans = motors; changed = true }
+        }
+        if changed { saveCacheSoon() }
     }
 
     // MARK: Lifecycle
 
-    private func startPolling() {
+    func startPolling() {
+        guard hueClient != nil || tuyaClient != nil || switchBotClient != nil else { return }
         if pollTask == nil {
             pollTask = Task { [weak self] in
                 while !Task.isCancelled {
                     await self?.refresh()
+                    self?.runDueTimers()
                     try? await Task.sleep(nanoseconds: 1_000_000_000)  // each source decides if it is due
                 }
             }
@@ -298,24 +327,8 @@ final class HomeStore {
         startEvents()
     }
 
-    private func startEvents() {
-        guard eventTask == nil, let client = hueClient else { return }
-        eventTask = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await client.watchEvents { changed in
-                    guard let self, client === self.hueClient else { return }
-                    self.eventsAlive = true
-                    guard let changed else { self.hueDirty = true; return }
-                    if changed.contains("room") { self.hueLayout = nil }
-                    if changed.contains("zigbee_connectivity") { self.lastOfflineFetch = .distantPast }
-                    // Motion sensors, buttons and the like report often and don't matter here.
-                    if !changed.isDisjoint(with: ["light", "room", "zigbee_connectivity"]) { self.hueDirty = true }
-                }
-                guard !Task.isCancelled else { return }
-                self?.eventsAlive = false
-                try? await Task.sleep(nanoseconds: 10_000_000_000)
-            }
-        }
+    func stopPollingIfIdle() {
+        if hueClient == nil && tuyaClient == nil && switchBotClient == nil { pollTask?.cancel(); pollTask = nil }
     }
 
     /// Stops all network activity while the app is in the background.
@@ -325,158 +338,50 @@ final class HomeStore {
         eventTask?.cancel()
         eventTask = nil
         eventsAlive = false
-        finishSending()
-    }
-
-    /// Asks iOS for a little time, so that a change made just before leaving the app still goes out.
-    private func finishSending() {
-        climatePending.keys.forEach(sendPendingTarget)
+        saveCache()
+        #if !WIDGET
+        // Ask iOS for a little time, so that a change made just before leaving the app still goes out.
         endBackgroundTask()
         backgroundTask = UIApplication.shared.beginBackgroundTask { [weak self] in
             MainActor.assumeIsolated { self?.endBackgroundTask() }
         }
-        let sends = Array(sendQueues.values), hub = self.hub, mine = backgroundTask
+        let mine = backgroundTask
         Task {
-            for send in sends { await send.value }
-            await hub.closeAll()
+            await finishSending()
             if mine == backgroundTask { endBackgroundTask() }
         }
+        #endif
     }
 
+    #if !WIDGET
     private func endBackgroundTask() {
         guard backgroundTask != .invalid else { return }
         UIApplication.shared.endBackgroundTask(backgroundTask)
         backgroundTask = .invalid
     }
+    #endif
+
+    /// Returns once every command has gone out, then lets go of the devices.
+    func finishSending() async {
+        for id in Array(climatePending.keys) { sendPendingTarget(id) }
+        await hueOutbox?.flush()
+        for outbox in Array(tuyaOutboxes.values) { await outbox.flush() }
+        await switchBotOutbox?.flush()
+        await hub.closeAll()
+    }
 
     /// Starts again when the app is back in front, with fresh data.
     func activate() async {
-        guard !isDemo, hueClient != nil || tuyaClient != nil else { return }
+        guard !isDemo else { return }
         startPolling()
         await refreshAll()
     }
 
-    private func stopPollingIfIdle() {
-        if hueClient == nil && tuyaClient == nil { pollTask?.cancel(); pollTask = nil }
-    }
-
     // MARK: Refresh
-
-    /// Builds what the screens show. Only assigns on a real change, so idle polls don't redraw anything.
-    private func compose() {
-        guard !isDemo else { return }
-        var all = hueRooms
-        let lights = tuyaDevices.filter(\.isLight).map { $0.toLight() }
-        if !lights.isEmpty {
-            all.append(HueRoom(id: Self.tuyaRoomID, name: "Smart Life lights", archetype: "other",
-                               groupedLightID: nil, lights: lights, scenes: []))
-        }
-        let devices = tuyaDevices.filter(\.isClimate).compactMap { $0.toClimate(spec: specs[$0.id]) }
-        if rooms != all { rooms = all }
-        if climate != devices { climate = devices }
-    }
-
-    /// Re-applies recent commands on top of a fresh Tuya reading.
-    private func held(_ device: TuyaDevice) -> TuyaDevice {
-        guard let h = tuyaHolds[device.id], h.until > Date() else { return device }
-        return device.merging(h.values.map { (code: $0.key, value: $0.value) })
-    }
-
-    /// Re-applies recent commands on top of a fresh Hue reading.
-    private func held(_ fresh: [HueRoom]) -> [HueRoom] {
-        guard !hueHolds.isEmpty else { return fresh }
-        var result = fresh
-        for i in result.indices {
-            for j in result[i].lights.indices {
-                if let h = hueHolds[result[i].lights[j].id] { result[i].lights[j] = h.light }
-            }
-        }
-        return result
-    }
-
-    /// Takes a fresh cloud device list: fetches each AC's specification and each device's data point
-    /// numbers once, saves them, and tells the local-control hub about the devices' keys.
-    private func applyCloudDevices(_ devices: [TuyaDevice], using client: TuyaClient) async {
-        tuyaDevices = devices.map { held($0) }
-        compose()
-        // Asked for all devices at once; whatever fails is retried on the next fetch.
-        let jobs = devices.map { d in
-            (id: d.id, spec: d.isClimate && specs[d.id] == nil,
-             map: Self.isLocalCapable(d) && dpMaps[d.id] == nil && !dpMapsTried.contains(d.id))
-        }.filter { $0.spec || $0.map }
-        typealias Detail = (id: String, spec: TuyaSpec?, map: [String: Int]?)
-        let details = await withTaskGroup(of: Detail.self, returning: [Detail].self) { group in
-            for job in jobs {
-                group.addTask {
-                    var detail: Detail = (job.id, nil, nil)
-                    if job.spec { detail.spec = try? await client.specification(job.id) }
-                    if job.map { detail.map = try? await client.dpMap(job.id) }
-                    return detail
-                }
-            }
-            var all: [Detail] = []
-            for await detail in group { all.append(detail) }
-            return all
-        }
-        guard client === tuyaClient else { return }
-        for detail in details {
-            if let spec = detail.spec { specs[detail.id] = spec }
-            if let map = detail.map {
-                dpMapsTried.insert(detail.id)
-                if !map.isEmpty { dpMaps[detail.id] = map }
-            }
-        }
-        let defaults = UserDefaults.standard
-        defaults.set(try? JSONEncoder().encode(dpMaps), forKey: Self.dpMapsKey)
-        defaults.set(try? JSONEncoder().encode(specs), forKey: Self.specsKey)
-        if let data = try? JSONEncoder().encode(devices) { Keychain.setData(data, for: Self.tuyaDevicesAccount) }
-        let hub = self.hub
-        let addresses = defaults.data(forKey: Self.addressesKey)
-            .flatMap { try? JSONDecoder().decode([String: TuyaAddress].self, from: $0) } ?? [:]
-        await hub.register(devices, dpMaps: dpMaps, addresses: addresses)
-        guard client === tuyaClient else { return }
-        localCapableCount = devices.filter(Self.isLocalCapable).count
-        compose()
-        startDiscovery()
-    }
-
-    /// Searches the home network for the devices without blocking the refresh loop.
-    private func startDiscovery() {
-        guard discoveryTask == nil, localCapableCount > 0 else { return }
-        lastDiscovery = Date()
-        let hub = self.hub
-        discoveryTask = Task { [weak self] in
-            await hub.discover()
-            let found = await hub.addresses()
-            guard let self, !Task.isCancelled, hub === self.hub else { return }
-            if !found.isEmpty { UserDefaults.standard.set(try? JSONEncoder().encode(found), forKey: Self.addressesKey) }
-            self.discoveryTask = nil
-            self.lastLocalPoll = .distantPast
-        }
-    }
-
-    /// Takes readings that came straight from devices on the home network.
-    func applyReadings(_ readings: [String: [TuyaLocalHub.Reading]]) {
-        for i in tuyaDevices.indices {
-            guard let r = readings[tuyaDevices[i].id] else { continue }
-            var device = tuyaDevices[i].merging(r.map { (code: $0.code, value: $0.value) })
-            device.online = true
-            tuyaDevices[i] = held(device)
-        }
-        compose()
-    }
-
-    private func pollLocal() async {
-        let hub = self.hub
-        let readings = await hub.poll()
-        let count = await hub.localCount
-        guard hub === self.hub else { return }
-        if localDeviceCount != count { localDeviceCount = count }
-        if !readings.isEmpty { applyReadings(readings) }
-    }
 
     /// Refreshes everything now, including the Smart Life cloud (app opened, or pull-to-refresh).
     func refreshAll() async {
+        guard !isDemo else { return }
         if Date().timeIntervalSince(lastTuyaFetch) > 30 { forceCloud = true }
         hueDirty = true
         hueLayout = nil
@@ -497,6 +402,18 @@ final class HomeStore {
         await task.value
     }
 
+    /// One quick look at the devices in the home network, for widgets. Leaves the clouds and their quotas alone.
+    func refreshLocally() async {
+        guard !isDemo else { return }
+        lastOfflineFetch = Date()
+        async let hue: Void = refreshHue()
+        await hubReady?.value
+        await pollLocal()
+        await hue
+        await hub.closeAll()
+        saveCache()
+    }
+
     private func performRefresh() async {
         guard !isDemo else { return }
         if commandError != nil, Date().timeIntervalSince(commandErrorDate) > 15 { commandError = nil }
@@ -504,341 +421,5 @@ final class HomeStore {
         async let hue: Void = refreshHue()
         await refreshTuya()
         await hue
-    }
-
-    private func refreshHue() async {
-        guard let client = hueClient else { return }
-        let active = hueHolds.filter { $0.value.until > Date() }
-        if active.count != hueHolds.count {  // a command has settled: see what the lights really did
-            hueHolds = active
-            hueDirty = true
-        }
-        // The event stream reports changes as they happen, so only check now and then while it works.
-        let age = Date().timeIntervalSince(lastHueFetch)
-        guard hueDirty && (hueFailures == 0 || age >= 4) || age >= (eventsAlive ? 30 : 4) else { return }
-        hueDirty = false
-        lastHueFetch = Date()
-        do {
-            var layout = hueLayout
-            if layout == nil || Date().timeIntervalSince(lastLayoutFetch) > 60 {
-                layout = try await client.layout()
-                lastLayoutFetch = Date()
-            }
-            let lights = try await client.lights()
-            var offline: Set<String>?
-            if Date().timeIntervalSince(lastOfflineFetch) > 30 {
-                lastOfflineFetch = Date()
-                offline = try? await client.offlineDevices()
-            }
-            guard client === hueClient, let layout else { return }
-            if let offline { hueOffline = offline }
-            hueLayout = layout
-            hueRooms = held(HueSnapshot(lights: lights, rooms: layout.rooms, scenes: layout.scenes,
-                                        offlineDevices: hueOffline).toRooms())
-            compose()
-            hueFailures = 0
-            if hueError != nil { hueError = nil }
-            if UserDefaults.standard.string(forKey: Self.bridgeIDKey) == nil, let id = try? await client.bridgeID() {
-                UserDefaults.standard.set(id, forKey: Self.bridgeIDKey)
-            }
-        } catch {
-            guard client === hueClient else { return }
-            hueError = error.localizedDescription
-            hueFailures += 1
-            hueDirty = true
-            if hueFailures >= 3 { await relocateBridge() }
-        }
-    }
-
-    /// The router may have given the bridge a new address: find it again by its id.
-    private func relocateBridge() async {
-        guard Date().timeIntervalSince(lastRelocation) > 300,
-              let id = UserDefaults.standard.string(forKey: Self.bridgeIDKey),
-              let key = Keychain.get(Self.keyAccount), let old = bridgeHost else { return }
-        lastRelocation = Date()
-        guard let found = try? await HueClient.discover().first(where: { $0.id.lowercased() == id }),
-              found.internalipaddress != old, bridgeHost == old else { return }
-        UserDefaults.standard.set(found.internalipaddress, forKey: Self.hostKey)
-        connectHue(host: found.internalipaddress, key: key)
-    }
-
-    private func refreshTuya() async {
-        guard let client = tuyaClient else { return }
-        let now = Date()
-        let controllable = tuyaDevices.filter(Self.isControllable).count
-        let unreachable = localDeviceCount < controllable
-        let cloudDue = lastTuyaFetch == .distantPast || forceCloud
-            || (unreachable && now.timeIntervalSince(lastTuyaFetch) >= Self.tuyaCloudFallbackInterval)
-        if cloudDue {
-            forceCloud = false
-            lastTuyaFetch = now
-            do {
-                let devices = try await client.devices()
-                guard client === tuyaClient else { return }
-                await applyCloudDevices(devices, using: client)
-                if tuyaError != nil { tuyaError = nil }
-            } catch {
-                guard client === tuyaClient else { return }
-                tuyaError = error.localizedDescription
-            }
-            lastLocalPoll = .distantPast
-        } else if localDeviceCount < localCapableCount, now.timeIntervalSince(lastDiscovery) > discoveryInterval {
-            discoveryInterval = min(discoveryInterval * 2, 900)
-            startDiscovery()
-        }
-        if now.timeIntervalSince(lastLocalPoll) >= Self.localPollInterval, !localPollInFlight {
-            lastLocalPoll = now
-            localPollInFlight = true
-            // Unreachable devices can take a few seconds to time out, so don't hold up the Hue refresh.
-            Task {
-                await pollLocal()
-                localPollInFlight = false
-            }
-        }
-    }
-
-    // MARK: Sending
-
-    /// Commands for the same target go out one after another, in the order they were given.
-    private func enqueue(_ key: String, _ work: @escaping @MainActor () async -> Void) {
-        let previous = sendQueues[key]
-        sendQueues[key] = Task {
-            await previous?.value
-            await work()
-        }
-    }
-
-    private func showCommandError(_ error: Error) {
-        commandError = error.localizedDescription
-        commandErrorDate = Date()
-    }
-
-    /// Records what a Hue light was just told to do.
-    private func holdHue(_ light: HueLight) {
-        hueHolds[light.id] = (light, Date().addingTimeInterval(Self.holdTime))
-        hueRooms = held(hueRooms)
-    }
-
-    private func sendHue(_ work: @escaping (HueClient) async throws -> Void) {
-        guard let client = hueClient, !isDemo else { return }
-        enqueue("hue") { [weak self] in
-            do {
-                try await work(client)
-                self?.commandError = nil
-            } catch {
-                guard let self, client === self.hueClient else { return }
-                self.showCommandError(error)
-                self.hueHolds = [:]
-                self.hueDirty = true
-            }
-        }
-    }
-
-    /// Shows the result of Tuya commands at once, before the device confirms.
-    private func applyTuya(_ deviceID: String, _ commands: [TuyaCommand]) {
-        guard !isDemo, !commands.isEmpty else { return }
-        var values = tuyaHolds[deviceID].flatMap { $0.until > Date() ? $0.values : nil } ?? [:]
-        for c in commands { values[c.code] = JSONValue(c.value) }
-        tuyaHolds[deviceID] = (values, Date().addingTimeInterval(Self.holdTime))
-        if let i = tuyaDevices.firstIndex(where: { $0.id == deviceID }) { tuyaDevices[i] = held(tuyaDevices[i]) }
-        compose()
-    }
-
-    /// Sends over the home network when the device is reachable there, otherwise through the cloud.
-    private func transmitTuya(_ deviceID: String, _ commands: [TuyaCommand]) {
-        guard tuyaClient != nil, !isDemo, !commands.isEmpty else { return }
-        let hub = self.hub
-        enqueue("tuya:\(deviceID)") { [weak self] in
-            if await hub.send(deviceID, commands) { self?.commandError = nil; return }
-            guard let self, hub === self.hub, let client = self.tuyaClient else { return }
-            do {
-                try await client.send(deviceID, commands)
-                self.commandError = nil
-            } catch {
-                if await hub.send(deviceID, commands, evenIfBroken: true) { self.commandError = nil; return }
-                guard hub === self.hub else { return }
-                self.showCommandError(error)
-                self.tuyaHolds[deviceID] = nil
-                self.forceCloud = true  // find out what the device is really doing
-            }
-        }
-    }
-
-    private func sendTuya(_ light: HueLight, _ commands: [TuyaCommand]) {
-        guard let id = light.tuya?.deviceID else { return }
-        applyTuya(id, commands)
-        transmitTuya(id, commands)
-    }
-
-    // MARK: Light commands
-
-    private func mutateRoom(_ id: String, _ change: (inout HueRoom) -> Void) {
-        guard let i = rooms.firstIndex(where: { $0.id == id }) else { return }
-        change(&rooms[i])
-    }
-
-    private func mutateLight(_ roomID: String, _ lightID: String, _ change: (inout HueLight) -> Void) {
-        mutateRoom(roomID) { room in
-            guard let j = room.lights.firstIndex(where: { $0.id == lightID }) else { return }
-            change(&room.lights[j])
-        }
-    }
-
-    func setAll(on: Bool) {
-        for room in rooms { setRoom(room.id, on: on) }
-    }
-
-    func setRoom(_ id: String, on: Bool) {
-        mutateRoom(id) { room in for j in room.lights.indices where room.lights[j].online { room.lights[j].isOn = on } }
-        guard !isDemo, let room = findRoom(id) else { return }
-        let lights = room.lights.filter(\.online)
-        let hue = lights.filter { $0.source == .hue }
-        hue.forEach(holdHue)  // before the Tuya sends, which rebuild the rooms
-        if let g = room.groupedLightID, !hue.isEmpty {
-            sendHue { try await $0.putGroupedLight(g, ["on": ["on": on]]) }
-        } else {
-            for l in hue { sendHue { try await $0.putLight(l.id, ["on": ["on": on]]) } }
-        }
-        for l in lights where l.source == .tuya { sendTuya(l, TuyaCommands.power(l, on: on)) }
-    }
-
-    /// Sets the brightness (0...100) of the lights that are on; if the room is off, turns it on.
-    func setRoomBrightness(_ id: String, _ value: Double) {
-        guard let before = findRoom(id) else { return }
-        let v = max(value, 1)
-        let ids = Set(before.lights.filter { $0.online && ($0.isOn || !before.isOn) }.map(\.id))
-        mutateRoom(id) { room in
-            for j in room.lights.indices where ids.contains(room.lights[j].id) {
-                if room.lights[j].dimmable { room.lights[j].brightness = v }
-                room.lights[j].isOn = true
-            }
-        }
-        guard !isDemo, let room = findRoom(id) else { return }
-        let lights = room.lights.filter { ids.contains($0.id) }
-        let hue = lights.filter { $0.source == .hue }
-        hue.forEach(holdHue)
-        if let g = room.groupedLightID, !hue.isEmpty, hue.count == room.lights.filter({ $0.source == .hue }).count {
-            sendHue { try await $0.putGroupedLight(g, ["on": ["on": true], "dimming": ["brightness": v]]) }
-        } else {
-            for l in hue {
-                sendHue { try await $0.putLight(l.id, l.dimmable ? ["on": ["on": true], "dimming": ["brightness": v]] : ["on": ["on": true]]) }
-            }
-        }
-        for l in lights where l.source == .tuya {
-            sendTuya(l, l.dimmable ? TuyaCommands.brightness(l, percent: v) : TuyaCommands.power(l, on: true))
-        }
-    }
-
-    /// Updates one light on screen, then sends the change to whichever service it belongs to.
-    private func change(_ lightID: String, in roomID: String, _ update: (inout HueLight) -> Void,
-                        hue body: @escaping () -> [String: Any], tuya commands: (HueLight) -> [TuyaCommand]) {
-        mutateLight(roomID, lightID, update)
-        guard !isDemo, let l = light(lightID, in: roomID) else { return }
-        switch l.source {
-        case .hue:
-            holdHue(l)
-            let payload = body()
-            sendHue { try await $0.putLight(lightID, payload) }
-        case .tuya:
-            sendTuya(l, commands(l))
-        }
-    }
-
-    func setLight(_ lightID: String, in roomID: String, on: Bool) {
-        change(lightID, in: roomID, { $0.isOn = on },
-               hue: { ["on": ["on": on]] },
-               tuya: { TuyaCommands.power($0, on: on) })
-    }
-
-    func setLightBrightness(_ lightID: String, in roomID: String, _ value: Double) {
-        let v = max(value, 1)
-        change(lightID, in: roomID, { $0.brightness = v; $0.isOn = true },
-               hue: { ["on": ["on": true], "dimming": ["brightness": v]] },
-               tuya: { TuyaCommands.brightness($0, percent: v) })
-    }
-
-    func setLightColor(_ lightID: String, in roomID: String, _ color: Color) {
-        let xy = ColorMath.xy(for: color)
-        change(lightID, in: roomID, { $0.xy = xy; $0.isWhiteMode = false; $0.isOn = true },
-               hue: { ["on": ["on": true], "color": ["xy": ["x": xy.x, "y": xy.y]]] },
-               tuya: { TuyaCommands.color($0, color: color) })
-    }
-
-    func setLightTemperature(_ lightID: String, in roomID: String, mirek: Int) {
-        let m = min(max(mirek, 153), 500)
-        change(lightID, in: roomID, { $0.mirek = m; $0.isWhiteMode = true; $0.isOn = true },
-               hue: { ["on": ["on": true], "color_temperature": ["mirek": m]] },
-               tuya: { TuyaCommands.temperature($0, mirek: m) })
-    }
-
-    // MARK: Climate (air conditioners)
-
-    func findClimate(_ id: String) -> ClimateDevice? { climate.first { $0.id == id } }
-
-    private func mutateClimate(_ id: String, _ change: (inout ClimateDevice) -> Void) {
-        guard let i = climate.firstIndex(where: { $0.id == id }) else { return }
-        change(&climate[i])
-    }
-
-    private func sendClimate(_ deviceID: String, _ commands: [TuyaCommand]) {
-        applyTuya(deviceID, commands)
-        transmitTuya(deviceID, commands)
-    }
-
-    func setClimatePower(_ id: String, on: Bool) {
-        mutateClimate(id) { $0.isOn = on }
-        if let d = findClimate(id) { sendClimate(d.deviceID, ClimateCommands.power(d, on: on)) }
-    }
-
-    /// Changes the target temperature on screen at once and sends it once the user stops tapping.
-    func setClimateTarget(_ id: String, _ temp: Double) {
-        mutateClimate(id) { $0.target = min(max(temp, $0.minTemp), $0.maxTemp) }
-        guard let d = findClimate(id) else { return }
-        let commands = ClimateCommands.target(d, temp: d.target)
-        applyTuya(d.deviceID, commands)
-        climatePending[id] = (d.deviceID, commands)
-        climateTasks[id]?.cancel()
-        climateTasks[id] = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 700_000_000)
-            guard !Task.isCancelled else { return }
-            self?.sendPendingTarget(id)
-        }
-    }
-
-    private func sendPendingTarget(_ id: String) {
-        climateTasks.removeValue(forKey: id)?.cancel()
-        guard let pending = climatePending.removeValue(forKey: id) else { return }
-        transmitTuya(pending.deviceID, pending.commands)
-    }
-
-    func setClimateMode(_ id: String, _ mode: String) {
-        mutateClimate(id) { $0.mode = mode }
-        if let d = findClimate(id) { sendClimate(d.deviceID, ClimateCommands.mode(d, mode: mode)) }
-    }
-
-    func setClimateFan(_ id: String, _ speed: String) {
-        mutateClimate(id) { $0.fan = speed }
-        if let d = findClimate(id) { sendClimate(d.deviceID, ClimateCommands.fan(d, speed: speed)) }
-    }
-
-    func recall(_ scene: HueScene, in roomID: String) {
-        if isDemo { mutateRoom(roomID) { room in for j in room.lights.indices { room.lights[j].isOn = true } } }
-        findRoom(roomID)?.lights.forEach { hueHolds[$0.id] = nil }
-        sendHue { [weak self] client in
-            try await client.recallScene(scene.id)
-            await MainActor.run { self?.hueDirty = true }
-        }
-    }
-}
-
-extension JSONValue {
-    /// The value a device will report back after being told `v`.
-    init(_ v: TuyaValue) {
-        switch v {
-        case .bool(let b): self = .bool(b)
-        case .int(let i): self = .int(i)
-        case .string(let s): self = .string(s)
-        case .hsv(let h, let s, let v): self = .object(["h": .int(h), "s": .int(s), "v": .int(v)])
-        }
     }
 }

@@ -31,7 +31,8 @@ enum Air {
 }
 
 /// History of one thermometer, stored in a compact file (12 bytes a reading; a year of
-/// minute-by-minute readings is about 6 MB). Readings are merged by minute.
+/// minute-by-minute readings is about 6 MB). New readings are added to the end of the file; reading it
+/// back sorts them and merges those of the same minute.
 struct History: Equatable, Sendable {
     private(set) var samples: [Sample] = []
 
@@ -70,8 +71,10 @@ struct History: Equatable, Sendable {
 
     private static let recordSize = 12
 
-    func encoded() -> Data {
-        var data = Data(capacity: samples.count * Self.recordSize)
+    func encoded() -> Data { Self.encode(samples) }
+
+    static func encode(_ samples: [Sample]) -> Data {
+        var data = Data(capacity: samples.count * recordSize)
         func put<T: FixedWidthInteger>(_ v: T) { withUnsafeBytes(of: v.littleEndian) { data.append(contentsOf: $0) } }
         for s in samples {
             put(UInt32(clamping: s.time))
@@ -88,13 +91,24 @@ struct History: Equatable, Sendable {
     init(data: Data) {
         let bytes = [UInt8](data)
         func u16(_ i: Int) -> UInt16 { UInt16(bytes[i]) | UInt16(bytes[i + 1]) << 8 }
-        samples = stride(from: 0, through: bytes.count - Self.recordSize, by: Self.recordSize).map { i in
+        let stored = stride(from: 0, through: bytes.count - Self.recordSize, by: Self.recordSize).map { i in
             let time = Int(u16(i)) | Int(u16(i + 2)) << 16
             let humidity = u16(i + 6), co2 = u16(i + 8)
             return Sample(time: time, temperature: Double(Int16(bitPattern: u16(i + 4))) / 10,
                           humidity: humidity == .max ? nil : Double(humidity) / 10,
                           co2: co2 == .max ? nil : Int(co2))
         }
+        if zip(stored, stored.dropFirst()).allSatisfy({ $0.time / 60 < $1.time / 60 }) { samples = stored } else { merge(stored) }
+    }
+
+    /// Adds readings to the end of a file. A partly written reading left by a crash is cut off first.
+    static func append(_ samples: [Sample], to url: URL) throws {
+        let data = encode(samples)
+        guard let file = try? FileHandle(forWritingTo: url) else { return try data.write(to: url, options: .atomic) }
+        defer { try? file.close() }
+        let end = try file.seekToEnd()
+        try file.seek(toOffset: end - end % UInt64(recordSize))
+        try file.write(contentsOf: data)
     }
 
     // Charts ----------------------------------------------------------------
@@ -156,11 +170,34 @@ enum HistoryCSV {
         }
     }
 
-    private static let dateFormats = [
-        "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm", "yyyy/MM/dd HH:mm:ss", "yyyy/MM/dd HH:mm", "yyyy-MM-dd'T'HH:mm:ss",
-        "dd/MM/yyyy HH:mm:ss", "dd/MM/yyyy HH:mm", "dd.MM.yyyy HH:mm:ss", "dd.MM.yyyy HH:mm", "MMM dd, yyyy HH:mm:ss",
-        "MMM dd, yyyy HH:mm",
-    ]
+    /// Every way of writing the date, combined with every way of writing the time.
+    private static let dateFormats: [String] = {
+        let days = ["yyyy-MM-dd", "yyyy/MM/dd", "dd/MM/yyyy", "MM/dd/yyyy", "dd.MM.yyyy", "dd-MM-yyyy", "MMM dd, yyyy", "dd MMM yyyy"]
+        let times = ["HH:mm:ss", "HH:mm", "hh:mm:ss a", "hh:mm a"]
+        return days.flatMap { day in times.map { "\(day) \($0)" } } + ["yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm:ssZ"]
+    }()
+
+    /// Finds the format that fits the whole file. "12/05" can be May or December: the wrong guess fails on later
+    /// days of the month or scatters the readings, so the format that reads most dates and keeps them closest wins.
+    private static func dateFormat(for texts: [String], _ formatter: DateFormatter, dayFirst: Bool) -> String? {
+        let samples = texts.count <= 300 ? texts : (0..<300).map { texts[$0 * (texts.count - 1) / 299] }
+        var best: (format: String, count: Int, span: TimeInterval)?
+        for format in dateFormats {
+            formatter.dateFormat = format
+            // A two-digit year would otherwise be read as year 26.
+            let dates = samples.compactMap { formatter.date(from: $0) }.filter { $0.timeIntervalSince1970 > 0 }
+            guard let first = dates.min(), let last = dates.max() else { continue }
+            let span = last.timeIntervalSince(first)
+            let isBetter: Bool
+            if let b = best {
+                let tie = dates.count == b.count && span == b.span
+                isBetter = dates.count > b.count || (dates.count == b.count && span < b.span)
+                    || (tie && !dayFirst && format.hasPrefix("MM/dd"))
+            } else { isBetter = true }
+            if isBetter { best = (format, dates.count, span) }
+        }
+        return best?.format
+    }
 
     private static func fields(_ line: String, _ separator: Character) -> [String] {
         var out = [""], quoted = false
@@ -172,6 +209,10 @@ enum HistoryCSV {
         return out.map { $0.trimmingCharacters(in: .whitespaces) }
     }
 
+    static var localeIsDayFirst: Bool {
+        !(DateFormatter.dateFormat(fromTemplate: "Md", options: 0, locale: .current) ?? "d").hasPrefix("M")
+    }
+
     static func read(_ url: URL) throws -> [Sample] {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
@@ -181,7 +222,7 @@ enum HistoryCSV {
         return try parse(text)
     }
 
-    static func parse(_ text: String, timeZone: TimeZone = .current) throws -> [Sample] {
+    static func parse(_ text: String, timeZone: TimeZone = .current, dayFirst: Bool = HistoryCSV.localeIsDayFirst) throws -> [Sample] {
         let lines = text.replacingOccurrences(of: "\u{FEFF}", with: "").split(whereSeparator: \.isNewline).map(String.init)
         let header = lines.first ?? ""
         let separator: Character = [";", "\t"].first { header.contains($0) } ?? ","
@@ -198,17 +239,10 @@ enum HistoryCSV {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = timeZone
         formatter.isLenient = false
-        var format: String?
-        func date(_ s: String) -> Date? {
-            if format != nil, let d = formatter.date(from: s) { return d }  // still set to the format that worked
-            for candidate in dateFormats {
-                formatter.dateFormat = candidate
-                // A two-digit year would otherwise be read as year 26.
-                if let d = formatter.date(from: s), d.timeIntervalSince1970 > 0 { format = candidate; return d }
-            }
-            if let format { formatter.dateFormat = format }
-            return nil
-        }
+        let rows = lines.dropFirst().map { fields($0, separator) }
+        let dates = rows.compactMap { $0.count > dateColumn ? $0[dateColumn] : nil }
+        guard let format = dateFormat(for: dates, formatter, dayFirst: dayFirst) else { throw Failure.unreadable(header: header) }
+        formatter.dateFormat = format
         // With a ";" file the decimals are usually commas.
         func number(_ s: String) -> Double? {
             guard let v = Double(separator == "," ? s : s.replacingOccurrences(of: ",", with: ".")),
@@ -216,9 +250,8 @@ enum HistoryCSV {
             return v
         }
 
-        let samples = lines.dropFirst().compactMap { line -> Sample? in
-            let f = fields(line, separator)
-            guard f.count > max(dateColumn, temperatureColumn), let d = date(f[dateColumn]),
+        let samples = rows.compactMap { f -> Sample? in
+            guard f.count > max(dateColumn, temperatureColumn), let d = formatter.date(from: f[dateColumn]), d.timeIntervalSince1970 > 0,
                   var t = number(f[temperatureColumn]) else { return nil }
             if fahrenheit { t = (t - 32) * 5 / 9 }
             func optional(_ i: Int?) -> Double? { i.flatMap { $0 < f.count ? number(f[$0]) : nil } }

@@ -8,6 +8,10 @@ struct Thermometer: Codable, Equatable, Identifiable, Sendable {
     var name: String
     var type: String
 
+    /// Where the list and the last values are kept, for the app and its widgets.
+    static let listKey = "switchBotThermometers"
+    static let statusesKey = "switchBotStatuses"
+
     var typeName: String {
         switch type {
         case "Meter": return "Meter"
@@ -66,7 +70,7 @@ struct SwitchBotClient: Sendable, Equatable {
         let body: Body?
     }
 
-    private func get<Body: Decodable>(_ path: String, as: Body.Type) async throws -> Body {
+    private func call<Body: Decodable>(_ path: String, body: Data? = nil, as: Body.Type) async throws -> Body {
         guard let url = URL(string: "https://api.switch-bot.com/v1.1/\(path)") else { throw SwitchBotError.api("Bad device id.") }
         var request = URLRequest(url: url, timeoutInterval: 15)
         let t = String(Int(Date().timeIntervalSince1970 * 1000))
@@ -75,6 +79,11 @@ struct SwitchBotClient: Sendable, Equatable {
         request.setValue(t, forHTTPHeaderField: "t")
         request.setValue(nonce, forHTTPHeaderField: "nonce")
         request.setValue(Self.signature(token: token, secret: secret, timestamp: t, nonce: nonce), forHTTPHeaderField: "sign")
+        if let body {
+            request.httpMethod = "POST"
+            request.httpBody = body
+            request.setValue("application/json; charset=utf8", forHTTPHeaderField: "Content-Type")
+        }
         let (data, response) = try await URLSession.shared.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         if status == 401 { throw SwitchBotError.api("The token or secret key was not accepted (or the daily limit of 10,000 requests is used up).") }
@@ -86,15 +95,18 @@ struct SwitchBotClient: Sendable, Equatable {
         return body
     }
 
-    func thermometers() async throws -> [Thermometer] {
-        struct Body: Decodable {
-            struct Device: Decodable { let deviceId: String; let deviceName: String?; let deviceType: String? }
-            let deviceList: [Device]
-        }
-        return try await get("devices", as: Body.self).deviceList.compactMap { d in
-            guard let type = d.deviceType, Thermometer.isThermometer(type: type) else { return nil }
-            return Thermometer(id: d.deviceId, name: d.deviceName ?? type, type: type)
-        }
+    /// Everything in the account, including the infrared remotes taught to a hub.
+    func devices() async throws -> [SwitchBotDevice] {
+        try await call("devices", as: SwitchBotDevice.List.self).all
+    }
+
+    func values(_ id: String) async throws -> [String: JSONValue] {
+        try await call("devices/\(id)/status", as: [String: JSONValue].self)
+    }
+
+    func send(_ id: String, _ command: SwitchBotCommand) async throws {
+        let body = try JSONSerialization.data(withJSONObject: ["command": command.name, "parameter": command.parameter, "commandType": "command"])
+        _ = try await call("devices/\(id)/commands", body: body, as: JSONValue.self)
     }
 
     /// Numbers are sometimes sent as text, and versions as either.
@@ -125,6 +137,6 @@ struct SwitchBotClient: Sendable, Equatable {
     }
 
     func status(_ id: String) async throws -> SensorStatus {
-        try await get("devices/\(id)/status", as: StatusBody.self).status
+        try await call("devices/\(id)/status", as: StatusBody.self).status
     }
 }

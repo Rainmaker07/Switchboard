@@ -16,62 +16,35 @@ struct TuyaSetupView: View {
     }
 
     var body: some View {
-        ZStack {
-            Backdrop()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("Smart Life").font(.system(size: 42, weight: .bold)).padding(.leading, 6)
-                    Text("Create a free Cloud project at iot.tuya.com, link your Smart Life app account to it (Devices > Link App Account; Smart Life runs on the Tuya cloud), then copy the project's Access ID and Access Secret and your account's UID here.")
-                        .font(.system(size: 15)).foregroundStyle(Theme.secondaryText).padding(.horizontal, 6)
-
-                    VStack(alignment: .leading, spacing: 12) {
-                        field("Access ID", text: $accessID)
-                        SecureField("Access Secret", text: $accessSecret)
-                            .textInputAutocapitalization(.never).autocorrectionDisabled()
-                            .padding(14)
-                            .background(.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            .accessibilityLabel("Access Secret")
-                        field("Account UID", text: $uid)
-                        Picker("Data center", selection: $region) {
-                            ForEach(TuyaRegion.allCases) { Text($0.rawValue).tag($0) }
-                        }
-                        .tint(Theme.accent)
-                    }
-                    .padding(18)
-                    .glass()
-
-                    if let message {
-                        Text(message).font(.system(size: 14)).foregroundStyle(Theme.accent).padding(.horizontal, 6)
-                    }
-
-                    Button {
-                        Task { await connect() }
-                    } label: {
-                        Text(busy ? "Connecting…" : "Connect")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(Color(red: 0.17, green: 0.11, blue: 0.02))
-                            .frame(maxWidth: .infinity, minHeight: 50)
-                            .background(Theme.accent, in: Capsule())
-                    }
-                    .disabled(!ready || busy)
-
-                    Button("Cancel") { dismiss() }
-                        .font(.system(size: 16, weight: .semibold))
-                        .frame(maxWidth: .infinity, minHeight: 44)
+        Screen {
+            ScreenTitle("Smart Life").padding(.top, 14)
+            Text("Smart Life runs on the Tuya cloud. A free developer account there lets this app see your devices.")
+                .scaledFont(15).foregroundStyle(Theme.secondaryText).padding(.horizontal, 6)
+            Steps(steps: [
+                .init(text: "Create a free account and sign in. A computer or tablet is easier for this part.",
+                      link: ("Open platform.tuya.com", "https://platform.tuya.com")),
+                .init(text: "Open Cloud > Project Management and tap Create Cloud Project. Choose \"Smart Home\" twice, and the data center your Smart Life account uses (Central Europe for most of Europe). Accept the suggested API services."),
+                .init(text: "In the project, open Devices > Link App Account > Add App Account. A QR code appears."),
+                .init(text: "In the Smart Life app, tap Me, then the scan icon at the top right, and scan that code."),
+                .init(text: "Copy the Access ID and Access Secret from the project's Overview, and the UID from the Link App Account list, into the fields below."),
+            ])
+            VStack(alignment: .leading, spacing: 12) {
+                FormField("Access ID", text: $accessID)
+                FormField("Access Secret", text: $accessSecret, isSecret: true)
+                FormField("Account UID", text: $uid)
+                Picker("Data center", selection: $region) {
+                    ForEach(TuyaRegion.allCases) { Text($0.rawValue).tag($0) }
                 }
-                .padding(16)
-                .foregroundStyle(.white)
+                .tint(Theme.accent)
             }
-        }
-    }
-
-    private func field(_ title: String, text: Binding<String>) -> some View {
-        TextField(title, text: text)
             .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .padding(14)
-            .background(.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .accessibilityLabel(title)
+            .card()
+            if let message { Text(message).scaledFont(14).foregroundStyle(Theme.accent).padding(.horizontal, 6) }
+            Button(busy ? "Connecting…" : "Connect") { Task { await connect() } }
+                .buttonStyle(.primary)
+                .disabled(!ready || busy)
+            Button("Cancel") { dismiss() }.scaledFont(16, .semibold).frame(maxWidth: .infinity, minHeight: 44)
+        }
     }
 
     private func connect() async {

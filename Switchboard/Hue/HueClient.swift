@@ -15,8 +15,12 @@ struct HueLightDTO: Decodable {
     struct On: Decodable { let on: Bool }
     struct Dimming: Decodable { let brightness: Double }
     struct ColorBlock: Decodable { struct P: Decodable { let x: Double; let y: Double }; let xy: P }
-    struct CT: Decodable { let mirek: Int?; let mirek_valid: Bool? }
+    struct CT: Decodable {
+        struct Schema: Decodable { let mirek_minimum: Int; let mirek_maximum: Int }
+        let mirek: Int?; let mirek_valid: Bool?; let mirek_schema: Schema?
+    }
     let id: String
+    var id_v1: String?
     let owner: HueRef
     let metadata: HueMeta
     let on: On?
@@ -25,8 +29,10 @@ struct HueLightDTO: Decodable {
     let color_temperature: CT?
 }
 
+/// A room (its children are devices) or a zone (its children are lights).
 struct HueRoomDTO: Decodable {
     let id: String
+    var id_v1: String?
     let metadata: HueMeta
     let children: [HueRef]
     let services: [HueRef]
@@ -36,40 +42,58 @@ struct HueSceneDTO: Decodable {
     let id: String
     let metadata: HueMeta
     let group: HueRef
+    struct Status: Decodable { let active: String? }
+    var status: Status?
+}
+
+/// What changes rarely and is therefore fetched separately from the lights.
+struct HueLayout {
+    var rooms: [HueRoomDTO]
+    var zones: [HueRoomDTO]
+    var scenes: [HueSceneDTO]
 }
 
 struct HueSnapshot {
     var lights: [HueLightDTO]
-    var rooms: [HueRoomDTO]
-    var scenes: [HueSceneDTO]
+    var layout: HueLayout
     /// Ids of devices the bridge currently can't reach.
     var offlineDevices: Set<String> = []
 
-    /// Joins the three resource lists into app models.
-    func toRooms() -> [HueRoom] {
+    static let unsortedID = "hue-unassigned"
+
+    /// Joins the lists into app models: rooms, then lights without a room, then zones.
+    func toRooms() -> [Room] {
         var unassigned = lights
-        var result = rooms.map { room -> HueRoom in
-            let devices = Set(room.children.map(\.rid))
-            unassigned.removeAll { devices.contains($0.owner.rid) }
-            return HueRoom(
-                id: room.id,
-                name: room.metadata.name,
-                archetype: room.metadata.archetype ?? "other",
-                groupedLightID: room.services.first { $0.rtype == "grouped_light" }?.rid,
-                lights: lights.filter { devices.contains($0.owner.rid) }.map(model),
-                scenes: scenes.filter { $0.group.rid == room.id }.map { HueScene(id: $0.id, name: $0.metadata.name) }
-            )
+        func models(_ list: [HueRoomDTO], _ kind: Room.Kind) -> [Room] {
+            list.map { room -> Room in
+                let children = Set(room.children.map(\.rid))
+                func belongs(_ l: HueLightDTO) -> Bool { children.contains(l.owner.rid) || children.contains(l.id) }
+                if kind == .hue { unassigned.removeAll(where: belongs) }
+                return Room(
+                    id: room.id,
+                    name: room.metadata.name,
+                    archetype: room.metadata.archetype ?? "other",
+                    groupedLightID: room.services.first { $0.rtype == "grouped_light" }?.rid,
+                    lights: lights.filter(belongs).map(model),
+                    scenes: layout.scenes.filter { $0.group.rid == room.id }.map {
+                        HueScene(id: $0.id, name: $0.metadata.name, isActive: ($0.status?.active ?? "inactive") != "inactive")
+                    },
+                    kind: kind,
+                    bridgePath: room.id_v1
+                )
+            }
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         }
-        .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        var result = models(layout.rooms, .hue)
         if !unassigned.isEmpty {
-            result.append(HueRoom(id: "hue-unassigned", name: "Other lights", archetype: "other",
-                                  groupedLightID: nil, lights: unassigned.map(model), scenes: []))
+            result.append(Room(id: Self.unsortedID, name: "Other lights", archetype: "other", groupedLightID: nil,
+                               lights: unassigned.map(model), scenes: [], kind: .unsorted))
         }
-        return result
+        return result + models(layout.zones, .zone)
     }
 
-    private func model(_ dto: HueLightDTO) -> HueLight {
-        HueLight(
+    private func model(_ dto: HueLightDTO) -> Light {
+        Light(
             id: dto.id,
             name: dto.metadata.name,
             isOn: dto.on?.on ?? false,
@@ -78,7 +102,11 @@ struct HueSnapshot {
             mirek: dto.color_temperature.map { $0.mirek ?? 366 },
             isWhiteMode: dto.color_temperature?.mirek_valid ?? false,
             online: !offlineDevices.contains(dto.owner.rid),
-            dimmable: dto.dimming != nil
+            dimmable: dto.dimming != nil,
+            mirekRange: dto.color_temperature?.mirek_schema.flatMap {
+                $0.mirek_minimum < $0.mirek_maximum ? $0.mirek_minimum...$0.mirek_maximum : nil
+            } ?? 153...500,
+            bridgePath: dto.id_v1
         )
     }
 }
@@ -218,11 +246,11 @@ final class HueClient: NSObject, URLSessionDelegate, @unchecked Sendable {
         return try JSONDecoder().decode(HueList<T>.self, from: data).data
     }
 
-    /// Rooms and scenes change rarely, so they are fetched separately from the lights.
-    func layout() async throws -> (rooms: [HueRoomDTO], scenes: [HueSceneDTO]) {
+    func layout() async throws -> HueLayout {
         async let rooms = list(HueRoomDTO.self, "room")
+        async let zones = list(HueRoomDTO.self, "zone")
         async let scenes = list(HueSceneDTO.self, "scene")
-        return try await (rooms, scenes)
+        return try await HueLayout(rooms: rooms, zones: zones, scenes: scenes)
     }
 
     func lights() async throws -> [HueLightDTO] { try await list(HueLightDTO.self, "light") }
@@ -257,15 +285,40 @@ final class HueClient: NSObject, URLSessionDelegate, @unchecked Sendable {
         }
     }
 
-    func putLight(_ id: String, _ body: [String: Any]) async throws {
-        _ = try await request("resource/light/\(id)", method: "PUT", body: body)
+    /// Changes a resource such as "light/<id>" or "grouped_light/<id>".
+    func put(_ resource: String, _ body: [String: Any]) async throws {
+        _ = try await request("resource/\(resource)", method: "PUT", body: body)
     }
 
-    func putGroupedLight(_ id: String, _ body: [String: Any]) async throws {
-        _ = try await request("resource/grouped_light/\(id)", method: "PUT", body: body)
+    // Timers ----------------------------------------------------------------
+
+    /// Asks the bridge to switch a light ("/lights/3") or room ("/groups/1") off later, which works without
+    /// the phone. Only the bridge's older API can do this. Returns the id needed to cancel it.
+    func scheduleOff(_ path: String, after seconds: Int) async throws -> String {
+        guard let appKey else { throw HueError.badResponse("Not paired with a bridge.") }
+        struct Item: Decodable { struct Success: Decodable { let id: String }; let success: Success? }
+        var req = URLRequest(url: try url("api/\(appKey)/schedules"), timeoutInterval: Self.timeout)
+        req.httpMethod = "POST"
+        req.httpBody = try JSONSerialization.data(withJSONObject: Self.scheduleBody(path, after: seconds, appKey: appKey))
+        let (data, _) = try await session.data(for: req)
+        guard let id = try JSONDecoder().decode([Item].self, from: data).first?.success?.id else {
+            throw HueError.badResponse("The bridge didn't accept the timer.")
+        }
+        return id
     }
 
-    func recallScene(_ id: String) async throws {
-        _ = try await request("resource/scene/\(id)", method: "PUT", body: ["recall": ["action": "active"]])
+    static func scheduleBody(_ path: String, after seconds: Int, appKey: String) -> [String: Any] {
+        let s = min(max(seconds, 1), 86_399)
+        return ["name": "Switchboard timer",
+                "localtime": String(format: "PT%02d:%02d:%02d", s / 3600, s / 60 % 60, s % 60),
+                "command": ["address": "/api/\(appKey)\(path)" + (path.hasPrefix("/groups") ? "/action" : "/state"),
+                            "method": "PUT", "body": ["on": false]] as [String: Any]]
+    }
+
+    func cancelSchedule(_ id: String) async throws {
+        guard let appKey else { return }
+        var req = URLRequest(url: try url("api/\(appKey)/schedules/\(id)"), timeoutInterval: Self.timeout)
+        req.httpMethod = "DELETE"
+        _ = try await session.data(for: req)
     }
 }

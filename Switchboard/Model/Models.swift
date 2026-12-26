@@ -1,29 +1,43 @@
 import SwiftUI
 
-struct XY: Equatable {
+struct XY: Equatable, Codable, Hashable {
     var x: Double
     var y: Double
 }
 
-enum LightSource: String, Equatable {
-    case hue, tuya
+enum LightSource: String, Codable {
+    case hue, tuya, switchBot
+
+    /// Shown as a small tag next to the name. Hue lights are the rule, so they have none.
+    var badge: String? {
+        switch self {
+        case .hue: return nil
+        case .tuya: return "Smart Life"
+        case .switchBot: return "SwitchBot"
+        }
+    }
 }
 
 /// What a Tuya light can do, read from its data points.
-struct TuyaInfo: Equatable {
+struct TuyaInfo: Equatable, Codable {
     var deviceID: String
     var brightnessCode: String?
     var brightnessRange: ClosedRange<Int>
     var temperatureCode: String?
     var temperatureRange: ClosedRange<Int>
     var hasColor: Bool
-    /// The on/off data point: `switch_led` for most lights, `light` for ceiling fan lights.
+    /// The on/off data point: `switch_led` for most lights, `light` for ceiling fan lights, `switch_1` for plugs.
     var powerCode: String = "switch_led"
     /// Whether the device has a `work_mode` data point (white / colour). Fan lights don't.
     var hasWorkMode: Bool = true
+    /// Seconds until the device switches itself over, if it has such a timer.
+    var countdownCode: String?
 }
 
-struct HueLight: Identifiable, Equatable {
+/// A light, or a smart plug, which is switched the same way.
+struct Light: Identifiable, Equatable, Codable {
+    enum Kind: String, Codable { case lamp, plug }
+
     let id: String
     var name: String
     var isOn: Bool
@@ -39,8 +53,16 @@ struct HueLight: Identifiable, Equatable {
     var online: Bool = true
     /// False for smart plugs and other things that only switch on and off.
     var dimmable: Bool = true
+    /// Plugs may power anything, so switching a room or the whole home leaves them alone.
+    var kind: Kind = .lamp
+    /// The color temperatures this lamp can really show.
+    var mirekRange: ClosedRange<Int> = 153...500
+    /// The light's address in the bridge's older API ("/lights/3"), which is needed for timers.
+    var bridgePath: String?
+
     var supportsColor: Bool { xy != nil }
     var supportsTemperature: Bool { mirek != nil }
+    var symbol: String { kind == .plug ? "powerplug.fill" : "lightbulb.fill" }
 
     var color: Color {
         if isWhiteMode, let mirek { return ColorMath.mirekToColor(mirek) }
@@ -48,11 +70,19 @@ struct HueLight: Identifiable, Equatable {
         if let mirek { return ColorMath.mirekToColor(mirek) }
         return Color(red: 1.0, green: 0.86, blue: 0.62)
     }
+
+    var stateText: String {
+        guard online else { return "Offline" }
+        guard isOn else { return "Off" }
+        return dimmable ? "\(Int(brightness.rounded()))%" : "On"
+    }
 }
 
-struct HueScene: Identifiable, Equatable {
+/// A scene stored on the Hue Bridge.
+struct HueScene: Identifiable, Equatable, Codable {
     let id: String
     var name: String
+    var isActive = false
 
     var symbol: String {
         switch name.lowercased() {
@@ -77,30 +107,45 @@ struct HueScene: Identifiable, Equatable {
     }
 }
 
-struct HueRoom: Identifiable, Equatable {
+struct Room: Identifiable, Equatable, Codable {
+    enum Kind: String, Codable {
+        /// A room or a zone set up on the Hue Bridge. A zone's lights also belong to a room.
+        case hue, zone
+        /// Made in this app.
+        case custom
+        /// Collects the lights of one service that haven't been put in a room.
+        case unsorted
+    }
+
     let id: String
     var name: String
     var archetype: String
     var groupedLightID: String?
-    var lights: [HueLight]
+    var lights: [Light]
     var scenes: [HueScene]
+    var kind: Kind = .hue
+    /// The room's address in the bridge's older API ("/groups/1"), which is needed for timers.
+    var bridgePath: String?
 
-    var isOn: Bool { lights.contains { $0.isOn } }
-    var litCount: Int { lights.filter(\.isOn).count }
+    var lamps: [Light] { lights.filter { $0.kind == .lamp } }
+    var isOn: Bool { lights.contains { $0.isOn && $0.kind == .lamp } }
+    var litCount: Int { lights.filter { $0.isOn && $0.kind == .lamp }.count }
 
-    /// Average brightness of the lights that are on (0 when everything is off).
+    /// Average brightness of the lamps that are on (0 when everything is off).
     var brightness: Double {
         guard isOn else { return 0 }
-        let dimmed = lights.filter { $0.isOn && $0.dimmable }
+        let dimmed = lamps.filter { $0.isOn && $0.dimmable }
         return dimmed.isEmpty ? 100 : dimmed.map(\.brightness).reduce(0, +) / Double(dimmed.count)
     }
 
     var tint: Color {
-        let lit = lights.first(where: \.isOn) ?? lights.first
+        let lit = lamps.first(where: \.isOn) ?? lamps.first
         return ColorMath.glassTint(for: lit?.color ?? .orange)
     }
 
-    var symbol: String {
+    var symbol: String { Self.symbol(for: archetype) }
+
+    static func symbol(for archetype: String) -> String {
         switch archetype {
         case "living_room", "lounge": return "sofa.fill"
         case "bedroom", "master_bedroom", "kids_bedroom", "guest_room": return "bed.double.fill"
@@ -112,4 +157,10 @@ struct HueRoom: Identifiable, Equatable {
         default: return "lightbulb.fill"
         }
     }
+
+    /// The kinds of room offered when making one.
+    static let archetypes: [(id: String, title: String)] = [
+        ("living_room", "Living room"), ("bedroom", "Bedroom"), ("kitchen", "Kitchen"), ("office", "Office"),
+        ("hallway", "Hallway"), ("bathroom", "Bathroom"), ("garden", "Outdoors"), ("other", "Other"),
+    ]
 }

@@ -22,22 +22,31 @@ final class HueDecodingTests: XCTestCase {
         let lights = #"""
         {"data":[{"id":"L1","owner":{"rid":"D1","rtype":"device"},"metadata":{"name":"Floor lamp"},
           "on":{"on":true},"dimming":{"brightness":72.5},"color":{"xy":{"x":0.5,"y":0.41}},
-          "color_temperature":{"mirek":366,"mirek_valid":false}}]}
+          "color_temperature":{"mirek":366,"mirek_valid":false,"mirek_schema":{"mirek_minimum":153,"mirek_maximum":454}}}]}
         """#
         let rooms = #"""
         {"data":[{"id":"R1","metadata":{"name":"Living room","archetype":"living_room"},
           "children":[{"rid":"D1","rtype":"device"}],"services":[{"rid":"G1","rtype":"grouped_light"}]}]}
         """#
         let scenes = #"""
-        {"data":[{"id":"S1","metadata":{"name":"Relax"},"group":{"rid":"R1","rtype":"room"}}]}
+        {"data":[{"id":"S1","metadata":{"name":"Relax"},"group":{"rid":"R1","rtype":"room"},"status":{"active":"static"}}]}
+        """#
+        let zones = #"""
+        {"data":[{"id":"Z1","id_v1":"/groups/9","metadata":{"name":"Downstairs"},
+          "children":[{"rid":"L1","rtype":"light"}],"services":[{"rid":"G9","rtype":"grouped_light"}]}]}
         """#
         let dec = JSONDecoder()
         let snap = HueSnapshot(
             lights: try dec.decode(HueList<HueLightDTO>.self, from: Data(lights.utf8)).data,
-            rooms: try dec.decode(HueList<HueRoomDTO>.self, from: Data(rooms.utf8)).data,
-            scenes: try dec.decode(HueList<HueSceneDTO>.self, from: Data(scenes.utf8)).data)
+            layout: HueLayout(rooms: try dec.decode(HueList<HueRoomDTO>.self, from: Data(rooms.utf8)).data,
+                              zones: try dec.decode(HueList<HueRoomDTO>.self, from: Data(zones.utf8)).data,
+                              scenes: try dec.decode(HueList<HueSceneDTO>.self, from: Data(scenes.utf8)).data))
         let result = snap.toRooms()
-        XCTAssertEqual(result.count, 1)
+        XCTAssertEqual(result.map(\.kind), [.hue, .zone])
+        XCTAssertEqual(result[1].lights.map(\.id), ["L1"])
+        XCTAssertEqual(result[1].bridgePath, "/groups/9")
+        XCTAssertEqual(result[0].scenes.first?.isActive, true)
+        XCTAssertEqual(result[0].lights.first?.mirekRange, 153...454)
         XCTAssertEqual(result[0].name, "Living room")
         XCTAssertEqual(result[0].groupedLightID, "G1")
         XCTAssertEqual(result[0].lights.first?.name, "Floor lamp")
@@ -60,7 +69,7 @@ final class StoreTests: XCTestCase {
     func testRoomBrightnessNeverZero() {
         let store = HomeStore(demo: true)
         store.setRoomBrightness("r1", 0)
-        XCTAssertEqual(store.findRoom("r1")!.brightness, 1)
+        XCTAssertEqual(store.findRoom("r1")!.brightness, 1, accuracy: 0.5)
         XCTAssertTrue(store.findRoom("r1")!.isOn)
     }
 }
@@ -167,7 +176,7 @@ final class TuyaTests: XCTestCase {
     func testDemoHasTuyaRoomAndRoomToggleAffectsIt() {
         let store = HomeStore(demo: true)
         let room = store.findRoom("tuya-room")
-        XCTAssertEqual(room?.lights.count, 2)
+        XCTAssertEqual(room?.lights.count, 2, "the plug is in the kitchen")
         XCTAssertEqual(room?.lights.contains { $0.source == .hue }, false)
         store.setRoom("tuya-room", on: false)
         XCTAssertFalse(store.findRoom("tuya-room")!.isOn)

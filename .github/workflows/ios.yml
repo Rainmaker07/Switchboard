@@ -14,8 +14,8 @@ concurrency:
 
 jobs:
   test:
-    runs-on: macos-15-intel  # Apple-chip runners were out of capacity
-    timeout-minutes: 45
+    runs-on: macos-26-intel  # has the iOS 26 design; Apple-chip runners were out of capacity
+    timeout-minutes: 60
     outputs:
       sha: ${{ steps.project.outputs.sha }}
     steps:
@@ -72,7 +72,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f Switchboard.xcodeproj Switchboard/Info.plist
+          git add -f Switchboard.xcodeproj Switchboard/Info.plist SwitchboardWidgets/Info.plist
           if ! git diff --cached --quiet; then
             git commit -m "CI: update generated Xcode project"
             # If the branch has moved on, the newer run takes care of it.

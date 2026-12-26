@@ -10,7 +10,7 @@ final class StoreBehaviourTests: XCTestCase {
     func testCommandIsNotUndoneByAStaleReading() {
         let store = HomeStore()
         store.load(devices: [lamp])
-        store.setLight("tuya:a", in: "tuya-room", on: true)
+        store.setLight("tuya:a", on: true)
         XCTAssertEqual(store.light("tuya:a", in: "tuya-room")?.isOn, true)
         store.applyReadings(["a": [.init(code: "switch_led", value: .bool(false))]])  // taken before the lamp caught up
         XCTAssertEqual(store.light("tuya:a", in: "tuya-room")?.isOn, true)
@@ -25,9 +25,13 @@ final class StoreBehaviourTests: XCTestCase {
 
     func testRoomBrightnessLeavesOffLightsOff() {
         let store = HomeStore(demo: true)
+        let before = store.findRoom("r2")!
         store.setRoomBrightness("r2", 30)
+        let after = store.findRoom("r2")!
         XCTAssertEqual(store.light("l6", in: "r2")?.isOn, false)
-        XCTAssertEqual(store.light("l3", in: "r2")?.brightness, 30)
+        XCTAssertEqual(after.brightness, 30, accuracy: 0.5)
+        XCTAssertEqual(after.lights[0].brightness / after.lights[1].brightness,
+                       before.lights[0].brightness / before.lights[1].brightness, accuracy: 0.01, "lamps keep their differences")
     }
 
     func testAirConditionerWithDisplayLightIsNotALamp() throws {
@@ -60,7 +64,7 @@ final class StoreBehaviourTests: XCTestCase {
     func testLightsWithoutARoomAndPlugsAreKept() throws {
         let json = #"{"data":[{"id":"L1","owner":{"rid":"D1","rtype":"device"},"metadata":{"name":"Plug"},"on":{"on":true}}]}"#
         let lights = try JSONDecoder().decode(HueList<HueLightDTO>.self, from: Data(json.utf8)).data
-        let rooms = HueSnapshot(lights: lights, rooms: [], scenes: []).toRooms()
+        let rooms = HueSnapshot(lights: lights, layout: HueLayout(rooms: [], zones: [], scenes: [])).toRooms()
         XCTAssertEqual(rooms.map(\.name), ["Other lights"])
         XCTAssertEqual(rooms.first?.lights.first?.dimmable, false)
         XCTAssertEqual(rooms.first?.brightness, 100)
@@ -71,6 +75,6 @@ final class StoreBehaviourTests: XCTestCase {
     }
 
     func testVersionComesFromTheProject() {
-        XCTAssertEqual(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String, "0.7.1")
+        XCTAssertEqual(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String, "0.8.0")
     }
 }

@@ -26,7 +26,23 @@ final class ScreenshotTests: XCTestCase {
     func testWalkthrough() throws {
         XCTAssertTrue(app.staticTexts["Living room"].waitForExistence(timeout: 15), "Home should list rooms")
         XCTAssertTrue(app.staticTexts["Bedroom"].exists)
+        XCTAssertTrue(app.staticTexts["summary"].exists)
+        XCTAssertTrue(app.buttons["Movie night"].exists, "own scenes are on Home")
         snap("01-home")
+
+        let coffee = app.buttons["favorite-Coffee machine"]
+        XCTAssertEqual(coffee.value as? String, "Off")
+        coffee.tap()
+        XCTAssertEqual(coffee.value as? String, "On")
+        app.buttons["favorite-Floor lamp"].press(forDuration: 1.2)
+        XCTAssertTrue(app.buttons["Turn off in…"].waitForExistence(timeout: 5))
+        snap("01b-menu")
+        app.buttons["Turn off in…"].tap()
+        app.buttons["30 minutes"].tap()
+        let cancel = app.buttons["Cancel timer for Floor lamp"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        snap("01c-timer")
+        cancel.tap()
 
         let bedroomSwitch = app.switches["Bedroom"]
         XCTAssertTrue(bedroomSwitch.waitForExistence(timeout: 5))
@@ -56,6 +72,8 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["Raise temperature"].tap()
         XCTAssertEqual(target.label, "23°")
         snap("05-devices")
+        app.swipeUp()
+        snap("05a-devices-more")
         let meter = app.buttons["meter-Bedroom meter"]
         for _ in 0..<3 where !meter.isHittable { app.swipeUp() }
         meter.tap()
@@ -63,11 +81,57 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Dew point"].firstMatch.exists)
         snap("05b-thermometer")
         app.swipeUp()
+        app.swipeUp()
         snap("05c-thermometer-history")
         app.buttons["Done"].tap()
         app.tabBars.buttons["Settings"].tap()
         XCTAssertTrue(app.buttons["Leave demo"].waitForExistence(timeout: 5))
         snap("06-settings")
+        app.buttons["Leave demo"].tap()
+        XCTAssertTrue(app.buttons["Try the demo"].waitForExistence(timeout: 5))
+        snap("08-setup")
+        app.staticTexts["Smart Life"].tap()
+        XCTAssertTrue(app.buttons["Connect"].waitForExistence(timeout: 5))
+        snap("08b-setup-steps")
+    }
+
+    /// Rooms and scenes made in the app.
+    func testOwnRoomAndScene() throws {
+        XCTAssertTrue(app.staticTexts["Living room"].waitForExistence(timeout: 15))
+        app.buttons["More"].firstMatch.tap()
+        app.buttons["New room"].tap()
+        let name = app.textFields["Name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText("Attic")
+        app.buttons["Create room"].tap()
+        let attic = app.staticTexts["Attic"]
+        for _ in 0..<4 where !(attic.exists && attic.isHittable) { app.swipeUp() }
+        attic.tap()
+        app.buttons["Add devices"].tap()
+        let fan = app.buttons.containing(.staticText, identifier: "Ceiling fan").firstMatch
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        for _ in 0..<4 where !(fan.exists && fan.isHittable) { app.swipeUp() }
+        fan.tap()
+        app.swipeDown(); app.swipeDown()
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.switches["Ceiling fan"].waitForExistence(timeout: 5), "the fan is in the new room")
+        snap("09-own-room")
+        app.buttons["Back"].tap()
+        for _ in 0..<4 where !app.buttons["More"].firstMatch.isHittable { app.swipeDown() }
+        app.buttons["More"].firstMatch.tap()
+        app.buttons["New scene"].firstMatch.tap()
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        snap("10-new-scene")
+    }
+
+    /// Nothing may be cut off with large text.
+    func testLargeText() throws {
+        app.terminate()
+        app.launchArguments = ["-demo", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Home"].firstMatch.waitForExistence(timeout: 15))
+        snap("11-large-text")
     }
 
     func testSwitchAppIcon() throws {

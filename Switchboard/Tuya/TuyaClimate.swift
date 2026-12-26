@@ -8,6 +8,9 @@ struct ClimateDevice: Identifiable, Equatable {
         var target: String
         var current: String?
         var fan: String?
+        /// The AC's own off timer, such as "countdown_set", and its choices ("cancel", "1h", "2h", ...).
+        var countdown: String?
+        var countdownOptions: [String] = []
     }
 
     var id: String { "tuya:\(deviceID)" }
@@ -37,6 +40,9 @@ struct TuyaSpec: Codable, Equatable {
     var targetStep: Double?
     var targetScale: Int?
     var currentScale: Int?
+    var countdownOptions: [String]?
+    var fanSpeeds: ClosedRange<Int>?
+    var fanOptions: [String]?
 }
 
 struct TuyaSpecResponse: Decodable {
@@ -72,24 +78,24 @@ extension TuyaSpec {
             targetScale = t["scale"]?.intValue
         }
         currentScale = values("temp_current")?["scale"]?.intValue
+        countdownOptions = range("countdown_set") ?? range("countdown")
+        fanOptions = range("fan_speed") ?? range("fan_speed_enum")
+        if let f = values("fan_speed") ?? values("fan_speed_percent"),
+           let low = f["min"]?.intValue, let high = f["max"]?.intValue, low < high { fanSpeeds = low...high }
     }
 }
 
 extension TuyaDevice {
-    private var statusMap: [String: JSONValue] {
-        Dictionary((status ?? []).map { ($0.code, $0.value) }, uniquingKeysWith: { a, _ in a })
-    }
-
     private var climatePowerCode: String? {
-        let s = statusMap
+        let s = values
         return ["switch", "power"].first { s[$0]?.boolValue != nil }
     }
 
     /// Air conditioners report a `temp_set` target temperature and an on/off switch.
-    var isClimate: Bool { statusMap["temp_set"]?.intValue != nil && climatePowerCode != nil }
+    var isClimate: Bool { values["temp_set"]?.intValue != nil && climatePowerCode != nil }
 
     func toClimate(spec: TuyaSpec?) -> ClimateDevice? {
-        let s = statusMap
+        let s = values
         guard let powerCode = climatePowerCode, let rawTarget = s["temp_set"]?.intValue else { return nil }
         // Without the specification, a reading above any sensible temperature means tenths of a degree.
         let scale = spec?.targetScale ?? (rawTarget > 95 ? 1 : 0)
@@ -112,7 +118,9 @@ extension TuyaDevice {
             scale: scale,
             fan: fan, fans: fans,
             codes: .init(power: powerCode, mode: s["mode"] != nil ? "mode" : nil, target: "temp_set",
-                         current: s["temp_current"] != nil ? "temp_current" : nil, fan: fanCode))
+                         current: s["temp_current"] != nil ? "temp_current" : nil, fan: fanCode,
+                         countdown: ["countdown_set", "countdown"].first { s[$0] != nil },
+                         countdownOptions: spec?.countdownOptions ?? []))
     }
 }
 
@@ -133,6 +141,20 @@ enum ClimateCommands {
     static func fan(_ d: ClimateDevice, speed: String) -> [TuyaCommand] {
         guard let code = d.codes.fan else { return [] }
         return [TuyaCommand(code: code, value: .string(speed))]
+    }
+
+    /// Sets the AC's own off timer, or nothing if it has none that can do this.
+    static func countdown(_ d: ClimateDevice, seconds: Int) -> [TuyaCommand] {
+        guard let code = d.codes.countdown else { return [] }
+        if d.codes.countdownOptions.isEmpty { return [] }
+        if seconds == 0 {
+            let cancel = d.codes.countdownOptions.first { ["cancel", "off", "0", "0h"].contains($0.lowercased()) }
+            return cancel.map { [TuyaCommand(code: code, value: .string($0))] } ?? []
+        }
+        guard seconds % 3600 == 0 else { return [] }
+        let hours = seconds / 3600
+        let choice = d.codes.countdownOptions.first { ["\(hours)", "\(hours)h", "\(hours)hour"].contains($0.lowercased()) }
+        return choice.map { [TuyaCommand(code: code, value: .string($0))] } ?? []
     }
 }
 

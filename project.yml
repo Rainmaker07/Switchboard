@@ -7,8 +7,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.7.1"
-    CURRENT_PROJECT_VERSION: "16"
+    MARKETING_VERSION: "0.8.0"
+    CURRENT_PROJECT_VERSION: "17"
 targets:
   Switchboard:
     type: application
@@ -28,22 +28,65 @@ targets:
         NSBluetoothAlwaysUsageDescription: Switchboard uses Bluetooth to download the history stored on your SwitchBot thermometers.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+        # Checks the thermometer alerts now and then while the app is closed.
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [app.switchboards.Switchboard.alerts]
+    dependencies:
+      - target: SwitchboardWidgets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.switchboards.Switchboard
         TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_ENTITLEMENTS: Switchboard/Switchboard.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "Tiles Faders Hub Gauge"
+  # Widgets, Lock Screen and Control Center. Shares the code that talks to the devices with the app.
+  SwitchboardWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - SwitchboardWidgets
+      - Switchboard/Hue
+      - Switchboard/Model
+      - Switchboard/Tuya
+      - path: Switchboard/Store
+        excludes: [SensorStore.swift]
+      - Switchboard/SwitchBot/SwitchBotClient.swift
+      - Switchboard/SwitchBot/SwitchBotDevices.swift
+      - Switchboard/Intents/HomeIntents.swift
+      - path: Switchboard/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    info:
+      path: SwitchboardWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Switchboard
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.switchboards.Switchboard.Widgets
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_ENTITLEMENTS: Switchboard/Switchboard.entitlements
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
   SwitchboardTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [SwitchboardTests]
+    sources:
+      - SwitchboardTests
+      - SwitchboardWidgets/WidgetViews.swift  # drawn by a test, because widgets can't be opened by one
     dependencies:
       - target: Switchboard
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: app.switchboards.SwitchboardTests
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET_TESTS"
   SwitchboardUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -59,6 +102,7 @@ schemes:
     build:
       targets:
         Switchboard: all
+        SwitchboardWidgets: all
     run:
       config: Debug
     test:

@@ -34,24 +34,45 @@ jobs:
             echo "::warning::Built the app but did not upload: add the APPLE_TEAM_ID, APPSTORE_KEY_ID, APPSTORE_ISSUER_ID and APPSTORE_PRIVATE_KEY secrets (see README)."
             exit 0
           fi
+          # The app and its widgets share data through a common keychain group. The export below only keeps
+          # that right if the unsigned archive already carries it. Widgets first, then the app around them.
+          cat > "$RUNNER_TEMP/shared.entitlements" <<EOT
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+            <key>keychain-access-groups</key><array><string>$TEAM_ID.app.switchboards.shared</string></array>
+          </dict></plist>
+          EOT
+          APP=build/Switchboard.xcarchive/Products/Applications/Switchboard.app
+          for bundle in "$APP/PlugIns/SwitchboardWidgets.appex" "$APP"; do
+            codesign --force --sign - --entitlements "$RUNNER_TEMP/shared.entitlements" --generate-entitlement-der "$bundle"
+          done
           KEY="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"
           printf '%s' "$PRIVATE_KEY" > "$KEY"
-          cat > "$RUNNER_TEMP/export.plist" <<EOT
+          trap 'rm -f "$KEY"' EXIT
+          export_archive() {  # $1: export (to a file) or upload (to App Store Connect)
+            cat > "$RUNNER_TEMP/$1.plist" <<EOT
           <?xml version="1.0" encoding="UTF-8"?>
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
+            <key>destination</key><string>$1</string>
             <key>teamID</key><string>$TEAM_ID</string>
             <key>signingStyle</key><string>automatic</string>
             <key>manageAppVersionAndBuildNumber</key><true/>
           </dict></plist>
           EOT
-          xcodebuild -exportArchive \
-            -archivePath build/Switchboard.xcarchive \
-            -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
-            -exportPath build/export \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$KEY" \
-            -authenticationKeyID "$KEY_ID" \
-            -authenticationKeyIssuerID "$ISSUER_ID"
-          rm -f "$KEY"
+            xcodebuild -exportArchive \
+              -archivePath build/Switchboard.xcarchive \
+              -exportOptionsPlist "$RUNNER_TEMP/$1.plist" \
+              -exportPath "build/$1" \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath "$KEY" \
+              -authenticationKeyID "$KEY_ID" \
+              -authenticationKeyIssuerID "$ISSUER_ID"
+          }
+          export_archive export
+          unzip -q build/export/*.ipa -d build/ipa
+          for bundle in build/ipa/Payload/Switchboard.app build/ipa/Payload/Switchboard.app/PlugIns/SwitchboardWidgets.appex; do
+            codesign -d --entitlements - --xml "$bundle" 2>/dev/null | grep -q "app.switchboards.shared" \
+              || { echo "::error::$bundle lost its shared keychain group"; exit 1; }
+          done
+          export_archive upload

@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 struct RootView: View {
     @Environment(HomeStore.self) private var store
@@ -7,15 +8,24 @@ struct RootView: View {
 
     var body: some View {
         content
+            // Beyond this size the controls no longer fit next to their names.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .onChange(of: scenePhase) { _, phase in
-                // Nothing runs in the background; coming back fetches fresh data.
+                // Nothing keeps running in the background; coming back fetches fresh data.
                 if phase == .active { Task { await store.activate() }; sensors.start() }
-                if phase == .background { store.suspend(); sensors.stop() }
+                if phase == .background {
+                    store.suspend()
+                    sensors.stop()
+                    AlertCheck.schedule(sensors)
+                    if !store.isDemo { SwitchboardShortcuts.updateAppShortcutParameters() }  // the names Siri knows
+                    WidgetCenter.shared.reloadAllTimelines()
+                    if #available(iOS 18, *) { ControlCenter.shared.reloadAllControls() }
+                }
             }
             .onChange(of: store.isDemo) { _, demo in
                 if demo { sensors.useDemo() } else { sensors.leaveDemo() }
             }
-            .task { sensors.start() }
+            .task { store.startPolling(); sensors.start() }
     }
 
     @ViewBuilder private var content: some View {
@@ -23,48 +33,20 @@ struct RootView: View {
             SetupView()
         } else {
             TabView {
-                HomeView()
-                    .tabItem { Label("Home", systemImage: "house.fill") }
-                PlaceholderView(title: "Automations", systemImage: "bolt.fill",
-                                message: "Schedules and routines across all your devices are coming soon.")
-                    .tabItem { Label("Automations", systemImage: "bolt.fill") }
-                DevicesView()
-                    .tabItem { Label("Devices", systemImage: "square.grid.2x2.fill") }
-                SettingsView()
-                    .tabItem { Label("Settings", systemImage: "slider.horizontal.3") }
+                HomeView().tabItem { Label("Home", systemImage: "house.fill") }
+                DevicesView().tabItem { Label("Devices", systemImage: "square.grid.2x2.fill") }
+                SettingsView().tabItem { Label("Settings", systemImage: "slider.horizontal.3") }
             }
             .tint(.white)
         }
     }
 }
 
-struct PlaceholderView: View {
-    let title: String
-    let systemImage: String
-    let message: String
-
-    var body: some View {
-        ZStack {
-            Backdrop()
-            VStack(spacing: 14) {
-                Image(systemName: systemImage).font(.system(size: 34, weight: .medium))
-                Text(title).font(.system(size: 28, weight: .bold))
-                Text(message).font(.system(size: 15)).multilineTextAlignment(.center)
-                    .foregroundStyle(Theme.secondaryText)
-            }
-            .padding(28)
-            .glass()
-            .padding(24)
-        }
-    }
-}
-
 struct SettingsView: View {
     @Environment(HomeStore.self) private var store
-    @State private var showTuya = false
-    @State private var showHue = false
-    @State private var showSwitchBot = false
     @Environment(SensorStore.self) private var sensors
+    @State private var connecting: Service?
+    @State private var disconnecting: Service?
 
     private static var versionString: String {
         let info = Bundle.main.infoDictionary
@@ -74,80 +56,82 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        ZStack {
-            Backdrop()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text("Settings").font(.system(size: 42, weight: .bold)).padding(.leading, 6)
-                    SectionLabel("Services")
-                    serviceCard(title: "Philips Hue",
-                                detail: store.isDemo ? "Demo Bridge" : (store.bridgeHost ?? "Not connected"),
-                                note: store.isDemo ? "Demo data, no bridge connected" : nil)
-                    if store.isDemo {
-                        action("Leave demo") { store.leaveDemo() }
-                    } else if store.hueConnected {
-                        action("Disconnect Hue bridge") { store.disconnectHue() }
-                    } else {
-                        action("Connect Hue bridge") { showHue = true }
-                    }
-                    serviceCard(title: "Smart Life",
-                                detail: store.tuyaAccount.map { "Account \($0)" } ?? "Not connected",
-                                note: store.tuyaConnected ? localNote : nil)
-                    if store.tuyaConnected {
-                        action("Disconnect Smart Life") { store.disconnectTuya() }
-                    } else {
-                        action("Connect Smart Life") { showTuya = true }
-                    }
-                    serviceCard(title: "SwitchBot",
-                                detail: sensors.connected ? "\(sensors.thermometers.count) thermometer\(sensors.thermometers.count == 1 ? "" : "s")" : (sensors.isDemo ? "Demo thermometers" : "Not connected"),
-                                note: nil)
-                    if sensors.connected {
-                        action("Disconnect SwitchBot") { sensors.disconnect() }
-                    } else {
-                        action("Connect SwitchBot") { showSwitchBot = true }
-                    }
-                    SectionLabel("App icon")
-                    IconPicker()
-                    Text("Switchboard \(Self.versionString)").font(.footnote).foregroundStyle(Theme.secondaryText)
-                        .frame(maxWidth: .infinity).padding(.top, 8)
+        Screen {
+            ScreenTitle("Settings")
+            SectionLabel("Services")
+            ForEach(Service.allCases) { card($0) }
+            if store.isDemo { Button("Leave demo") { store.leaveDemo() }.buttonStyle(.glassWide) }
+            SectionLabel("Widgets and Siri")
+            Steps(steps: [
+                .init(text: "Home Screen: hold an empty spot, tap Edit > Add Widget and choose Switchboard. It shows your favorites; hold a card in this app to add one."),
+                .init(text: "Lock Screen: hold it, tap Customize, then tap below the clock."),
+                .init(text: "Control Center (iOS 18): open it, hold an empty spot, tap Add a Control and search for Switchboard."),
+                .init(text: "Siri: say \"Turn off all lights in Switchboard\", or build your own in the Shortcuts app."),
+            ])
+            SectionLabel("App icon")
+            IconPicker()
+            Text("Switchboard \(Self.versionString)").font(.footnote).foregroundStyle(Theme.secondaryText)
+                .frame(maxWidth: .infinity).padding(.top, 8)
+        }
+        .sheet(item: $connecting) { $0.setup }
+        .confirmationDialog("Disconnect \(disconnecting?.title ?? "")?",
+                            isPresented: Binding(get: { disconnecting != nil }, set: { if !$0 { disconnecting = nil } }),
+                            titleVisibility: .visible, presenting: disconnecting) { service in
+            Button("Disconnect", role: .destructive) { disconnect(service) }
+        } message: { _ in
+            Text("Its devices disappear from this app until you connect it again. Your rooms, scenes and history are kept.")
+        }
+    }
+
+    private func isConnected(_ service: Service) -> Bool {
+        switch service {
+        case .hue: return store.hueConnected
+        case .smartLife: return store.tuyaConnected
+        case .switchBot: return sensors.connected
+        }
+    }
+
+    private func detail(_ service: Service) -> String {
+        if store.isDemo || (service == .switchBot && sensors.isDemo) { return "Demo" }
+        guard isConnected(service) else { return "Not connected" }
+        switch service {
+        case .hue: return "Bridge \(store.bridgeHost ?? "")"
+        case .smartLife:
+            return store.localCapableCount > 0
+                ? "\(store.localDeviceCount) of \(store.localCapableCount) devices controlled over your Wi-Fi" : "Controlled through the cloud"
+        case .switchBot:
+            let count = sensors.thermometers.count + store.accessories.count + store.allLights.filter { $0.source == .switchBot }.count
+            return "\(count) device\(count == 1 ? "" : "s")"
+        }
+    }
+
+    private func card(_ service: Service) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 14) {
+                Image(systemName: service.symbol).scaledFont(22, .medium).frame(width: 32)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(service.title).scaledFont(19, .semibold)
+                    Text(detail(service)).scaledFont(14).foregroundStyle(Theme.secondaryText)
                 }
-                .padding(16)
-                .foregroundStyle(.white)
+                Spacer()
+                if isConnected(service) { Image(systemName: "checkmark.circle.fill").scaledFont(20, .medium).foregroundStyle(.green) }
             }
-            .scrollIndicators(.hidden)
+            if service == .smartLife { ErrorBanner(message: store.tuyaError) }
+            if isConnected(service) {
+                Button("Disconnect \(service.title)") { disconnecting = service }.buttonStyle(.soft)
+            } else {
+                Button("Connect \(service.title)") { connecting = service }.buttonStyle(.soft)
+            }
         }
-        .sheet(isPresented: $showTuya) { TuyaSetupView() }
-        .sheet(isPresented: $showHue) { HuePairingSheet() }
-        .sheet(isPresented: $showSwitchBot) { SwitchBotSetupView() }
+        .card()
     }
 
-    /// Explains whether Smart Life devices are controlled over the home network (fast, no cloud limits).
-    private var localNote: String {
-        let control = store.localCapableCount > 0
-            ? "Home network control: \(store.localDeviceCount) of \(store.localCapableCount) devices"
-            : "Using the Smart Life cloud"
-        return control + (store.tuyaError.map { "\n\n\($0)" } ?? "")
-    }
-
-    private func serviceCard(title: String, detail: String, note: String?) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.system(size: 13, weight: .semibold)).tracking(1.2).foregroundStyle(Theme.secondaryText)
-            Text(detail).font(.system(size: 19, weight: .semibold))
-            if let note { Text(note).font(.system(size: 14)).foregroundStyle(Theme.secondaryText) }
+    private func disconnect(_ service: Service) {
+        switch service {
+        case .hue: store.disconnectHue()
+        case .smartLife: store.disconnectTuya()
+        case .switchBot: sensors.disconnect()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18)
-        .glass()
-    }
-
-    private func action(_ title: String, _ run: @escaping () -> Void) -> some View {
-        Button(action: run) {
-            Text(title)
-                .font(.system(size: 17, weight: .semibold))
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .glass(radius: 26)
-        }
-        .buttonStyle(.plain)
     }
 }
 
@@ -187,7 +171,7 @@ struct IconPicker: View {
                                         .strokeBorder(.white, lineWidth: current == option.alternateName ? 3 : 0)
                                 )
                                 .shadow(color: .black.opacity(0.3), radius: 4, y: 2)
-                            Text(option.title).font(.system(size: 11, weight: .semibold))
+                            Text(option.title).scaledFont(11, .semibold)
                         }
                     }
                     .buttonStyle(.plain)
@@ -197,12 +181,11 @@ struct IconPicker: View {
                 }
             }
             if let error {
-                Text(error).font(.system(size: 13)).foregroundStyle(Theme.accent)
+                Text(error).scaledFont(13).foregroundStyle(Theme.accent)
                     .accessibilityIdentifier("icon-error")
             }
         }
-        .padding(18)
-        .glass()
+        .card()
     }
 
     private static func message(for err: Error) -> String {

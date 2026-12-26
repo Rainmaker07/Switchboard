@@ -2,7 +2,7 @@ import SwiftUI
 import Observation
 
 /// SwitchBot thermometers: current values from the cloud, history from Bluetooth, CSV files and
-/// the values seen while the app is open. History is kept on the phone.
+/// the values seen while the app is open. History is kept on the phone, and read only when it is looked at.
 @Observable
 @MainActor
 final class SensorStore {
@@ -20,8 +20,13 @@ final class SensorStore {
     private(set) var isDemo = false
     var error: String?
     private(set) var download: Download?
-    private(set) var downloadMessage: String?
-    private(set) var nearby: [NearbyMeter] = []
+    /// What came of the last download or import, for each thermometer.
+    private(set) var messages: [String: String] = [:]
+    private(set) var nearby: [String: [NearbyMeter]] = [:]
+    private(set) var alerts: [String: ClimateAlert] = [:]
+
+    /// Gets the account's other devices.
+    @ObservationIgnored weak var home: HomeStore?
 
     private var client: SwitchBotClient?
     @ObservationIgnored private var bluetooth: MeterBluetooth?
@@ -30,10 +35,10 @@ final class SensorStore {
     @ObservationIgnored private var pollTask: Task<Void, Never>?
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
     @ObservationIgnored private let folder: URL
+    /// Counts the changes to each history file, to notice one made while the file was being read.
+    @ObservationIgnored private var changes: [String: Int] = [:]
 
-    private static let tokenAccount = "switchBotToken"
-    private static let secretAccount = "switchBotSecret"
-    private static let listKey = "switchBotThermometers"
+    private static let alertsKey = "climateAlerts"
     private nonisolated static let syncedKey = "switchBotSynced"
     private nonisolated static let peripheralKey = "switchBotPeripherals"
     /// The cloud allows 10,000 requests a day; every 5 minutes is far below that.
@@ -55,14 +60,14 @@ final class SensorStore {
     }
 
     private func restore() {
-        guard let token = Keychain.get(Self.tokenAccount), let secret = Keychain.get(Self.secretAccount) else { return }
+        guard let token = Keychain.get(HomeStore.switchBotTokenAccount),
+              let secret = Keychain.get(HomeStore.switchBotSecretAccount) else { return }
         client = SwitchBotClient(token: token, secret: secret)
         connected = true
-        if let data = UserDefaults.standard.data(forKey: Self.listKey),
-           let list = try? JSONDecoder().decode([Thermometer].self, from: data) {
-            thermometers = list
-        }
-        Task { await loadHistories() }
+        thermometers = Keychain.decode([Thermometer].self, Thermometer.listKey) ?? []
+        statuses = Keychain.decode([String: SensorStatus].self, Thermometer.statusesKey) ?? [:]
+        alerts = UserDefaults.standard.data(forKey: Self.alertsKey)
+            .flatMap { try? JSONDecoder().decode([String: ClimateAlert].self, from: $0) } ?? [:]
     }
 
     func useDemo() {
@@ -83,17 +88,19 @@ final class SensorStore {
 
     func connect(token: String, secret: String) async throws {
         let client = SwitchBotClient(token: token, secret: secret)
-        let list = try await client.thermometers()
+        let list = try await client.devices().compactMap(\.thermometer)
         leaveDemo()
+        home?.leaveDemo()  // don't mix real thermometers with demo lights
         self.client = client
-        Keychain.set(token, for: Self.tokenAccount)
-        Keychain.set(secret, for: Self.secretAccount)
+        Keychain.set(token, for: HomeStore.switchBotTokenAccount)
+        Keychain.set(secret, for: HomeStore.switchBotSecretAccount)
         connected = true
         error = nil
         setList(list)
         lastRefresh = .distantPast  // in case a refresh for the previous account is still finishing
         await refresh()
         start()
+        home?.startPolling()
     }
 
     /// Forgets the account. The downloaded history stays on the phone.
@@ -106,14 +113,13 @@ final class SensorStore {
         statuses = [:]
         histories = [:]
         error = nil
-        Keychain.delete(Self.tokenAccount)
-        Keychain.delete(Self.secretAccount)
-        UserDefaults.standard.removeObject(forKey: Self.listKey)
+        [HomeStore.switchBotTokenAccount, HomeStore.switchBotSecretAccount, Thermometer.listKey, Thermometer.statusesKey].forEach(Keychain.delete)
+        Task { [home] in await home?.updateSwitchBot(nil, []) }
     }
 
     private func setList(_ list: [Thermometer]) {
         thermometers = list
-        UserDefaults.standard.set(try? JSONEncoder().encode(list), forKey: Self.listKey)
+        Keychain.encode(list, for: Thermometer.listKey)
     }
 
     // MARK: Current values
@@ -152,10 +158,11 @@ final class SensorStore {
         guard let client else { return }
         lastRefresh = Date()
         do {
-            let list = try await client.thermometers()
+            let devices = try await client.devices()
             guard client == self.client else { return }
+            let list = devices.compactMap(\.thermometer)
             if list != thermometers { setList(list) }
-            await loadHistories()
+            let others = Task { [home] in await home?.updateSwitchBot(client, devices) }
             let results = await withTaskGroup(of: (String, Result<SensorStatus, Error>).self,
                                               returning: [(String, Result<SensorStatus, Error>)].self) { group in
                 for id in list.map(\.id) {
@@ -176,6 +183,9 @@ final class SensorStore {
                 }
             }
             report(failure)
+            Keychain.encode(statuses, for: Thermometer.statusesKey)
+            await checkAlerts()
+            await others.value
         } catch {
             if client == self.client { report(error) }
         }
@@ -188,9 +198,13 @@ final class SensorStore {
 
     private func record(_ new: SensorStatus, for id: String) {
         var status = new
-        if (status.temperature ?? 0) == 0, (status.humidity ?? 0) == 0 {  // the cloud has nothing yet (no hub in range)
-            status.temperature = nil
-            status.humidity = nil
+        if (status.temperature ?? 0) == 0, (status.humidity ?? 0) == 0 {
+            // The cloud has nothing (no hub in range), so keep the last reading and its date.
+            status.temperature = statuses[id]?.temperature
+            status.humidity = statuses[id]?.humidity
+            status.date = statuses[id]?.date ?? status.date
+            statuses[id] = status
+            return
         }
         statuses[id] = status
         if let t = status.temperature {
@@ -199,39 +213,75 @@ final class SensorStore {
         }
     }
 
+    // MARK: Alerts
+
+    func setAlert(_ alert: ClimateAlert, for id: String) {
+        alerts[id] = alert.isEmpty ? nil : alert
+        saveAlerts()
+    }
+
+    private func saveAlerts() {
+        if !isDemo { UserDefaults.standard.set(try? JSONEncoder().encode(alerts), forKey: Self.alertsKey) }
+    }
+
+    /// Warns about readings that crossed a limit.
+    private func checkAlerts() async {
+        var warnings: [(String, String)] = []
+        for meter in thermometers {
+            // An old reading says nothing about now.
+            guard var alert = alerts[meter.id], let status = statuses[meter.id], status.date.timeIntervalSinceNow > -900 else { continue }
+            warnings += alert.check(status).map { (home?.layout.names[meter.id] ?? meter.name, $0) }
+            if alerts[meter.id] != alert { alerts[meter.id] = alert }
+        }
+        saveAlerts()
+        for (name, text) in warnings { await Notifications.warn(name, text) }
+    }
+
     // MARK: History
 
     private func file(_ id: String) -> URL {
         folder.appending(path: id.filter { $0.isLetter || $0.isNumber } + ".history")
     }
 
+    /// Reads a history file, and tidies it up if many readings in it have been replaced by newer ones.
     private nonisolated static func read(_ url: URL) -> History {
-        (try? Data(contentsOf: url)).map { History(data: $0) } ?? History()
+        guard let data = try? Data(contentsOf: url) else { return History() }
+        let history = History(data: data)
+        let tidy = history.encoded()
+        if data.count > tidy.count + 12_000 { try? tidy.write(to: url, options: .atomic) }
+        return history
     }
 
-    private func loadHistories() async {
-        for id in thermometers.map(\.id) where histories[id] == nil {
-            let url = file(id)
+    /// Reads the history of a thermometer, if that hasn't happened yet.
+    func loadHistory(_ id: String) async {
+        guard !isDemo else { return }
+        let url = file(id)
+        while histories[id] == nil {
+            let version = changes[id]
             let loaded = await withCheckedContinuation { done in
                 Self.disk.async { done.resume(returning: Self.read(url)) }
             }
-            if histories[id] == nil, thermometers.contains(where: { $0.id == id }) { histories[id] = loaded }
+            if changes[id] == version, histories[id] == nil { histories[id] = loaded }
         }
     }
 
     /// Adds readings and saves them. `synced` marks how far the Bluetooth download has got; it is
     /// only remembered once the readings are safely stored.
     func add(_ samples: [Sample], to id: String, synced: Int? = nil) {
-        guard !samples.isEmpty else { return }
-        let url = file(id)
-        var history = histories[id] ?? (isDemo ? History() : Self.disk.sync { Self.read(url) })
-        history.merge(samples)
-        histories[id] = history
+        guard let last = samples.max(by: { $0.time < $1.time }) else { return }
+        histories[id]?.merge(samples)
+        if let status = statuses[id], status.temperature == nil || last.date > status.date {
+            statuses[id]?.temperature = last.temperature
+            statuses[id]?.humidity = last.humidity
+            statuses[id]?.date = last.date
+        }
         guard !isDemo else { return }
-        Self.disk.async { [folder, history] in
+        changes[id, default: 0] += 1
+        let url = file(id)
+        Self.disk.async { [folder] in
             do {
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                try history.encoded().write(to: url, options: .atomic)
+                try History.append(samples, to: url)
                 if let synced { Self.save(String(synced), Self.syncedKey, id) }
             } catch {}
         }
@@ -239,14 +289,14 @@ final class SensorStore {
 
     /// Adds the readings from a CSV file exported by the SwitchBot app.
     func importCSV(_ url: URL, into id: String) {
-        downloadMessage = "Importing…"
+        messages[id] = "Importing…"
         Task {
             do {
                 let samples = try await Task.detached { try HistoryCSV.read(url) }.value
                 add(samples, to: id)
-                downloadMessage = "Imported \(samples.count) readings."
+                messages[id] = "Imported \(samples.count) readings."
             } catch {
-                downloadMessage = error.localizedDescription
+                messages[id] = error.localizedDescription
             }
         }
     }
@@ -263,9 +313,9 @@ final class SensorStore {
         UserDefaults.standard.set(all, forKey: key)
     }
 
-    func clearDownloadMessage() {
-        downloadMessage = nil
-        nearby = []
+    func clearMessage(_ id: String) {
+        messages[id] = nil
+        nearby[id] = nil
     }
 
     func cancelDownload() {
@@ -275,8 +325,7 @@ final class SensorStore {
     func downloadHistory(_ meter: Thermometer, picked: UUID? = nil) {
         guard download == nil, !isDemo else { return }
         download = Download(deviceID: meter.id)
-        downloadMessage = nil
-        nearby = []
+        clearMessage(meter.id)
         let bluetooth = self.bluetooth ?? MeterBluetooth()
         self.bluetooth = bluetooth
         let known = saved(Self.peripheralKey, meter.id).flatMap(UUID.init(uuidString:))
@@ -297,12 +346,12 @@ final class SensorStore {
                     self.download = Download(deviceID: meter.id, done: done, total: total)
                 }
                 Self.save(peripheral.uuidString, Self.peripheralKey, meter.id)
-                downloadMessage = count == 0 ? "Already up to date." : "Downloaded \(count) readings."
+                messages[meter.id] = count == 0 ? "Already up to date." : "Downloaded \(count) readings."
             } catch is CancellationError {
-                downloadMessage = "Stopped. What arrived is saved."
+                messages[meter.id] = "Stopped. What arrived is saved."
             } catch {
-                downloadMessage = error.localizedDescription
-                nearby = bluetooth.nearby
+                messages[meter.id] = error.localizedDescription
+                nearby[meter.id] = bluetooth.nearby
             }
             download = nil
             UIApplication.shared.isIdleTimerDisabled = false

@@ -3,6 +3,10 @@ import UIKit
 
 /// Converts Tuya devices into the app's light model and builds Tuya commands.
 extension TuyaDevice {
+    var values: [String: JSONValue] {
+        Dictionary((status ?? []).map { ($0.code, $0.value) }, uniquingKeysWith: { a, _ in a })
+    }
+
     /// The data point that switches the light: `switch_led`, or `light` on ceiling fan lights.
     private var lightPowerCode: String? {
         let codes = (status ?? []).filter { $0.value.boolValue != nil }.map(\.code)
@@ -14,8 +18,8 @@ extension TuyaDevice {
     /// Air conditioners often have a display light; that doesn't make them a lamp.
     var isLight: Bool { lightPowerCode != nil && category != "kt" && !isClimate }
 
-    func toLight() -> HueLight {
-        let s = Dictionary((status ?? []).map { ($0.code, $0.value) }, uniquingKeysWith: { a, _ in a })
+    func toLight() -> Light {
+        let s = values
 
         let power = lightPowerCode ?? "switch_led"
         // Old-style `bright_value` / `temp_value` are 25...255 / 0...255 on bulbs, but 10...1000 / 0...1000
@@ -31,7 +35,8 @@ extension TuyaDevice {
 
         let info = TuyaInfo(deviceID: id, brightnessCode: bCode, brightnessRange: bRange,
                             temperatureCode: tCode, temperatureRange: tRange, hasColor: hasColor,
-                            powerCode: power, hasWorkMode: s["work_mode"] != nil)
+                            powerCode: power, hasWorkMode: s["work_mode"] != nil,
+                            countdownCode: s["countdown"]?.intValue != nil ? "countdown" : nil)
 
         var brightness = 100.0
         if hasColor, !isWhite, let hsv = s["colour_data_v2"]?.hsv {
@@ -58,11 +63,43 @@ extension TuyaDevice {
             mirek = Int((500 - min(max(f, 0), 1) * 347).rounded())  // Tuya 0 = warm, max = cold
         }
 
-        return HueLight(id: "tuya:\(id)", name: name, isOn: s[power]?.boolValue ?? false,
+        return Light(id: "tuya:\(id)", name: name, isOn: s[power]?.boolValue ?? false,
                         brightness: brightness, xy: xy, mirek: mirek, isWhiteMode: isWhite,
                         source: .tuya, tuya: info, online: online ?? true,
                         dimmable: bCode != nil || hasColor)
     }
+
+    // Plugs and switches ----------------------------------------------------
+
+    /// The on/off data points of a plug, power strip or wall switch ("switch_1", "switch_2", ...).
+    private var switchCodes: [String] {
+        guard ["cz", "pc", "kg", "tdq", "dlq"].contains(category ?? ""), !isLight, !isClimate else { return [] }
+        let codes = (status ?? []).filter { $0.value.boolValue != nil }.map(\.code)
+        let numbered = codes.filter { $0.hasPrefix("switch_") && Int($0.dropFirst(7)) != nil }.sorted()
+        return numbered.isEmpty ? codes.filter { $0 == "switch" } : numbered
+    }
+
+    var isPlug: Bool { !switchCodes.isEmpty }
+
+    /// One switchable entry per socket. Wall switches count as lamps, because that is what they usually control.
+    func toPlugs() -> [Light] {
+        let s = values, codes = switchCodes
+        return codes.map { code in
+            let number = code.split(separator: "_").last.map(String.init) ?? "1"
+            let countdown = code == "switch" ? "countdown" : "countdown_\(number)"
+            let info = TuyaInfo(deviceID: id, brightnessRange: 10...1000, temperatureRange: 0...1000, hasColor: false,
+                                powerCode: code, hasWorkMode: false,
+                                countdownCode: s[countdown]?.intValue != nil ? countdown : nil)
+            return Light(id: codes.count == 1 ? "tuya:\(id)" : "tuya:\(id):\(code)",
+                         name: codes.count == 1 ? name : "\(name) \(number)",
+                         isOn: s[code]?.boolValue ?? false, brightness: 100,
+                         source: .tuya, tuya: info, online: online ?? true, dimmable: false,
+                         kind: ["kg", "tdq"].contains(category ?? "") ? .lamp : .plug)
+        }
+    }
+
+    /// Every light and socket of this device.
+    var lights: [Light] { isLight ? [toLight()] : toPlugs() }
 }
 
 enum TuyaMapping {
@@ -80,19 +117,19 @@ enum TuyaMapping {
 }
 
 enum TuyaCommands {
-    static func power(_ light: HueLight, on: Bool) -> [TuyaCommand] {
+    static func power(_ light: Light, on: Bool) -> [TuyaCommand] {
         [TuyaCommand(code: light.tuya?.powerCode ?? "switch_led", value: .bool(on))]
     }
 
-    private static func powerOn(_ light: HueLight) -> TuyaCommand {
+    private static func powerOn(_ light: Light) -> TuyaCommand {
         TuyaCommand(code: light.tuya?.powerCode ?? "switch_led", value: .bool(true))
     }
 
-    private static func mode(_ light: HueLight, _ name: String) -> [TuyaCommand] {
+    private static func mode(_ light: Light, _ name: String) -> [TuyaCommand] {
         (light.tuya?.hasWorkMode ?? true) ? [TuyaCommand(code: "work_mode", value: .string(name))] : []
     }
 
-    static func brightness(_ light: HueLight, percent: Double) -> [TuyaCommand] {
+    static func brightness(_ light: Light, percent: Double) -> [TuyaCommand] {
         guard let info = light.tuya else { return [] }
         if info.hasColor, !light.isWhiteMode {
             let hs = ColorMath.hueSat(of: light.color)
@@ -106,7 +143,7 @@ enum TuyaCommands {
                 TuyaCommand(code: code, value: .int(TuyaMapping.raw(percent, in: info.brightnessRange)))]
     }
 
-    static func color(_ light: HueLight, color: Color) -> [TuyaCommand] {
+    static func color(_ light: Light, color: Color) -> [TuyaCommand] {
         let hs = ColorMath.hueSat(of: color)
         return [powerOn(light)] + mode(light, "colour") +
             [TuyaCommand(code: "colour_data_v2", value: .hsv(h: Int((hs.hue * 360).rounded()) % 360,
@@ -114,7 +151,7 @@ enum TuyaCommands {
                                                              v: max(10, Int((light.brightness * 10).rounded()))))]
     }
 
-    static func temperature(_ light: HueLight, mirek: Int) -> [TuyaCommand] {
+    static func temperature(_ light: Light, mirek: Int) -> [TuyaCommand] {
         guard let info = light.tuya, let code = info.temperatureCode else { return [] }
         let f = (500 - Double(min(max(mirek, 153), 500))) / 347
         let raw = info.temperatureRange.lowerBound + Int((f * Double(info.temperatureRange.upperBound - info.temperatureRange.lowerBound)).rounded())

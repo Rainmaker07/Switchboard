@@ -71,6 +71,8 @@ enum ColorMath {
         let ui = UIColor(color)
         var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         ui.getHue(&h, saturation: &s, brightness: &b, alpha: &a)
+        // Next to no color: the hue of a cool white is noise, so it gets a neutral card.
+        if s < 0.15 { return Color(hue: 0.6, saturation: 0.16, brightness: 0.68) }
         return Color(hue: Double(h), saturation: Double(min(max(s, 0.55), 0.9)), brightness: 0.78)
     }
 
