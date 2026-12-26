@@ -13,7 +13,7 @@ Current version: **0.8.0 (build 17)**. The version is bumped on every update (se
 - **Timers**: "Turn off in..." 15 minutes to 8 hours. See [Timers](#timers) for what runs without the phone.
 - **Light**: color wheel, white color temperature (in the range the lamp really has), brightness and the colors you used last.
 - **Widgets, Control Center, Siri and Shortcuts**: see [below](#widgets-control-center-siri).
-- **Smooth sliders**: brightness, color and temperature change on screen while you drag, and are sent when you lift your finger. A room slider dims the lights that are on together and keeps their differences (or turns the whole room on if it was off).
+- **Smooth sliders**: swiping up or down over a slider scrolls the page. Brightness, color and temperature change on screen while you drag, and are sent when you lift your finger. A room slider dims the lights that are on together and keeps their differences (or turns the whole room on if it was off).
 - **Offline lights** are marked and disabled.
 - **Hue Bridge pairing**: find the bridge, press its link button, tap Pair. Talks to the bridge directly over your local network (Hue CLIP API v2), no cloud account.
 - **Smart Life lights and plugs**: on/off, brightness, color and color temperature. Each socket of a power strip and each button of a wall switch is its own entry. Switching a room or "all lights" leaves plugs alone.
@@ -177,7 +177,7 @@ On every push (`.github/workflows/ios.yml`, macOS runner):
   - New: Home and Lock Screen widgets, Control Center buttons, Siri and Shortcuts, favorites, own scenes across brands, off timers, Hue zones, thermometer alerts, smart plugs, ceiling fan speed and direction, other SwitchBot devices, rooms that mix brands, renaming, long-press menus, a Home summary, step-by-step setup with links.
   - Better: Apple's Liquid Glass on iOS 26, text follows the iOS text size, haptic feedback, the percentage shows while you drag, active scenes are marked, room dimming keeps the differences between lights, thermometers show how old a reading is, disconnecting asks first. The empty Automations tab is gone.
   - Faster: only the newest change per device is sent, so nothing piles up when a device doesn't answer; the last known state shows right away at launch; thermometer history is loaded only when you open it, and new readings are added to the file instead of rewriting it.
-  - Fixed: CSV files with US dates or AM/PM; offline lights could be changed on their own page; cool white lights had a yellowish card; "Recent colors" was a fixed list; the White/Color switch didn't follow scenes; the color temperature slider offered values a lamp doesn't have; the first Bluetooth download failed while iOS asked for permission; download messages could show under another thermometer.
+  - Fixed: the page could not be scrolled from a brightness bar; CSV files with US dates or AM/PM; offline lights could be changed on their own page; cool white lights had a yellowish card; "Recent colors" was a fixed list; the White/Color switch didn't follow scenes; the color temperature slider offered values a lamp doesn't have; the first Bluetooth download failed while iOS asked for permission; download messages could show under another thermometer.
   - Inside: `HomeStore` is split by service, shared buttons, fields and text styles, tests for all of the above.
 - **0.7.1 (16)**: New slider look: a slimmer bar, a smaller knob and a fill that brightens towards it; lights that are off show only a faint bar.
 - **0.7.0 (15)**: Full code review.

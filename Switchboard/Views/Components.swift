@@ -14,7 +14,7 @@ struct GlassSlider: View {
     var onDrag: (Double?) -> Void = { _ in }
     var onCommit: (Double) -> Void
 
-    @GestureState private var dragged: Double?
+    @State private var dragged: Double?
 
     private static let barHeight: CGFloat = 8
     private static let knobSize: CGFloat = 16
@@ -45,15 +45,15 @@ struct GlassSlider: View {
             }
             .frame(width: w, height: Self.touchHeight)
             .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .updating($dragged) { g, state, _ in state = isScroll(g) ? nil : value(at: g.location.x, width: w) }
-                    .onEnded { g in
-                        guard !isScroll(g) else { return }
-                        Haptics.tap()
-                        onCommit(value(at: g.location.x, width: w))
-                    }
-            )
+            .overlay {
+                SliderTouches(onMove: { dragged = value(at: $0, width: w) },
+                              onEnd: { x in
+                                  dragged = nil
+                                  Haptics.tap()
+                                  onCommit(value(at: x, width: w))
+                              },
+                              onCancel: { dragged = nil })
+            }
         }
         .frame(height: Self.touchHeight)
         .onChange(of: dragged) { _, new in onDrag(new) }
@@ -62,14 +62,62 @@ struct GlassSlider: View {
         }
     }
 
-    /// A mostly vertical swipe that happens to start on the slider is meant for the page.
-    private func isScroll(_ g: DragGesture.Value) -> Bool {
-        abs(g.translation.height) > 24 && abs(g.translation.height) > 2 * abs(g.translation.width)
-    }
-
     private func value(at x: CGFloat, width: CGFloat) -> Double {
         let f = min(max(Double(x / max(width, 1)), 0), 1)
         return range.lowerBound + f * (range.upperBound - range.lowerBound)
+    }
+}
+
+/// Touches for a horizontal slider on a scrolling page. SwiftUI's drag gesture would keep the page from
+/// scrolling, so this only takes over when the finger moves sideways (or taps); up and down scrolls the page.
+private struct SliderTouches: UIViewRepresentable {
+    let onMove: (CGFloat) -> Void
+    let onEnd: (CGFloat) -> Void
+    let onCancel: () -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.pan))
+        pan.maximumNumberOfTouches = 1
+        pan.delegate = context.coordinator
+        view.addGestureRecognizer(pan)
+        view.addGestureRecognizer(UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tap)))
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        context.coordinator.parent = self
+        view.isUserInteractionEnabled = context.environment.isEnabled
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        var parent: SliderTouches
+        init(_ parent: SliderTouches) { self.parent = parent }
+
+        @objc func pan(_ pan: UIPanGestureRecognizer) {
+            let x = pan.location(in: pan.view).x
+            switch pan.state {
+            case .began, .changed: parent.onMove(x)
+            case .ended: parent.onEnd(x)
+            case .cancelled, .failed: parent.onCancel()
+            default: break
+            }
+        }
+
+        @objc func tap(_ tap: UITapGestureRecognizer) { parent.onEnd(tap.location(in: tap.view).x) }
+
+        func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
+            guard let pan = gesture as? UIPanGestureRecognizer else { return true }
+            let speed = pan.velocity(in: pan.view)
+            return abs(speed.x) > abs(speed.y)
+        }
+
+        /// The page waits for the slider to say no, so that a sideways drag never scrolls as well.
+        func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+            gesture is UIPanGestureRecognizer && other.view is UIScrollView
+        }
     }
 }
 

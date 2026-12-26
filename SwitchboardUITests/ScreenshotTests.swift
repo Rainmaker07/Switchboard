@@ -95,6 +95,31 @@ final class ScreenshotTests: XCTestCase {
         snap("08b-setup-steps")
     }
 
+    /// A brightness bar must not get in the way of scrolling.
+    func testSlidersLetThePageScroll() {
+        let slider = app.sliders["Living room brightness"]
+        XCTAssertTrue(slider.waitForExistence(timeout: 15))
+        for _ in 0..<4 where !slider.isHittable { app.swipeUp() }
+        let before = slider.frame.minY
+        let value = slider.value as? String
+
+        let start = slider.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -220)))
+        sleep(1)
+        XCTAssertLessThan(slider.frame.minY, before - 50, "a swipe up on the bar scrolls the page")
+        XCTAssertEqual(slider.value as? String, value, "and leaves the brightness alone")
+
+        for _ in 0..<4 where !slider.isHittable { app.swipeDown() }
+        let left = slider.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5))
+        left.press(forDuration: 0.05, thenDragTo: slider.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)))
+        XCTAssertNotEqual(slider.value as? String, value, "a sideways drag changes it")
+
+        let dragged = slider.value as? String
+        slider.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        XCTAssertNotEqual(slider.value as? String, dragged, "so does a tap")
+        XCTAssertFalse(app.buttons["Back"].exists, "without opening the room")
+    }
+
     /// Rooms and scenes made in the app.
     func testOwnRoomAndScene() throws {
         XCTAssertTrue(app.staticTexts["Living room"].waitForExistence(timeout: 15))

@@ -53,6 +53,7 @@ targets:
         excludes: [SensorStore.swift]
       - Switchboard/SwitchBot/SwitchBotClient.swift
       - Switchboard/SwitchBot/SwitchBotDevices.swift
+      - Switchboard/SwitchBot/History.swift  # the demo data has thermometer history
       - Switchboard/Intents/HomeIntents.swift
       - path: Switchboard/PrivacyInfo.xcprivacy
         buildPhase: resources
