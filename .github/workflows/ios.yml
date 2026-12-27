@@ -47,19 +47,8 @@ jobs:
         env:
           TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
         run: |
-          mkdir -p screenshots build/samples
+          mkdir -p screenshots build
           set -o pipefail
-          # Notes what the app is doing whenever it is busy, to explain a test that waits or times out.
-          ( while true; do
-              for pid in $(pgrep -x Switchboard); do
-                cpu=$(ps -o %cpu= -p "$pid" | cut -d. -f1 | tr -d ' ')
-                echo "$(date +%T) pid $pid cpu ${cpu:-?}%" >> build/samples/cpu.txt
-                if [ "${cpu:-0}" -ge 50 ]; then sample "$pid" 3 -mayDie -file "build/samples/$(date +%H%M%S).txt" >/dev/null 2>&1 || true; fi
-              done
-              sleep 10
-            done ) &
-          watcher=$!
-          trap 'kill $watcher' EXIT
           xcodebuild test \
             -project Switchboard.xcodeproj \
             -scheme Switchboard \
@@ -67,17 +56,6 @@ jobs:
             -resultBundlePath build/Test.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee build/xcodebuild.log
-
-      - name: What kept the app busy
-        if: always()
-        run: |
-          cat build/samples/cpu.txt 2>/dev/null | awk '$5+0 >= 50' | tail -40
-          for f in $(ls build/samples/[0-9]*.txt 2>/dev/null | tail -8); do
-            echo "=== $f"
-            sed -n '/Sort by top of stack/,/Binary Images/p' "$f" | head -20
-            echo "--- own code"
-            grep -E "\(in Switchboard(\.debug\.dylib)?\)" "$f" | head -25
-          done
 
       - name: Verify all app icons were compiled into the app
         run: |
