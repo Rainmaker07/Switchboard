@@ -34,10 +34,15 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(coffee.value as? String, "Off")
         coffee.tap()
         XCTAssertEqual(coffee.value as? String, "On")
-        app.buttons["favorite-Floor lamp"].press(forDuration: 1.2)
-        XCTAssertTrue(app.buttons["Turn off in…"].waitForExistence(timeout: 5))
+        // A system alert on the CI simulator can swallow the first long press.
+        let offIn = app.buttons["Turn off in…"]
+        for attempt in 1...2 where !offIn.exists {
+            app.buttons["favorite-Floor lamp"].press(forDuration: 1.2)
+            if !offIn.waitForExistence(timeout: 5) { snap("99-no-menu-\(attempt)") }  // published, to see what was there
+        }
+        XCTAssertTrue(offIn.exists)
         snap("01b-menu")
-        app.buttons["Turn off in…"].tap()
+        offIn.tap()
         app.buttons["30 minutes"].tap()
         let cancel = app.buttons["Cancel timer for Floor lamp"]
         XCTAssertTrue(cancel.waitForExistence(timeout: 5))
