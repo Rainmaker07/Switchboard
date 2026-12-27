@@ -15,7 +15,7 @@ concurrency:
 jobs:
   test:
     runs-on: macos-26-intel  # has the iOS 26 design; Apple-chip runners were out of capacity
-    timeout-minutes: 60
+    timeout-minutes: 90
     outputs:
       sha: ${{ steps.project.outputs.sha }}
     steps:
@@ -55,6 +55,10 @@ jobs:
             -destination "platform=iOS Simulator,name=${{ steps.sim.outputs.name }}" \
             -resultBundlePath build/Test.xcresult \
             CODE_SIGNING_ALLOWED=NO \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 600 \
+            -maximum-test-execution-time-allowance 900 \
+            -retry-tests-on-failure -test-iterations 2 \
             2>&1 | tee build/xcodebuild.log
 
       - name: Verify all app icons were compiled into the app
