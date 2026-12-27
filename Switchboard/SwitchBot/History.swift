@@ -177,6 +177,22 @@ enum HistoryCSV {
         return days.flatMap { day in times.map { "\(day) \($0)" } } + ["yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm:ssZ"]
     }()
 
+    /// A pattern that text must fit before a date format may read it. Apple's date reader accepts other
+    /// separators than the format's, which would let "2026-12-01" pass for a month, day and year.
+    private static func shape(of format: String) -> String {
+        var pattern = NSRegularExpression.escapedPattern(for: format.replacingOccurrences(of: "'", with: ""))
+        for (field, digits) in [("yyyy", "\\d{4}"), ("MMM", "\\p{L}+\\.?"), ("MM", "\\d{1,2}"), ("dd", "\\d{1,2}"),
+                                ("HH", "\\d{1,2}"), ("hh", "\\d{1,2}"), ("mm", "\\d{2}"), ("ss", "\\d{2}(\\.\\d+)?"),
+                                ("Z", "(Z|[+-]\\d{2}:?\\d{2})"), (" a", "\\s*[AaPp]\\.?[Mm]\\.?")] {
+            pattern = pattern.replacingOccurrences(of: field, with: digits)
+        }
+        return "^\\s*" + pattern + "\\s*$"
+    }
+
+    private static func fits(_ text: String, _ shape: String) -> Bool {
+        text.range(of: shape, options: .regularExpression) != nil
+    }
+
     /// Finds the format that fits the whole file. "12/05" can be May or December: the wrong guess fails on later
     /// days of the month or scatters the readings, so the format that reads most dates and keeps them closest wins.
     private static func dateFormat(for texts: [String], _ formatter: DateFormatter, dayFirst: Bool) -> String? {
@@ -184,8 +200,8 @@ enum HistoryCSV {
         var best: (format: String, count: Int, span: TimeInterval)?
         for format in dateFormats {
             formatter.dateFormat = format
-            // A two-digit year would otherwise be read as year 26.
-            let dates = samples.compactMap { formatter.date(from: $0) }.filter { $0.timeIntervalSince1970 > 0 }
+            let pattern = shape(of: format)
+            let dates = samples.compactMap { fits($0, pattern) ? formatter.date(from: $0) : nil }
             guard let first = dates.min(), let last = dates.max() else { continue }
             let span = last.timeIntervalSince(first)
             let isBetter: Bool
@@ -243,6 +259,7 @@ enum HistoryCSV {
         let dates = rows.compactMap { $0.count > dateColumn ? $0[dateColumn] : nil }
         guard let format = dateFormat(for: dates, formatter, dayFirst: dayFirst) else { throw Failure.unreadable(header: header) }
         formatter.dateFormat = format
+        let pattern = shape(of: format)
         // With a ";" file the decimals are usually commas.
         func number(_ s: String) -> Double? {
             guard let v = Double(separator == "," ? s : s.replacingOccurrences(of: ",", with: ".")),
@@ -251,7 +268,7 @@ enum HistoryCSV {
         }
 
         let samples = rows.compactMap { f -> Sample? in
-            guard f.count > max(dateColumn, temperatureColumn), let d = formatter.date(from: f[dateColumn]), d.timeIntervalSince1970 > 0,
+            guard f.count > max(dateColumn, temperatureColumn), fits(f[dateColumn], pattern), let d = formatter.date(from: f[dateColumn]),
                   var t = number(f[temperatureColumn]) else { return nil }
             if fahrenheit { t = (t - 32) * 5 / 9 }
             func optional(_ i: Int?) -> Double? { i.flatMap { $0 < f.count ? number(f[$0]) : nil } }

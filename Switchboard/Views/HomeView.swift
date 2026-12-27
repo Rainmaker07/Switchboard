@@ -8,6 +8,7 @@ struct LightRoute: Hashable {
 struct HomeView: View {
     @Environment(HomeStore.self) private var store
     @Environment(SensorStore.self) private var sensors
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var isAddingRoom = false
     @State private var isAddingScene = false
 
@@ -85,7 +86,8 @@ struct HomeView: View {
         let items = store.layout.favorites.compactMap { id in store.item(id).map { ($0, nil) } ?? meterItem(id) }
         if !items.isEmpty {
             SectionLabel("Favorites")
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
+            // One wide column when the text is very large, so that names aren't cut off.
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: textSize.isAccessibilitySize ? 1 : 2), spacing: 10) {
                 ForEach(items, id: \.0.id) { item, meter in ItemTile(item: item, meter: meter) }
             }
         }
@@ -239,7 +241,7 @@ struct LightCard: View {
         VStack(spacing: 14) {
             HStack(spacing: 14) {
                 Image(systemName: symbol).scaledFont(22, .medium).frame(width: 32)
-                Text(name).scaledFont(19, .semibold)
+                Text(name).scaledFont(19, .semibold).layoutPriority(1)
                 if let badge { Badge(text: badge) }
                 Spacer()
                 DragLabel(drag: drag).scaledFont(15, .semibold)

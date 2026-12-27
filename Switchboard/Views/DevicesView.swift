@@ -57,7 +57,7 @@ struct DeviceHeader: View {
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: symbol).scaledFont(22, .medium).frame(width: 32)
-            Text(name).scaledFont(19, .semibold)
+            Text(name).scaledFont(19, .semibold).layoutPriority(1)
             if let badge { Badge(text: badge) }
             Spacer()
             if !isOnline { Text("Offline").scaledFont(13).foregroundStyle(Theme.secondaryText) }

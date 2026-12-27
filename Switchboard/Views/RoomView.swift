@@ -117,6 +117,8 @@ struct SceneTile: View {
     let symbol: String
     let gradient: [Color]
     var isActive = false
+    /// Grows with the text, so that names still fit.
+    @ScaledMetric private var width: CGFloat = 104
 
     var body: some View {
         VStack(spacing: 12) {
@@ -127,7 +129,8 @@ struct SceneTile: View {
             Text(name).scaledFont(14, .semibold).lineLimit(2).multilineTextAlignment(.center)
         }
         .padding(10)
-        .frame(minWidth: 104, maxWidth: 140, minHeight: 116)
+        .frame(width: width)
+        .frame(minHeight: 116, maxHeight: .infinity)
         .glass(tint: isActive ? gradient.first : nil)
         .overlay(alignment: .topTrailing) {
             if isActive { Image(systemName: "checkmark.circle.fill").scaledFont(16, .semibold).padding(10) }

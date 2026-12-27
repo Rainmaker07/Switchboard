@@ -138,8 +138,9 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
         for _ in 0..<4 where !(fan.exists && fan.isHittable) { app.swipeUp() }
         fan.tap()
-        app.swipeDown(); app.swipeDown()
-        app.buttons["Done"].tap()
+        let done = app.buttons["Done"]
+        for _ in 0..<4 where !done.isHittable { app.swipeDown() }  // one swipe too many would close the sheet
+        done.tap()
         XCTAssertTrue(app.switches["Ceiling fan"].waitForExistence(timeout: 5), "the fan is in the new room")
         snap("09-own-room")
         app.buttons["Back"].tap()
