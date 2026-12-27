@@ -21,6 +21,20 @@
                ReferencedContainer = "container:Switchboard.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "FC76D1D52C0C48C484A448D1"
+               BuildableName = "SwitchboardWidgets.appex"
+               BlueprintName = "SwitchboardWidgets"
+               ReferencedContainer = "container:Switchboard.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction

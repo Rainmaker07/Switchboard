@@ -8,43 +8,103 @@
 
 /* Begin PBXBuildFile section */
 		03067EBFBC4308BEEF667B32 /* SwitchboardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F9DDCF1DE8BFB34EA2E5A52 /* SwitchboardTests.swift */; };
+		0504C0E4BE624B357D2210B6 /* DemoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1AC4D35C678EE8F62CAA922 /* DemoData.swift */; };
+		0A3DE095B02BD0667BE3D67B /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20FFE56C60C4849EEAC7A95 /* WidgetViews.swift */; };
+		0E17C282D5FB199CF0138C46 /* TuyaLocalHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE7FD47B4491625BABEA1D16 /* TuyaLocalHub.swift */; };
 		0EF2D6C8BACFCF8113C901B9 /* DevicesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFEDAA11780B152562D4240A /* DevicesView.swift */; };
 		0F8F001638EAB2AF3909006A /* ColorMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0E64F01041837B763125FAE /* ColorMath.swift */; };
+		130E8F5E57511CDB23181368 /* HomeStore+Lights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18F15D17333BE309B63619B7 /* HomeStore+Lights.swift */; };
+		15B01CFE55C38B8505EC4D35 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18DC80A99418FAFB686A5187 /* Keychain.swift */; };
+		18F1C7396A42CF73961E028D /* TuyaLocalIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9561DD660467B8BA83C5D8C0 /* TuyaLocalIO.swift */; };
+		222EFC81922BF13D220A8334 /* LightChange.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6930989E09A65075AF7406FB /* LightChange.swift */; };
 		2393E212430BC14FE964E53C /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 357E9C638999419B4045D455 /* Components.swift */; };
+		244FE16144191D4B892746DB /* ClimateAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 803EBF4E644A238A4FBB996E /* ClimateAlert.swift */; };
 		249326EDC6DD6EC905232A7A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C8E0512EE0C4BC0D66C14FC6 /* PrivacyInfo.xcprivacy */; };
+		2711390209E0902CF751F5FC /* HomeStore+Timers.swift in Sources */ = {isa = PBXBuildFile; fileRef = B35EBCEC7F41CFA65D96079C /* HomeStore+Timers.swift */; };
 		3161F11325627CD2BE5C29D1 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 148FB5D2B53715F0A3C17253 /* Models.swift */; };
 		340CCD5AE8D6592070918A65 /* MeterBluetooth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EE7E603D88AA901824DED19 /* MeterBluetooth.swift */; };
+		3C66364D314C11133D1CEB1E /* HomeStore+Tuya.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC8C809253078AD41E3C6E10 /* HomeStore+Tuya.swift */; };
+		40E7E2E96EE58B5A6DE94812 /* HomeItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF518A099E3E9140EFB2B1D9 /* HomeItem.swift */; };
+		41C88360C8376CD5C8DEB9A3 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 148FB5D2B53715F0A3C17253 /* Models.swift */; };
+		437D54BF89E53154A2706E1D /* Shortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA9A94B9FAECE78C19CBDE68 /* Shortcuts.swift */; };
 		4F6A9BAD5044D08F070EFCFD /* TuyaClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 489FF98FA2D90E5D53D19B36 /* TuyaClient.swift */; };
 		52385DCD7E9BC8F4DD4EADE9 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4789F9B789E3FAFD57B1184 /* HomeView.swift */; };
+		5355BFE50CEEA03E3CBD33D5 /* HomeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E68EF5CE4F1C3C0E382F4CC /* HomeTests.swift */; };
+		5375F31A5CE1D20A31DC529D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C8E0512EE0C4BC0D66C14FC6 /* PrivacyInfo.xcprivacy */; };
+		5500470836F25047745403CF /* ColorMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0E64F01041837B763125FAE /* ColorMath.swift */; };
+		55C5CE082C59B6D63E8CD305 /* HomeStore+Hue.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1F32368F98D34761629437F /* HomeStore+Hue.swift */; };
+		577486348B525B21E867E578 /* Outbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C5637D879D1E2B3A16AE910 /* Outbox.swift */; };
 		578EE33C0621102AE1087E17 /* History.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08B85A30FE18D6533E402D66 /* History.swift */; };
 		5E4605CEF6D5B4F27EC4C108 /* HueClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3967085499B4BAFC0BB6ED90 /* HueClient.swift */; };
+		64C907592219DA45C30B28D5 /* HomeStore+Lights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18F15D17333BE309B63619B7 /* HomeStore+Lights.swift */; };
+		74BA02C3896674807619A577 /* LightChange.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6930989E09A65075AF7406FB /* LightChange.swift */; };
+		757AE8FDB936379526CD6992 /* HomeItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF518A099E3E9140EFB2B1D9 /* HomeItem.swift */; };
+		75B7FF82767CF2A6136DF395 /* Outbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C5637D879D1E2B3A16AE910 /* Outbox.swift */; };
+		778E482E524CB645C5F0EE18 /* HomeIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 464BE21BA9D8CE3D8D9B7C97 /* HomeIntents.swift */; };
+		798220785FD7E750185B6975 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20FFE56C60C4849EEAC7A95 /* WidgetViews.swift */; };
+		7C532C20EDBB245D2DD6A8A1 /* HomeStore+Devices.swift in Sources */ = {isa = PBXBuildFile; fileRef = B049960A77201F0A37CD2537 /* HomeStore+Devices.swift */; };
 		7D57C1C8B5E1451915505ED2 /* ThermometerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AF4DE538469363A309E4C2C /* ThermometerViews.swift */; };
+		818947F3C084A751AF4FA916 /* TuyaLocalProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE2573B49F8C72CCD3432B73 /* TuyaLocalProtocol.swift */; };
 		81BAB2808DBE1A206FCEB4FD /* TuyaLocalIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9561DD660467B8BA83C5D8C0 /* TuyaLocalIO.swift */; };
+		84FE1A8552D5B8CA55BAB789 /* SwitchboardWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7427CB3735FC0A8B78C76FE0 /* SwitchboardWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		859696937F97CEB4F2FAFC9B /* History.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08B85A30FE18D6533E402D66 /* History.swift */; };
 		879AB5082C6D81ABD1315C34 /* TuyaLocalProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE2573B49F8C72CCD3432B73 /* TuyaLocalProtocol.swift */; };
+		8DE52F09A218AF9DFDF4A3DA /* HueClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3967085499B4BAFC0BB6ED90 /* HueClient.swift */; };
 		8E64DF97E12E20BF1122F0F4 /* TuyaLocalHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE7FD47B4491625BABEA1D16 /* TuyaLocalHub.swift */; };
+		8EE0B3B08B3C995CD81504D8 /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2533FA3F7A21451752F1E499 /* Notifications.swift */; };
+		904C2CBFA203A185C2C96A3E /* SwitchBotDevices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58EB87EFFEF120EAA63B7E4C /* SwitchBotDevices.swift */; };
+		908560C437AC3D70909F08A3 /* Controls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F90BE2B8056D1D4C8E692C9 /* Controls.swift */; };
 		920E1FBE5E305129EE1A2868 /* MeterProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FE75001B348AA70F480E202 /* MeterProtocol.swift */; };
+		9364DC62B31DA059AE259A10 /* HomeStore+Tuya.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC8C809253078AD41E3C6E10 /* HomeStore+Tuya.swift */; };
 		952D8ACBF693A407ED2325E9 /* LightView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF98E561B6A65085E62A0A78 /* LightView.swift */; };
+		9D91AE505A64A2849A87A7A2 /* TuyaClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 489FF98FA2D90E5D53D19B36 /* TuyaClient.swift */; };
+		AF7E9EC3954E7DE8BA420DD5 /* HomeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAD1053C736BD0D475E3F7DC /* HomeStore.swift */; };
 		AF9B893A02D10DE61143B58C /* SwitchboardApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90E6556C95718A4512486AF9 /* SwitchboardApp.swift */; };
 		B049D54F5313AF560E0ADDA9 /* SwitchBotClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD50FE24E70E3127317C25B3 /* SwitchBotClient.swift */; };
+		B204F59B44138A3A9C19DA2E /* Fan.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEE79C981060845FEB4BC070 /* Fan.swift */; };
+		B81EEABDA66A08D8A043F117 /* DemoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1AC4D35C678EE8F62CAA922 /* DemoData.swift */; };
+		BD284498615FD17F06F1FC16 /* ItemMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = F29A2C77547299F9A3587278 /* ItemMenu.swift */; };
+		C07C69E1B96B7281A5809AFA /* TuyaClimate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8781AEB3B414B2AC95FD82C /* TuyaClimate.swift */; };
+		C43FAFFF0006547D010D8839 /* SwitchBotDevices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58EB87EFFEF120EAA63B7E4C /* SwitchBotDevices.swift */; };
 		C57F86B2656641E88F9F8D9A /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18DC80A99418FAFB686A5187 /* Keychain.swift */; };
 		C6BF73DD0B996B43190C1551 /* TuyaLocalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F8F59D771E9CBD4F4B7F76 /* TuyaLocalTests.swift */; };
 		CFFA7415021CF2275B38B053 /* TuyaSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C93CD3586A266E5EBA27575C /* TuyaSetupView.swift */; };
 		D3AD6E5EAE06D601C11C8ACD /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1CF3B505B9C15B45F1D2D1 /* RootView.swift */; };
 		D56D1619F97273AE824BA827 /* StoreBehaviourTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F6C7124BCF2D20EC1E6BABB /* StoreBehaviourTests.swift */; };
+		D63C870E3C5164971832F7D0 /* HomeStore+Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2E3D815BA25FBB91A0A4A3E /* HomeStore+Layout.swift */; };
 		D6DEF1DD71D1309DD7B511C3 /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23CCDE42D9FF9C5723547A09 /* SetupView.swift */; };
+		D7BA15244A141A2C3172AE11 /* HomeLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EC8D0FD1588127EC13A4B92 /* HomeLayout.swift */; };
 		D8141530670C15FA9C68ABFB /* TuyaClimate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8781AEB3B414B2AC95FD82C /* TuyaClimate.swift */; };
-		E2BAA453EB8CF7AFC9F3C571 /* DemoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 738C35C3F59A8F18EB192FFB /* DemoData.swift */; };
+		DB594E7B2CCE32443171E00A /* HomeStore+Timers.swift in Sources */ = {isa = PBXBuildFile; fileRef = B35EBCEC7F41CFA65D96079C /* HomeStore+Timers.swift */; };
+		DF7A6AD18538246C5084E42B /* WidgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9BE7BB376068F41B40B79E5 /* WidgetTests.swift */; };
+		E1C4344A794F20AF2CB5EC8C /* TuyaMapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F3B1EAE976DDC25F3C57B40 /* TuyaMapping.swift */; };
+		E2DF0152F3A25094F67F3CCE /* HomeStore+Devices.swift in Sources */ = {isa = PBXBuildFile; fileRef = B049960A77201F0A37CD2537 /* HomeStore+Devices.swift */; };
+		E5BA51FCF9F6CE7DCAE542B5 /* HomeLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EC8D0FD1588127EC13A4B92 /* HomeLayout.swift */; };
 		E5D0B97C54E2CEA3BC64C0C8 /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FD327F1CD778E5D83AA76A4 /* ScreenshotTests.swift */; };
+		E6EF0676FF4ED93389D0D9E2 /* HomeIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 464BE21BA9D8CE3D8D9B7C97 /* HomeIntents.swift */; };
+		E7A3CB54B3B45409457592E1 /* HomeStore+Hue.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1F32368F98D34761629437F /* HomeStore+Hue.swift */; };
 		E826485CA77D0E4BB839211A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF49656E31E00F535E0CB517 /* Theme.swift */; };
 		EC23790849EA8C3EFB716211 /* RoomView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4927613CA694BC9F390CFA5E /* RoomView.swift */; };
 		EE9F0DB090C98443B8A2C2B0 /* SensorStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AA9DB26251203C1DAF82933 /* SensorStore.swift */; };
 		EFE19B1A5D2B0C2ED82FFAE1 /* TuyaMapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F3B1EAE976DDC25F3C57B40 /* TuyaMapping.swift */; };
 		F002EFFDBEC81F05E2301614 /* SwitchBotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 794D03793A7553F6373A2BCB /* SwitchBotTests.swift */; };
+		F0F1E1CCDC387E34FE0F5B21 /* Fan.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEE79C981060845FEB4BC070 /* Fan.swift */; };
+		F119636450C8835DC438518F /* HomeStore+Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2E3D815BA25FBB91A0A4A3E /* HomeStore+Layout.swift */; };
 		F22DE98F5478599D7A3100DB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F5AEA8ABFB9E4FB7596DA695 /* Assets.xcassets */; };
+		F7A04FD47937BFC1D3AF69D3 /* Widgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E7C990098137A0AD869E80 /* Widgets.swift */; };
+		F7AE720E440752BD60CA73D7 /* SwitchBotClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD50FE24E70E3127317C25B3 /* SwitchBotClient.swift */; };
 		F8B3F267B3660B7781C87342 /* HomeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAD1053C736BD0D475E3F7DC /* HomeStore.swift */; };
+		FA76CD2D65DFFB115C6DC6AD /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2533FA3F7A21451752F1E499 /* Notifications.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		0A0A180A0295AD1BD7AC3A1C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6F95C8DF56C4BC71F76DD868 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FC76D1D52C0C48C484A448D1;
+			remoteInfo = SwitchboardWidgets;
+		};
 		6B7E80086E9AA635232327EE /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 6F95C8DF56C4BC71F76DD868 /* Project object */;
@@ -61,33 +121,67 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		BCF4D8FAE47A68855B9F0E30 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				84FE1A8552D5B8CA55BAB789 /* SwitchboardWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		0479F4563D1E4F7054CB627E /* Switchboard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Switchboard.entitlements; sourceTree = "<group>"; };
 		08B85A30FE18D6533E402D66 /* History.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = History.swift; sourceTree = "<group>"; };
 		148FB5D2B53715F0A3C17253 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		18DC80A99418FAFB686A5187 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
+		18F15D17333BE309B63619B7 /* HomeStore+Lights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeStore+Lights.swift"; sourceTree = "<group>"; };
+		1E68EF5CE4F1C3C0E382F4CC /* HomeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeTests.swift; sourceTree = "<group>"; };
 		23CCDE42D9FF9C5723547A09 /* SetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
+		2533FA3F7A21451752F1E499 /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifications.swift; sourceTree = "<group>"; };
 		357E9C638999419B4045D455 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		3967085499B4BAFC0BB6ED90 /* HueClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HueClient.swift; sourceTree = "<group>"; };
 		4004C53F482006BE156FAA88 /* Switchboard.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Switchboard.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		464BE21BA9D8CE3D8D9B7C97 /* HomeIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeIntents.swift; sourceTree = "<group>"; };
 		485C47B33A65E6820CC40F2B /* SwitchboardTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SwitchboardTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		489FF98FA2D90E5D53D19B36 /* TuyaClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaClient.swift; sourceTree = "<group>"; };
 		4927613CA694BC9F390CFA5E /* RoomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomView.swift; sourceTree = "<group>"; };
+		4C5637D879D1E2B3A16AE910 /* Outbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Outbox.swift; sourceTree = "<group>"; };
 		4F6C7124BCF2D20EC1E6BABB /* StoreBehaviourTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreBehaviourTests.swift; sourceTree = "<group>"; };
 		4FE75001B348AA70F480E202 /* MeterProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeterProtocol.swift; sourceTree = "<group>"; };
+		58EB87EFFEF120EAA63B7E4C /* SwitchBotDevices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwitchBotDevices.swift; sourceTree = "<group>"; };
 		5FD327F1CD778E5D83AA76A4 /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		60F8F59D771E9CBD4F4B7F76 /* TuyaLocalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaLocalTests.swift; sourceTree = "<group>"; };
-		738C35C3F59A8F18EB192FFB /* DemoData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoData.swift; sourceTree = "<group>"; };
+		6930989E09A65075AF7406FB /* LightChange.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightChange.swift; sourceTree = "<group>"; };
+		7427CB3735FC0A8B78C76FE0 /* SwitchboardWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = SwitchboardWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		794D03793A7553F6373A2BCB /* SwitchBotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwitchBotTests.swift; sourceTree = "<group>"; };
 		7AA9DB26251203C1DAF82933 /* SensorStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorStore.swift; sourceTree = "<group>"; };
 		7F9DDCF1DE8BFB34EA2E5A52 /* SwitchboardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwitchboardTests.swift; sourceTree = "<group>"; };
+		803EBF4E644A238A4FBB996E /* ClimateAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClimateAlert.swift; sourceTree = "<group>"; };
 		8A1CF3B505B9C15B45F1D2D1 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		8AF4DE538469363A309E4C2C /* ThermometerViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThermometerViews.swift; sourceTree = "<group>"; };
 		8EE7E603D88AA901824DED19 /* MeterBluetooth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeterBluetooth.swift; sourceTree = "<group>"; };
+		8F90BE2B8056D1D4C8E692C9 /* Controls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Controls.swift; sourceTree = "<group>"; };
 		90E6556C95718A4512486AF9 /* SwitchboardApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwitchboardApp.swift; sourceTree = "<group>"; };
 		91EA732BBFDE52F306868A9C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9561DD660467B8BA83C5D8C0 /* TuyaLocalIO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaLocalIO.swift; sourceTree = "<group>"; };
+		9EC8D0FD1588127EC13A4B92 /* HomeLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeLayout.swift; sourceTree = "<group>"; };
 		9F3B1EAE976DDC25F3C57B40 /* TuyaMapping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaMapping.swift; sourceTree = "<group>"; };
+		A1AC4D35C678EE8F62CAA922 /* DemoData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoData.swift; sourceTree = "<group>"; };
+		A2E3D815BA25FBB91A0A4A3E /* HomeStore+Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeStore+Layout.swift"; sourceTree = "<group>"; };
+		A5E7C990098137A0AD869E80 /* Widgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Widgets.swift; sourceTree = "<group>"; };
+		B049960A77201F0A37CD2537 /* HomeStore+Devices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeStore+Devices.swift"; sourceTree = "<group>"; };
+		B35EBCEC7F41CFA65D96079C /* HomeStore+Timers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeStore+Timers.swift"; sourceTree = "<group>"; };
+		BA9A94B9FAECE78C19CBDE68 /* Shortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shortcuts.swift; sourceTree = "<group>"; };
 		BF49656E31E00F535E0CB517 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		BF518A099E3E9140EFB2B1D9 /* HomeItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeItem.swift; sourceTree = "<group>"; };
+		C1F32368F98D34761629437F /* HomeStore+Hue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeStore+Hue.swift"; sourceTree = "<group>"; };
+		C20FFE56C60C4849EEAC7A95 /* WidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetViews.swift; sourceTree = "<group>"; };
 		C8781AEB3B414B2AC95FD82C /* TuyaClimate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaClimate.swift; sourceTree = "<group>"; };
 		C8E0512EE0C4BC0D66C14FC6 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C93CD3586A266E5EBA27575C /* TuyaSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaSetupView.swift; sourceTree = "<group>"; };
@@ -97,7 +191,12 @@
 		DD50FE24E70E3127317C25B3 /* SwitchBotClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwitchBotClient.swift; sourceTree = "<group>"; };
 		E0E64F01041837B763125FAE /* ColorMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorMath.swift; sourceTree = "<group>"; };
 		E4789F9B789E3FAFD57B1184 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		E59294E777B0AF060D3778FD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		E9BE7BB376068F41B40B79E5 /* WidgetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetTests.swift; sourceTree = "<group>"; };
+		EC8C809253078AD41E3C6E10 /* HomeStore+Tuya.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeStore+Tuya.swift"; sourceTree = "<group>"; };
 		EE7FD47B4491625BABEA1D16 /* TuyaLocalHub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaLocalHub.swift; sourceTree = "<group>"; };
+		EEE79C981060845FEB4BC070 /* Fan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fan.swift; sourceTree = "<group>"; };
+		F29A2C77547299F9A3587278 /* ItemMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemMenu.swift; sourceTree = "<group>"; };
 		F5AEA8ABFB9E4FB7596DA695 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		FAD1053C736BD0D475E3F7DC /* HomeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeStore.swift; sourceTree = "<group>"; };
 		FE2573B49F8C72CCD3432B73 /* TuyaLocalProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuyaLocalProtocol.swift; sourceTree = "<group>"; };
@@ -110,8 +209,10 @@
 				F5AEA8ABFB9E4FB7596DA695 /* Assets.xcassets */,
 				91EA732BBFDE52F306868A9C /* Info.plist */,
 				C8E0512EE0C4BC0D66C14FC6 /* PrivacyInfo.xcprivacy */,
+				0479F4563D1E4F7054CB627E /* Switchboard.entitlements */,
 				90E6556C95718A4512486AF9 /* SwitchboardApp.swift */,
 				30DC49467C1C946F24205662 /* Hue */,
+				6A85D42916BA3F55BA41E591 /* Intents */,
 				2B624AED26B69B7A9D488540 /* Model */,
 				8CBDD46D268C0EFAAB2B214E /* Store */,
 				3C1FE87F24690B304DD19055 /* SwitchBot */,
@@ -133,6 +234,10 @@
 			isa = PBXGroup;
 			children = (
 				E0E64F01041837B763125FAE /* ColorMath.swift */,
+				A1AC4D35C678EE8F62CAA922 /* DemoData.swift */,
+				EEE79C981060845FEB4BC070 /* Fan.swift */,
+				9EC8D0FD1588127EC13A4B92 /* HomeLayout.swift */,
+				6930989E09A65075AF7406FB /* LightChange.swift */,
 				148FB5D2B53715F0A3C17253 /* Models.swift */,
 			);
 			path = Model;
@@ -150,10 +255,12 @@
 		31DE5EA74A4F62519E1A1316 /* SwitchboardTests */ = {
 			isa = PBXGroup;
 			children = (
+				1E68EF5CE4F1C3C0E382F4CC /* HomeTests.swift */,
 				4F6C7124BCF2D20EC1E6BABB /* StoreBehaviourTests.swift */,
 				7F9DDCF1DE8BFB34EA2E5A52 /* SwitchboardTests.swift */,
 				794D03793A7553F6373A2BCB /* SwitchBotTests.swift */,
 				60F8F59D771E9CBD4F4B7F76 /* TuyaLocalTests.swift */,
+				E9BE7BB376068F41B40B79E5 /* WidgetTests.swift */,
 			);
 			path = SwitchboardTests;
 			sourceTree = "<group>";
@@ -161,10 +268,12 @@
 		3C1FE87F24690B304DD19055 /* SwitchBot */ = {
 			isa = PBXGroup;
 			children = (
+				803EBF4E644A238A4FBB996E /* ClimateAlert.swift */,
 				08B85A30FE18D6533E402D66 /* History.swift */,
 				8EE7E603D88AA901824DED19 /* MeterBluetooth.swift */,
 				4FE75001B348AA70F480E202 /* MeterProtocol.swift */,
 				DD50FE24E70E3127317C25B3 /* SwitchBotClient.swift */,
+				58EB87EFFEF120EAA63B7E4C /* SwitchBotDevices.swift */,
 			);
 			path = SwitchBot;
 			sourceTree = "<group>";
@@ -182,11 +291,28 @@
 			path = Tuya;
 			sourceTree = "<group>";
 		};
+		6A85D42916BA3F55BA41E591 /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				464BE21BA9D8CE3D8D9B7C97 /* HomeIntents.swift */,
+				BA9A94B9FAECE78C19CBDE68 /* Shortcuts.swift */,
+			);
+			path = Intents;
+			sourceTree = "<group>";
+		};
 		8CBDD46D268C0EFAAB2B214E /* Store */ = {
 			isa = PBXGroup;
 			children = (
-				738C35C3F59A8F18EB192FFB /* DemoData.swift */,
+				BF518A099E3E9140EFB2B1D9 /* HomeItem.swift */,
 				FAD1053C736BD0D475E3F7DC /* HomeStore.swift */,
+				B049960A77201F0A37CD2537 /* HomeStore+Devices.swift */,
+				C1F32368F98D34761629437F /* HomeStore+Hue.swift */,
+				A2E3D815BA25FBB91A0A4A3E /* HomeStore+Layout.swift */,
+				18F15D17333BE309B63619B7 /* HomeStore+Lights.swift */,
+				B35EBCEC7F41CFA65D96079C /* HomeStore+Timers.swift */,
+				EC8C809253078AD41E3C6E10 /* HomeStore+Tuya.swift */,
+				2533FA3F7A21451752F1E499 /* Notifications.swift */,
+				4C5637D879D1E2B3A16AE910 /* Outbox.swift */,
 				7AA9DB26251203C1DAF82933 /* SensorStore.swift */,
 			);
 			path = Store;
@@ -198,6 +324,7 @@
 				4004C53F482006BE156FAA88 /* Switchboard.app */,
 				485C47B33A65E6820CC40F2B /* SwitchboardTests.xctest */,
 				CC62221EBF4FDBF60F680DC3 /* SwitchboardUITests.xctest */,
+				7427CB3735FC0A8B78C76FE0 /* SwitchboardWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -208,6 +335,7 @@
 				357E9C638999419B4045D455 /* Components.swift */,
 				CFEDAA11780B152562D4240A /* DevicesView.swift */,
 				E4789F9B789E3FAFD57B1184 /* HomeView.swift */,
+				F29A2C77547299F9A3587278 /* ItemMenu.swift */,
 				CF98E561B6A65085E62A0A78 /* LightView.swift */,
 				4927613CA694BC9F390CFA5E /* RoomView.swift */,
 				8A1CF3B505B9C15B45F1D2D1 /* RootView.swift */,
@@ -225,8 +353,20 @@
 				0F26356606361585FADD38EF /* Switchboard */,
 				31DE5EA74A4F62519E1A1316 /* SwitchboardTests */,
 				154027A75CFE18916DE14B42 /* SwitchboardUITests */,
+				FB026606CFA79FC754F234A7 /* SwitchboardWidgets */,
 				A2132641A5E56E0EF102F01C /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		FB026606CFA79FC754F234A7 /* SwitchboardWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				8F90BE2B8056D1D4C8E692C9 /* Controls.swift */,
+				E59294E777B0AF060D3778FD /* Info.plist */,
+				A5E7C990098137A0AD869E80 /* Widgets.swift */,
+				C20FFE56C60C4849EEAC7A95 /* WidgetViews.swift */,
+			);
+			path = SwitchboardWidgets;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -274,10 +414,12 @@
 			buildPhases = (
 				F4FDF08320DCB55D20886994 /* Sources */,
 				6FF9F3F733346680C2A3CDDD /* Resources */,
+				BCF4D8FAE47A68855B9F0E30 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				792C741D8859ACB1DAE21249 /* PBXTargetDependency */,
 			);
 			name = Switchboard;
 			packageProductDependencies = (
@@ -285,6 +427,24 @@
 			productName = Switchboard;
 			productReference = 4004C53F482006BE156FAA88 /* Switchboard.app */;
 			productType = "com.apple.product-type.application";
+		};
+		FC76D1D52C0C48C484A448D1 /* SwitchboardWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 65DE3E6A20D53AFAC8F8E24B /* Build configuration list for PBXNativeTarget "SwitchboardWidgets" */;
+			buildPhases = (
+				B3373074D6AFFD0A834FA8F0 /* Sources */,
+				6E50AD53610125EE32CB6D31 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SwitchboardWidgets;
+			packageProductDependencies = (
+			);
+			productName = SwitchboardWidgets;
+			productReference = 7427CB3735FC0A8B78C76FE0 /* SwitchboardWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -317,11 +477,20 @@
 				83C9C7CC6B2EA5A2C39F8A7F /* Switchboard */,
 				6FD1A15EB140540CC9AFE3E4 /* SwitchboardTests */,
 				731826D918ABBC39DA2E6D6C /* SwitchboardUITests */,
+				FC76D1D52C0C48C484A448D1 /* SwitchboardWidgets */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		6E50AD53610125EE32CB6D31 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5375F31A5CE1D20A31DC529D /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6FF9F3F733346680C2A3CDDD /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -346,10 +515,51 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5355BFE50CEEA03E3CBD33D5 /* HomeTests.swift in Sources */,
 				D56D1619F97273AE824BA827 /* StoreBehaviourTests.swift in Sources */,
 				F002EFFDBEC81F05E2301614 /* SwitchBotTests.swift in Sources */,
 				03067EBFBC4308BEEF667B32 /* SwitchboardTests.swift in Sources */,
 				C6BF73DD0B996B43190C1551 /* TuyaLocalTests.swift in Sources */,
+				DF7A6AD18538246C5084E42B /* WidgetTests.swift in Sources */,
+				798220785FD7E750185B6975 /* WidgetViews.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B3373074D6AFFD0A834FA8F0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5500470836F25047745403CF /* ColorMath.swift in Sources */,
+				908560C437AC3D70909F08A3 /* Controls.swift in Sources */,
+				B81EEABDA66A08D8A043F117 /* DemoData.swift in Sources */,
+				B204F59B44138A3A9C19DA2E /* Fan.swift in Sources */,
+				859696937F97CEB4F2FAFC9B /* History.swift in Sources */,
+				778E482E524CB645C5F0EE18 /* HomeIntents.swift in Sources */,
+				757AE8FDB936379526CD6992 /* HomeItem.swift in Sources */,
+				D7BA15244A141A2C3172AE11 /* HomeLayout.swift in Sources */,
+				E2DF0152F3A25094F67F3CCE /* HomeStore+Devices.swift in Sources */,
+				55C5CE082C59B6D63E8CD305 /* HomeStore+Hue.swift in Sources */,
+				D63C870E3C5164971832F7D0 /* HomeStore+Layout.swift in Sources */,
+				64C907592219DA45C30B28D5 /* HomeStore+Lights.swift in Sources */,
+				DB594E7B2CCE32443171E00A /* HomeStore+Timers.swift in Sources */,
+				9364DC62B31DA059AE259A10 /* HomeStore+Tuya.swift in Sources */,
+				AF7E9EC3954E7DE8BA420DD5 /* HomeStore.swift in Sources */,
+				8DE52F09A218AF9DFDF4A3DA /* HueClient.swift in Sources */,
+				15B01CFE55C38B8505EC4D35 /* Keychain.swift in Sources */,
+				222EFC81922BF13D220A8334 /* LightChange.swift in Sources */,
+				41C88360C8376CD5C8DEB9A3 /* Models.swift in Sources */,
+				FA76CD2D65DFFB115C6DC6AD /* Notifications.swift in Sources */,
+				577486348B525B21E867E578 /* Outbox.swift in Sources */,
+				F7AE720E440752BD60CA73D7 /* SwitchBotClient.swift in Sources */,
+				C43FAFFF0006547D010D8839 /* SwitchBotDevices.swift in Sources */,
+				9D91AE505A64A2849A87A7A2 /* TuyaClient.swift in Sources */,
+				C07C69E1B96B7281A5809AFA /* TuyaClimate.swift in Sources */,
+				0E17C282D5FB199CF0138C46 /* TuyaLocalHub.swift in Sources */,
+				18F1C7396A42CF73961E028D /* TuyaLocalIO.swift in Sources */,
+				818947F3C084A751AF4FA916 /* TuyaLocalProtocol.swift in Sources */,
+				E1C4344A794F20AF2CB5EC8C /* TuyaMapping.swift in Sources */,
+				0A3DE095B02BD0667BE3D67B /* WidgetViews.swift in Sources */,
+				F7A04FD47937BFC1D3AF69D3 /* Widgets.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -357,24 +567,41 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				244FE16144191D4B892746DB /* ClimateAlert.swift in Sources */,
 				0F8F001638EAB2AF3909006A /* ColorMath.swift in Sources */,
 				2393E212430BC14FE964E53C /* Components.swift in Sources */,
-				E2BAA453EB8CF7AFC9F3C571 /* DemoData.swift in Sources */,
+				0504C0E4BE624B357D2210B6 /* DemoData.swift in Sources */,
 				0EF2D6C8BACFCF8113C901B9 /* DevicesView.swift in Sources */,
+				F0F1E1CCDC387E34FE0F5B21 /* Fan.swift in Sources */,
 				578EE33C0621102AE1087E17 /* History.swift in Sources */,
+				E6EF0676FF4ED93389D0D9E2 /* HomeIntents.swift in Sources */,
+				40E7E2E96EE58B5A6DE94812 /* HomeItem.swift in Sources */,
+				E5BA51FCF9F6CE7DCAE542B5 /* HomeLayout.swift in Sources */,
+				7C532C20EDBB245D2DD6A8A1 /* HomeStore+Devices.swift in Sources */,
+				E7A3CB54B3B45409457592E1 /* HomeStore+Hue.swift in Sources */,
+				F119636450C8835DC438518F /* HomeStore+Layout.swift in Sources */,
+				130E8F5E57511CDB23181368 /* HomeStore+Lights.swift in Sources */,
+				2711390209E0902CF751F5FC /* HomeStore+Timers.swift in Sources */,
+				3C66364D314C11133D1CEB1E /* HomeStore+Tuya.swift in Sources */,
 				F8B3F267B3660B7781C87342 /* HomeStore.swift in Sources */,
 				52385DCD7E9BC8F4DD4EADE9 /* HomeView.swift in Sources */,
 				5E4605CEF6D5B4F27EC4C108 /* HueClient.swift in Sources */,
+				BD284498615FD17F06F1FC16 /* ItemMenu.swift in Sources */,
 				C57F86B2656641E88F9F8D9A /* Keychain.swift in Sources */,
+				74BA02C3896674807619A577 /* LightChange.swift in Sources */,
 				952D8ACBF693A407ED2325E9 /* LightView.swift in Sources */,
 				340CCD5AE8D6592070918A65 /* MeterBluetooth.swift in Sources */,
 				920E1FBE5E305129EE1A2868 /* MeterProtocol.swift in Sources */,
 				3161F11325627CD2BE5C29D1 /* Models.swift in Sources */,
+				8EE0B3B08B3C995CD81504D8 /* Notifications.swift in Sources */,
+				75B7FF82767CF2A6136DF395 /* Outbox.swift in Sources */,
 				EC23790849EA8C3EFB716211 /* RoomView.swift in Sources */,
 				D3AD6E5EAE06D601C11C8ACD /* RootView.swift in Sources */,
 				EE9F0DB090C98443B8A2C2B0 /* SensorStore.swift in Sources */,
 				D6DEF1DD71D1309DD7B511C3 /* SetupView.swift in Sources */,
+				437D54BF89E53154A2706E1D /* Shortcuts.swift in Sources */,
 				B049D54F5313AF560E0ADDA9 /* SwitchBotClient.swift in Sources */,
+				904C2CBFA203A185C2C96A3E /* SwitchBotDevices.swift in Sources */,
 				AF9B893A02D10DE61143B58C /* SwitchboardApp.swift in Sources */,
 				E826485CA77D0E4BB839211A /* Theme.swift in Sources */,
 				7D57C1C8B5E1451915505ED2 /* ThermometerViews.swift in Sources */,
@@ -396,6 +623,11 @@
 			target = 83C9C7CC6B2EA5A2C39F8A7F /* Switchboard */;
 			targetProxy = 9A6D508C660AC7DE1139646B /* PBXContainerItemProxy */;
 		};
+		792C741D8859ACB1DAE21249 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FC76D1D52C0C48C484A448D1 /* SwitchboardWidgets */;
+			targetProxy = 0A0A180A0295AD1BD7AC3A1C /* PBXContainerItemProxy */;
+		};
 		BC87B35B550F85E73A8CF6AF /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 83C9C7CC6B2EA5A2C39F8A7F /* Switchboard */;
@@ -416,6 +648,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = app.switchboards.SwitchboardTests;
 				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET_TESTS";
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Switchboard.app/Switchboard";
 			};
@@ -426,6 +659,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "Tiles Faders Hub Gauge";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Switchboard/Switchboard.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = Switchboard/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -467,8 +701,28 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = app.switchboards.SwitchboardTests;
 				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET_TESTS";
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Switchboard.app/Switchboard";
+			};
+			name = Release;
+		};
+		6042986EBBACCD38A64C3E05 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Switchboard/Switchboard.entitlements;
+				INFOPLIST_FILE = SwitchboardWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.switchboards.Switchboard.Widgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -506,7 +760,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -519,7 +773,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.7.1;
+				MARKETING_VERSION = 0.8.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -530,11 +784,31 @@
 			};
 			name = Release;
 		};
+		85DBB61EF9B43C59E9CD80F3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Switchboard/Switchboard.entitlements;
+				INFOPLIST_FILE = SwitchboardWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.switchboards.Switchboard.Widgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
 		C6E0E6181320EE5BDCD93941 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "Tiles Faders Hub Gauge";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Switchboard/Switchboard.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = Switchboard/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -598,7 +872,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -617,7 +891,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.7.1;
+				MARKETING_VERSION = 0.8.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -637,6 +911,15 @@
 			buildConfigurations = (
 				EF3CF970DF9BDCDC2DFF8B9D /* Debug */,
 				6D704E196A1FBAA1BA9335A2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		65DE3E6A20D53AFAC8F8E24B /* Build configuration list for PBXNativeTarget "SwitchboardWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				85DBB61EF9B43C59E9CD80F3 /* Debug */,
+				6042986EBBACCD38A64C3E05 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
