@@ -44,6 +44,31 @@ struct HueSceneDTO: Decodable {
     let group: HueRef
     struct Status: Decodable { let active: String? }
     var status: Status?
+
+    struct Step: Decodable {
+        struct Action: Decodable {
+            struct Gradient: Decodable { struct Point: Decodable { let color: HueLightDTO.ColorBlock }; let points: [Point] }
+            struct White: Decodable { let mirek: Int? }
+            var on: HueLightDTO.On?
+            var dimming: HueLightDTO.Dimming?
+            var color: HueLightDTO.ColorBlock?
+            var color_temperature: White?
+            var gradient: Gradient?
+        }
+        let target: HueRef
+        let action: Action
+    }
+    var actions: [Step]?
+
+    var states: [String: SceneLightState]? {
+        actions.map { steps in
+            Dictionary(steps.map { step in
+                let a = step.action, xy = (a.color ?? a.gradient?.points.first?.color)?.xy
+                return (step.target.rid, SceneLightState(isOn: a.on?.on, brightness: a.dimming?.brightness,
+                                                         xy: xy.map { XY(x: $0.x, y: $0.y) }, mirek: a.color_temperature?.mirek))
+            }, uniquingKeysWith: { _, b in b })
+        }
+    }
 }
 
 /// What changes rarely and is therefore fetched separately from the lights.
@@ -76,7 +101,8 @@ struct HueSnapshot {
                     groupedLightID: room.services.first { $0.rtype == "grouped_light" }?.rid,
                     lights: lights.filter(belongs).map(model),
                     scenes: layout.scenes.filter { $0.group.rid == room.id }.map {
-                        HueScene(id: $0.id, name: $0.metadata.name, isActive: ($0.status?.active ?? "inactive") != "inactive")
+                        HueScene(id: $0.id, name: $0.metadata.name, isActive: ($0.status?.active ?? "inactive") != "inactive",
+                                 states: $0.states)
                     },
                     kind: kind,
                     bridgePath: room.id_v1

@@ -112,12 +112,14 @@ extension HomeStore {
         hueDirty = false
         lastHueFetch = Date()
         do {
-            var layout = hueLayout
-            if layout == nil || Date().timeIntervalSince(lastLayoutFetch) > 60 {
-                lastLayoutFetch = Date()  // before asking, so that a change reported meanwhile is fetched next time
-                layout = try await client.layout()
-            }
-            let lights = try await client.lights()
+            let known = hueLayout
+            let isStale = known == nil || Date().timeIntervalSince(lastLayoutFetch) > 60
+            if isStale { lastLayoutFetch = Date() }  // before asking, so that a change reported meanwhile is fetched next time
+            // Side by side, so that reloading rooms and scenes doesn't hold up the lights.
+            async let freshLayout = isStale ? client.layout() : nil
+            async let freshLights = client.lights()
+            let lights = try await freshLights
+            let layout = try await freshLayout ?? known
             var offline: Set<String>?
             if Date().timeIntervalSince(lastOfflineFetch) > 30 {
                 lastOfflineFetch = Date()

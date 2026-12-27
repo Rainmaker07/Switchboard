@@ -115,8 +115,19 @@ extension HomeStore {
     /// Starts a scene stored on the bridge.
     func recall(_ scene: HueScene, in roomID: String) {
         guard let room = findRoom(roomID) else { return }
-        if isDemo { show(room.lamps.map { var l = $0; l.isOn = true; return l }) }
         for light in room.lights { lightHolds[light.id] = nil }
+        // Show what the scene is going to do at once; the bridge's next reading corrects any difference.
+        show(room.lights.filter(\.online).compactMap { light in
+            guard let state = scene.states?[light.id] else {
+                guard isDemo, room.lamps.contains(where: { $0.id == light.id }) else { return nil }
+                var new = light
+                new.isOn = true
+                return new
+            }
+            var new = light
+            state.changes.forEach { $0.apply(to: &new) }
+            return new
+        })
         if let i = hueRooms.firstIndex(where: { $0.id == roomID }) {
             for j in hueRooms[i].scenes.indices { hueRooms[i].scenes[j].isActive = hueRooms[i].scenes[j].id == scene.id }
             compose()

@@ -102,6 +102,17 @@ final class HomeTests: XCTestCase {
 
     // Scenes ----------------------------------------------------------------
 
+    func testHueSceneShowsItsLevelsAtOnce() {
+        let store = HomeStore(demo: true)
+        var scene = HueScene(id: "s9", name: "Dim")
+        scene.states = ["l3": SceneLightState(isOn: true, brightness: 20, mirek: nil),
+                        "l4": SceneLightState(isOn: false, brightness: 90)]
+        store.recall(scene, in: "r2")
+        XCTAssertEqual(store.light("l3")!.brightness, 20, accuracy: 0.01)
+        XCTAssertEqual(store.light("l4")?.isOn, false)
+        XCTAssertEqual(store.light("l4")!.brightness, 85, accuracy: 0.01)
+    }
+
     func testOwnSceneBringsEverythingBack() {
         let store = HomeStore(demo: true)
         store.saveScene(name: "Evening", symbol: "sparkles", lights: ["l3", "l6", "tuya:t1"], climate: ["tuya:ac1"])

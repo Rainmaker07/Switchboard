@@ -57,8 +57,18 @@ struct DeviceHeader: View {
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: symbol).scaledFont(22, .medium).frame(width: 32)
-            Text(name).scaledFont(19, .semibold).layoutPriority(1)
-            if let badge { Badge(text: badge) }
+            // The tag moves under a name that leaves it too little room.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    Text(name).scaledFont(19, .semibold).lineLimit(1)
+                    if let badge { Badge(text: badge) }
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(name).scaledFont(19, .semibold)
+                    if let badge { Badge(text: badge) }
+                }
+            }
+            .layoutPriority(1)
             Spacer()
             if !isOnline { Text("Offline").scaledFont(13).foregroundStyle(Theme.secondaryText) }
             if let isOn {

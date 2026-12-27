@@ -78,11 +78,30 @@ struct Light: Identifiable, Equatable, Codable {
     }
 }
 
+/// How a scene sets one light.
+struct SceneLightState: Equatable, Codable {
+    var isOn: Bool?
+    var brightness: Double?
+    var xy: XY?
+    var mirek: Int?
+
+    /// The same as changes to that light, so that the app can show them before the bridge confirms.
+    var changes: [LightChange] {
+        if isOn == false { return [.power(false)] }
+        var changes: [LightChange] = isOn == true ? [.power(true)] : []
+        if let brightness { changes.append(.brightness(brightness)) }
+        if let xy { changes.append(.color(xy)) } else if let mirek { changes.append(.temperature(mirek)) }
+        return changes
+    }
+}
+
 /// A scene stored on the Hue Bridge.
 struct HueScene: Identifiable, Equatable, Codable {
     let id: String
     var name: String
     var isActive = false
+    /// What the scene sets, by light id. Nil if the bridge didn't say.
+    var states: [String: SceneLightState]?
 
     var symbol: String {
         switch name.lowercased() {

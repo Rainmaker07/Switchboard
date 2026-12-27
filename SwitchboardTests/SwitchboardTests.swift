@@ -29,7 +29,8 @@ final class HueDecodingTests: XCTestCase {
           "children":[{"rid":"D1","rtype":"device"}],"services":[{"rid":"G1","rtype":"grouped_light"}]}]}
         """#
         let scenes = #"""
-        {"data":[{"id":"S1","metadata":{"name":"Relax"},"group":{"rid":"R1","rtype":"room"},"status":{"active":"static"}}]}
+        {"data":[{"id":"S1","metadata":{"name":"Relax"},"group":{"rid":"R1","rtype":"room"},"status":{"active":"static"},
+          "actions":[{"target":{"rid":"L1","rtype":"light"},"action":{"on":{"on":true},"dimming":{"brightness":30},"color_temperature":{"mirek":400}}}]}]}
         """#
         let zones = #"""
         {"data":[{"id":"Z1","id_v1":"/groups/9","metadata":{"name":"Downstairs"},
@@ -52,6 +53,7 @@ final class HueDecodingTests: XCTestCase {
         XCTAssertEqual(result[0].lights.first?.name, "Floor lamp")
         XCTAssertEqual(result[0].lights.first?.brightness, 72.5)
         XCTAssertEqual(result[0].scenes.map(\.name), ["Relax"])
+        XCTAssertEqual(result[0].scenes.first?.states?["L1"], SceneLightState(isOn: true, brightness: 30, xy: nil, mirek: 400))
     }
 }
 
