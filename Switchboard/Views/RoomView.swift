@@ -160,10 +160,12 @@ struct RoomContentsView: View {
             Text("Choose what belongs in this room. Hue lights that already have a room are arranged in the Hue app.")
                 .scaledFont(15).foregroundStyle(Theme.secondaryText).padding(.horizontal, 6)
             if choices.isEmpty { EmptyCard(title: "Nothing to add yet", text: "Connect Smart Life or SwitchBot in Settings first.") }
-            ForEach(choices, id: \.id) { choice in
-                let isHere = store.isPlaced(choice.id, in: roomID)
-                CheckRow(title: choice.name, detail: isHere ? nil : store.layout.placement[choice.id].flatMap(store.findRoom)?.name,
-                         symbol: choice.symbol, isOn: isHere) { store.place(choice.id, in: isHere ? nil : roomID) }
+            LazyVStack(alignment: .leading, spacing: 14) {
+                ForEach(choices, id: \.id) { choice in
+                    let isHere = store.isPlaced(choice.id, in: roomID)
+                    CheckRow(title: choice.name, detail: isHere ? nil : store.layout.placement[choice.id].flatMap(store.findRoom)?.name,
+                             symbol: choice.symbol, isOn: isHere) { store.place(choice.id, in: isHere ? nil : roomID) }
+                }
             }
         }
     }

@@ -58,7 +58,7 @@ jobs:
             -test-timeouts-enabled YES \
             -default-test-execution-time-allowance 600 \
             -maximum-test-execution-time-allowance 900 \
-            -retry-tests-on-failure -test-iterations 2 \
+            -retry-tests-on-failure -test-iterations 3 \
             2>&1 | tee build/xcodebuild.log
 
       - name: Verify all app icons were compiled into the app

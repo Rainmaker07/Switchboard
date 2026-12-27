@@ -330,19 +330,22 @@ struct SceneEditor: View {
                 }
             }
             .card()
-            ForEach(store.realRooms.filter { !$0.lights.isEmpty }) { room in
-                SectionLabel(room.name)
-                ForEach(room.lights) { light in
-                    CheckRow(title: light.name, detail: light.stateText, symbol: light.symbol, isOn: lights.contains(light.id)) {
-                        lights.formSymmetricDifference([light.id])
+            // Lazy, so that rows off screen cost nothing: each one is its own sheet of glass.
+            LazyVStack(alignment: .leading, spacing: 14) {
+                ForEach(store.realRooms.filter { !$0.lights.isEmpty }) { room in
+                    SectionLabel(room.name)
+                    ForEach(room.lights) { light in
+                        CheckRow(title: light.name, detail: light.stateText, symbol: light.symbol, isOn: lights.contains(light.id)) {
+                            lights.formSymmetricDifference([light.id])
+                        }
                     }
                 }
-            }
-            if !store.climate.isEmpty {
-                SectionLabel("Climate")
-                ForEach(store.climate) { d in
-                    CheckRow(title: d.name, detail: d.stateText, symbol: "snowflake", isOn: climate.contains(d.id)) {
-                        climate.formSymmetricDifference([d.id])
+                if !store.climate.isEmpty {
+                    SectionLabel("Climate")
+                    ForEach(store.climate) { d in
+                        CheckRow(title: d.name, detail: d.stateText, symbol: "snowflake", isOn: climate.contains(d.id)) {
+                            climate.formSymmetricDifference([d.id])
+                        }
                     }
                 }
             }
