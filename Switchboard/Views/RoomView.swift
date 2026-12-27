@@ -35,7 +35,7 @@ struct RoomView: View {
                     }
                 }
                 RoomDevices(roomID: room.id)
-                if room.kind == .custom && room.lights.isEmpty {
+                if room.kind == .custom && !store.layout.placement.values.contains(room.id) {
                     EmptyCard(title: "Fill this room", text: "Tap + to add lights and devices of any brand.")
                 }
             }
