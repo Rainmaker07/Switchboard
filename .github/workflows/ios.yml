@@ -48,15 +48,6 @@ jobs:
           TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
         run: |
           mkdir -p screenshots build
-          # Every 20 s, note what the app's main thread is doing, to explain a test that finds it frozen.
-          ( n=0; while sleep 20; do
-              pid=$(pgrep -f 'Switchboard.app/Switchboard( |$)' | head -1); [ -n "$pid" ] || continue
-              sample "$pid" 2 -file build/sample.txt >/dev/null 2>&1 || continue
-              n=$((n+1))
-              { echo "=== sample $n at $(date -u +%T), pid $pid, cpu $(ps -o %cpu= -p "$pid" | tr -d ' ')%"
-                awk '/com.apple.main-thread/{f=1;print;next} f&&/Thread_/{exit} f' build/sample.txt | cut -c1-220 | head -90
-              } >> build/busy.txt
-            done ) &
           set -o pipefail
           xcodebuild test \
             -project Switchboard.xcodeproj \
@@ -69,10 +60,6 @@ jobs:
             -maximum-test-execution-time-allowance 900 \
             -retry-tests-on-failure -test-iterations 3 \
             2>&1 | tee build/xcodebuild.log
-
-      - name: Show what a frozen app was doing
-        if: failure()
-        run: tail -n 900 build/busy.txt || echo "no samples were taken"
 
       - name: Verify all app icons were compiled into the app
         run: |
