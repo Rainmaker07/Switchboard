@@ -60,6 +60,7 @@ struct HomeView: View {
             .sheet(isPresented: $isAddingRoom) { RoomEditor() }
             .sheet(isPresented: $isAddingScene) { SceneEditor() }
             .sheet(isPresented: $isReordering) { ReorderView() }
+            .sheet(item: Binding(get: { store.editingScene }, set: { store.editingScene = $0 })) { SceneEditor(editing: $0) }
         }
     }
 
@@ -91,10 +92,8 @@ struct HomeView: View {
         if !items.isEmpty {
             SectionLabel("Favorites")
             // One wide column when the text is very large, so that names aren't cut off.
-            GlassGroup {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: textSize.isAccessibilitySize ? 1 : 2), spacing: 10) {
-                    ForEach(items, id: \.0.id) { item, meter in ItemTile(item: item, meter: meter) }
-                }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: textSize.isAccessibilitySize ? 1 : 2), spacing: 10) {
+                ForEach(items, id: \.0.id) { item, meter in ItemTile(item: item, meter: meter) }
             }
         }
     }
@@ -110,7 +109,6 @@ struct HomeView: View {
         if !store.layout.scenes.isEmpty {
             SectionLabel("My scenes")
             ScrollView(.horizontal) {
-                GlassGroup {
                 HStack(spacing: 10) {
                     ForEach(store.layout.scenes) { scene in
                         let isActive = store.isActive(scene)
@@ -128,7 +126,6 @@ struct HomeView: View {
                     .accessibilityLabel("New scene")
                 }
                 .padding(.trailing, 16)
-                }
             }
             .scrollIndicators(.hidden)
             .scrollClipDisabled()

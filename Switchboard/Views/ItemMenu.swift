@@ -104,7 +104,6 @@ private struct RenameAlert: ViewModifier {
 /// Long-press menu for a card.
 private struct ItemContextMenu: ViewModifier {
     @Environment(HomeStore.self) private var store
-    @State private var editing: CustomScene?
     let id: String
     let name: String
     let symbol: String
@@ -113,12 +112,11 @@ private struct ItemContextMenu: ViewModifier {
     func body(content: Content) -> some View {
         content
             .contextMenu {
-                ItemMenu(id: id, rename: { isRenaming = true }, edit: { editing = store.layout.scenes.first { $0.id == id } })
+                ItemMenu(id: id, rename: { isRenaming = true }, edit: { store.editingScene = store.layout.scenes.first { $0.id == id } })
             } preview: {
                 Label(name, systemImage: symbol).font(.title3.weight(.semibold)).padding(24)
             }
             .modifier(RenameAlert(id: id, name: name, isShown: $isRenaming))
-            .sheet(item: $editing) { SceneEditor(editing: $0) }
     }
 }
 

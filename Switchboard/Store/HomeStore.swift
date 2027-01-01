@@ -41,6 +41,8 @@ final class HomeStore {
         }
     }
 
+    /// The own scene whose editor is open.
+    var editingScene: CustomScene?
     var commandError: String?
     var hueError: String?
     /// The Smart Life cloud's last problem.

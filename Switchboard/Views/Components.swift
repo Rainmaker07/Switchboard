@@ -198,23 +198,6 @@ struct NameWithBadge: View {
     }
 }
 
-/// Glass cards that sit close together are drawn in one pass on iOS 26.
-struct GlassGroup<Content: View>: View {
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        #if compiler(>=6.2)
-        if #available(iOS 26, *) {
-            GlassEffectContainer(spacing: 0) { content }
-        } else {
-            content
-        }
-        #else
-        content
-        #endif
-    }
-}
-
 /// One choice out of several, side by side.
 struct ChipRow: View {
     let options: [String]
@@ -290,33 +273,24 @@ struct Screen<Content: View>: View {
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
-            .modifier(StatusBarShade())
+            StatusBarShade(glow: glow)
         }
         .foregroundStyle(.white)
     }
 }
 
-/// Keeps scrolled content from running into the clock and battery. On iOS 18 it appears only once scrolled.
-private struct StatusBarShade: ViewModifier {
-    @State private var isScrolled = false
+/// Keeps scrolled content from running into the clock and battery: the backdrop once more, over the status
+/// bar only, so that nothing shows until something scrolls under it.
+private struct StatusBarShade: View {
+    let glow: Color
 
-    func body(content: Content) -> some View {
-        if #available(iOS 18, *) {
-            content
-                .onScrollGeometryChange(for: Bool.self, of: { $0.contentOffset.y + $0.contentInsets.top > 4 }) { _, scrolled in
-                    isScrolled = scrolled
-                }
-                .overlay(alignment: .top) { shade.opacity(isScrolled ? 1 : 0).animation(.easeOut(duration: 0.15), value: isScrolled) }
-        } else {
-            content.overlay(alignment: .top) { shade }
+    var body: some View {
+        GeometryReader { geo in
+            Backdrop(glow: glow).mask(alignment: .top) { Rectangle().frame(height: geo.safeAreaInsets.top) }
         }
-    }
-
-    /// Of no height itself; its ground reaches up over the status bar.
-    private var shade: some View {
-        Color.clear.frame(height: 0)
-            .background(Theme.ground.opacity(0.92), ignoresSafeAreaEdges: .top)
-            .allowsHitTesting(false)
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
