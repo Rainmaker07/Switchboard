@@ -151,7 +151,7 @@ struct ItemTile: View {
             HStack(spacing: 12) {
                 Image(systemName: item.symbol).scaledFont(20, .medium).frame(width: 28)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(item.name).scaledFont(15, .semibold).lineLimit(1)
+                    Text(item.name).scaledFont(15, .semibold).lineLimit(1).minimumScaleFactor(0.8)
                     Text(item.online ? item.detail : "Offline").scaledFont(13).lineLimit(1)
                         .foregroundStyle(item.tint == nil ? Theme.secondaryText : .white)
                 }

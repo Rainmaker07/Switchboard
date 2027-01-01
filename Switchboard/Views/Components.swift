@@ -267,24 +267,21 @@ struct Screen<Content: View>: View {
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
-            StatusBarShade(glow: glow)
+            .mask { TopEdgeMask() }
         }
         .foregroundStyle(.white)
     }
 }
 
-/// Keeps scrolled content from running into the clock and battery: the backdrop once more, over the status
-/// bar only, so that nothing shows until something scrolls under it.
-private struct StatusBarShade: View {
-    let glow: Color
-
+/// Cuts scrolled content off below the clock and battery, with a short fade, while it still runs on under
+/// the tab bar. The fade is no taller than the margin above the content, so nothing is dimmed at rest.
+private struct TopEdgeMask: View {
     var body: some View {
-        GeometryReader { geo in
-            Backdrop(glow: glow).mask(alignment: .top) { Rectangle().frame(height: geo.safeAreaInsets.top) }
+        VStack(spacing: 0) {
+            LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 8)
+            Color.black
         }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+        .ignoresSafeArea(edges: [.bottom, .horizontal])
     }
 }
 

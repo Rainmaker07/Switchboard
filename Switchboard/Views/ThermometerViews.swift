@@ -48,10 +48,14 @@ struct ThermometerRow: View {
                         if sensors.alerts[meter.id] != nil { Image(systemName: "bell.fill").scaledFont(12) }
                     }
                     TimelineView(.everyMinute) { timeline in
-                        Text([status?.humidity.map { "\(Int($0))%" }, status?.co2.map { "\($0) ppm" },
-                              status?.temperature == nil ? nil : status.map { "checked \(age($0.date, now: timeline.date))" }]
-                                .compactMap { $0 }.joined(separator: " · "))
-                            .scaledFont(14).foregroundStyle(Theme.secondaryText)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text([status?.humidity.map { "\(Int($0))%" }, status?.co2.map { "\($0) ppm" }]
+                                    .compactMap { $0 }.joined(separator: " · "))
+                            if let status, status.temperature != nil {
+                                Text("checked \(age(status.date, now: timeline.date))")
+                            }
+                        }
+                        .scaledFont(14).foregroundStyle(Theme.secondaryText)
                     }
                 }
                 Spacer()
