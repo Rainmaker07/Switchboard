@@ -33,10 +33,12 @@
 		5375F31A5CE1D20A31DC529D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C8E0512EE0C4BC0D66C14FC6 /* PrivacyInfo.xcprivacy */; };
 		5500470836F25047745403CF /* ColorMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0E64F01041837B763125FAE /* ColorMath.swift */; };
 		55C5CE082C59B6D63E8CD305 /* HomeStore+Hue.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1F32368F98D34761629437F /* HomeStore+Hue.swift */; };
+		575E25D9AA3E2D223EBDF521 /* TemperatureUnit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19EC17CA4C10E9C66850C6BB /* TemperatureUnit.swift */; };
 		577486348B525B21E867E578 /* Outbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C5637D879D1E2B3A16AE910 /* Outbox.swift */; };
 		578EE33C0621102AE1087E17 /* History.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08B85A30FE18D6533E402D66 /* History.swift */; };
 		5E4605CEF6D5B4F27EC4C108 /* HueClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3967085499B4BAFC0BB6ED90 /* HueClient.swift */; };
 		64C907592219DA45C30B28D5 /* HomeStore+Lights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18F15D17333BE309B63619B7 /* HomeStore+Lights.swift */; };
+		711246ABCEFB8C743C3D11C1 /* TemperatureUnit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19EC17CA4C10E9C66850C6BB /* TemperatureUnit.swift */; };
 		74BA02C3896674807619A577 /* LightChange.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6930989E09A65075AF7406FB /* LightChange.swift */; };
 		757AE8FDB936379526CD6992 /* HomeItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF518A099E3E9140EFB2B1D9 /* HomeItem.swift */; };
 		75B7FF82767CF2A6136DF395 /* Outbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C5637D879D1E2B3A16AE910 /* Outbox.swift */; };
@@ -141,6 +143,7 @@
 		148FB5D2B53715F0A3C17253 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		18DC80A99418FAFB686A5187 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		18F15D17333BE309B63619B7 /* HomeStore+Lights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeStore+Lights.swift"; sourceTree = "<group>"; };
+		19EC17CA4C10E9C66850C6BB /* TemperatureUnit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemperatureUnit.swift; sourceTree = "<group>"; };
 		1E68EF5CE4F1C3C0E382F4CC /* HomeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeTests.swift; sourceTree = "<group>"; };
 		23CCDE42D9FF9C5723547A09 /* SetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
 		2533FA3F7A21451752F1E499 /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifications.swift; sourceTree = "<group>"; };
@@ -239,6 +242,7 @@
 				9EC8D0FD1588127EC13A4B92 /* HomeLayout.swift */,
 				6930989E09A65075AF7406FB /* LightChange.swift */,
 				148FB5D2B53715F0A3C17253 /* Models.swift */,
+				19EC17CA4C10E9C66850C6BB /* TemperatureUnit.swift */,
 			);
 			path = Model;
 			sourceTree = "<group>";
@@ -552,6 +556,7 @@
 				577486348B525B21E867E578 /* Outbox.swift in Sources */,
 				F7AE720E440752BD60CA73D7 /* SwitchBotClient.swift in Sources */,
 				C43FAFFF0006547D010D8839 /* SwitchBotDevices.swift in Sources */,
+				711246ABCEFB8C743C3D11C1 /* TemperatureUnit.swift in Sources */,
 				9D91AE505A64A2849A87A7A2 /* TuyaClient.swift in Sources */,
 				C07C69E1B96B7281A5809AFA /* TuyaClimate.swift in Sources */,
 				0E17C282D5FB199CF0138C46 /* TuyaLocalHub.swift in Sources */,
@@ -603,6 +608,7 @@
 				B049D54F5313AF560E0ADDA9 /* SwitchBotClient.swift in Sources */,
 				904C2CBFA203A185C2C96A3E /* SwitchBotDevices.swift in Sources */,
 				AF9B893A02D10DE61143B58C /* SwitchboardApp.swift in Sources */,
+				575E25D9AA3E2D223EBDF521 /* TemperatureUnit.swift in Sources */,
 				E826485CA77D0E4BB839211A /* Theme.swift in Sources */,
 				7D57C1C8B5E1451915505ED2 /* ThermometerViews.swift in Sources */,
 				4F6A9BAD5044D08F070EFCFD /* TuyaClient.swift in Sources */,
@@ -760,7 +766,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -773,7 +779,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.8.1;
+				MARKETING_VERSION = 0.9.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -872,7 +878,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -891,7 +897,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.8.1;
+				MARKETING_VERSION = 0.9.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
