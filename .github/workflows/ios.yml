@@ -48,14 +48,14 @@ jobs:
           TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
         run: |
           mkdir -p screenshots build
-          # If the app stays busy, note what it is doing, to explain a test that finds it frozen.
-          ( while sleep 20; do
-              pid=$(pgrep -x Switchboard | head -1); [ -n "$pid" ] || { last=""; continue; }
-              cpu=$(ps -o %cpu= -p "$pid" | tr -d ' ' | cut -d. -f1)
-              if [ "${cpu:-0}" -ge 80 ] && [ "$pid" = "$last" ]; then
-                sample "$pid" 3 -file build/sample.txt >/dev/null 2>&1 && { echo "--- busy: ${cpu}%"; grep -A60 'Call graph' build/sample.txt; } >> build/busy.txt
-              fi
-              last=$pid
+          # Every 20 s, note what the app's main thread is doing, to explain a test that finds it frozen.
+          ( n=0; while sleep 20; do
+              pid=$(pgrep -f 'Switchboard.app/Switchboard( |$)' | head -1); [ -n "$pid" ] || continue
+              sample "$pid" 2 -file build/sample.txt >/dev/null 2>&1 || continue
+              n=$((n+1))
+              { echo "=== sample $n at $(date -u +%T), pid $pid, cpu $(ps -o %cpu= -p "$pid" | tr -d ' ')%"
+                awk '/com.apple.main-thread/{f=1;print;next} f&&/Thread_/{exit} f' build/sample.txt | cut -c1-220 | head -90
+              } >> build/busy.txt
             done ) &
           set -o pipefail
           xcodebuild test \
@@ -72,7 +72,7 @@ jobs:
 
       - name: Show what a frozen app was doing
         if: failure()
-        run: tail -n 250 build/busy.txt || echo "the app was never seen busy"
+        run: tail -n 900 build/busy.txt || echo "no samples were taken"
 
       - name: Verify all app icons were compiled into the app
         run: |

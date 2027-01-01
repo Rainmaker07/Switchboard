@@ -179,21 +179,15 @@ struct Badge: View {
     }
 }
 
-/// A name and its tag. The tag moves under a name that leaves it too little room.
+/// A name with its tag under it, so that neither has to be cut off.
 struct NameWithBadge: View {
     let name: String
     let badge: String?
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 10) {
-                Text(name).scaledFont(19, .semibold).lineLimit(1)
-                if let badge { Badge(text: badge) }
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                Text(name).scaledFont(19, .semibold)
-                if let badge { Badge(text: badge) }
-            }
+        VStack(alignment: .leading, spacing: 4) {
+            Text(name).scaledFont(19, .semibold)
+            if let badge { Badge(text: badge) }
         }
     }
 }
