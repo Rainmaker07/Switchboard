@@ -61,6 +61,12 @@ struct SettingsView: View {
             SectionLabel("Services")
             ForEach(Service.allCases) { card($0) }
             if store.isDemo { Button("Leave demo") { store.leaveDemo() }.buttonStyle(.glassWide) }
+            SectionLabel("Temperature")
+            Picker("Temperature", selection: Binding(get: { store.layout.fahrenheit }, set: { store.layout.fahrenheit = $0 })) {
+                Text("Celsius").tag(false)
+                Text("Fahrenheit").tag(true)
+            }
+            .pickerStyle(.segmented)
             SectionLabel("Widgets and Siri")
             Steps(steps: [
                 .init(text: "Home Screen: hold an empty spot, tap Edit > Add Widget and choose Switchboard. It shows your favorites; hold a card in this app to add one."),

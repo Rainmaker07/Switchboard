@@ -53,6 +53,19 @@ extension HomeStore {
         }
     }
 
+    // Order -----------------------------------------------------------------
+
+    /// `ids` is the new order of the rooms on screen.
+    func setRoomOrder(_ ids: [String]) { layout.roomOrder = ids }
+
+    /// `ids` is the new order of the favorites on screen; any that aren't showing right now are kept.
+    func setFavoriteOrder(_ ids: [String]) { layout.favorites = ids + layout.favorites.filter { !ids.contains($0) } }
+
+    func setSceneOrder(_ ids: [String]) {
+        let place = Dictionary(ids.enumerated().map { ($0.element, $0.offset) }, uniquingKeysWith: { a, _ in a })
+        layout.scenes.sort { (place[$0.id] ?? .max) < (place[$1.id] ?? .max) }
+    }
+
     // Favorites -------------------------------------------------------------
 
     func isFavorite(_ id: String) -> Bool { layout.favorites.contains(id) }
@@ -64,12 +77,20 @@ extension HomeStore {
     // Scenes ----------------------------------------------------------------
 
     /// Remembers how these lights and air conditioners are set right now. Replaces the scene with the same id.
-    func saveScene(id: String? = nil, name: String, symbol: String, lights: Set<String>, climate chosen: Set<String>) {
+    /// With `keepingSettings`, what that scene already holds stays as it was and only new members are read.
+    func saveScene(id: String? = nil, name: String, symbol: String, lights: Set<String>, climate chosen: Set<String>,
+                   keepingSettings: Bool = false) {
         var scene = CustomScene(name: name, symbol: symbol)
         if let id { scene.id = id }
+        let old = keepingSettings ? layout.scenes.first { $0.id == id } : nil
         for light in allLights where lights.contains(light.id) { scene.lights[light.id] = LightState(light) }
         for d in climate where chosen.contains(d.id) {
             scene.climate[d.id] = ClimateState(isOn: d.isOn, target: d.target, mode: d.mode, fan: d.fan)
+        }
+        // Also keeps members that can't be reached at the moment.
+        if let old {
+            for (id, state) in old.lights where lights.contains(id) { scene.lights[id] = state }
+            for (id, state) in old.climate where chosen.contains(id) { scene.climate[id] = state }
         }
         if let i = layout.scenes.firstIndex(where: { $0.id == scene.id }) { layout.scenes[i] = scene } else { layout.scenes.append(scene) }
     }

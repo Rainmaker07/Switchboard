@@ -10,8 +10,9 @@ enum Notifications {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
-    static func schedule(_ timer: OffTimer) async {
-        guard await requestPermission() else { return }
+    /// False if there will be no reminder.
+    static func schedule(_ timer: OffTimer) async -> Bool {
+        guard await requestPermission() else { return false }
         let content = UNMutableNotificationContent()
         content.title = "Timer: \(timer.name)"
         content.body = "Time to switch it off. Hold this message and tap \"Switch off now\"."
@@ -19,7 +20,12 @@ enum Notifications {
         content.categoryIdentifier = timerCategory
         content.userInfo = ["items": timer.needsPhone]
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(timer.date.timeIntervalSinceNow, 1), repeats: false)
-        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: timer.id, content: content, trigger: trigger))
+        do {
+            try await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: timer.id, content: content, trigger: trigger))
+            return true
+        } catch {
+            return false
+        }
     }
 
     static func cancel(_ id: String) {

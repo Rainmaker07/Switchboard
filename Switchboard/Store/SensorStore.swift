@@ -26,7 +26,9 @@ final class SensorStore {
     private(set) var alerts: [String: ClimateAlert] = [:]
 
     /// Gets the account's other devices.
-    @ObservationIgnored weak var home: HomeStore?
+    @ObservationIgnored weak var home: HomeStore? {
+        didSet { home?.alsoRefresh = { [weak self] in await self?.refreshIfOlder(than: 30) } }
+    }
 
     private var client: SwitchBotClient?
     @ObservationIgnored private var bluetooth: MeterBluetooth?
@@ -59,15 +61,18 @@ final class SensorStore {
         return store
     }
 
+    private func loadAlerts() {
+        alerts = UserDefaults.standard.data(forKey: Self.alertsKey)
+            .flatMap { try? JSONDecoder().decode([String: ClimateAlert].self, from: $0) } ?? [:]
+    }
+
     private func restore() {
-        guard let token = Keychain.get(HomeStore.switchBotTokenAccount),
-              let secret = Keychain.get(HomeStore.switchBotSecretAccount) else { return }
-        client = SwitchBotClient(token: token, secret: secret)
+        loadAlerts()  // also without an account, so that connecting again doesn't overwrite them
+        guard let saved = SwitchBotClient.saved else { return }
+        client = saved
         connected = true
         thermometers = Keychain.decode([Thermometer].self, Thermometer.listKey) ?? []
         statuses = Keychain.decode([String: SensorStatus].self, Thermometer.statusesKey) ?? [:]
-        alerts = UserDefaults.standard.data(forKey: Self.alertsKey)
-            .flatMap { try? JSONDecoder().decode([String: ClimateAlert].self, from: $0) } ?? [:]
     }
 
     func useDemo() {
@@ -84,6 +89,7 @@ final class SensorStore {
         thermometers = []
         statuses = [:]
         histories = [:]
+        loadAlerts()
     }
 
     func connect(token: String, secret: String) async throws {
@@ -137,6 +143,11 @@ final class SensorStore {
     func stop() {
         pollTask?.cancel()
         pollTask = nil
+    }
+
+    /// For coming back to the app: lights and locks may have been changed elsewhere meanwhile.
+    func refreshIfOlder(than seconds: TimeInterval) async {
+        if connected, Date().timeIntervalSince(lastRefresh) >= seconds { await refresh() }
     }
 
     private func refreshIfDue() async {
@@ -230,7 +241,7 @@ final class SensorStore {
         for meter in thermometers {
             // An old reading says nothing about now.
             guard var alert = alerts[meter.id], let status = statuses[meter.id], status.date.timeIntervalSinceNow > -900 else { continue }
-            warnings += alert.check(status).map { (home?.layout.names[meter.id] ?? meter.name, $0) }
+            warnings += alert.check(status, unit: home?.layout.temperatureUnit ?? TemperatureUnit()).map { (home?.layout.names[meter.id] ?? meter.name, $0) }
             if alerts[meter.id] != alert { alerts[meter.id] = alert }
         }
         saveAlerts()

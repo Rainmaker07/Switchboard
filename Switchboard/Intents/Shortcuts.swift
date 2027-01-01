@@ -8,7 +8,10 @@ struct TurnOnIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        try await HomeSession.perform { $0.setPower(target.id, on: true) }
+        try await HomeSession.perform {
+            try await $0.requireReachable(target.id)
+            $0.setPower(target.id, on: true)
+        }
         return .result(dialog: "\(target.name) is on.")
     }
 }
@@ -21,7 +24,10 @@ struct TurnOffIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        try await HomeSession.perform { $0.setPower(target.id, on: false) }
+        try await HomeSession.perform {
+            try await $0.requireReachable(target.id)
+            $0.setPower(target.id, on: false)
+        }
         return .result(dialog: "\(target.name) is off.")
     }
 }
@@ -51,6 +57,7 @@ struct SetBrightnessIntent: AppIntent {
             guard store.findRoom(target.id) != nil || store.light(target.id)?.dimmable == true else {
                 throw IntentError.failed("\(target.name) can't be dimmed.")
             }
+            try await store.requireReachable(target.id)
             store.setBrightness(target.id, Double(percent))
         }
         return .result(dialog: "\(target.name) is at \(percent)%.")
@@ -71,9 +78,11 @@ struct SetTemperatureIntent: AppIntent {
             guard let device = target.map({ store.findClimate($0.id) }) ?? store.climate.first else {
                 throw IntentError.failed("No air conditioner found.")
             }
+            try await store.requireReachable(device.id)
+            let unit = store.layout.temperatureUnit
             if !device.isOn { store.setClimatePower(device.id, on: true) }
-            store.setClimateTarget(device.id, degrees)
-            text = "\(device.name) is set to \(ClimateDevice.degrees(store.findClimate(device.id)?.target ?? degrees))."
+            store.setClimateTarget(device.id, unit.celsius(degrees))
+            text = "\(device.name) is set to \(ClimateDevice.degrees(store.findClimate(device.id)?.target ?? unit.celsius(degrees), unit))."
         }
         return .result(dialog: "\(text)")
     }
@@ -90,8 +99,9 @@ struct ReadThermometerIntent: AppIntent {
         guard let meter = meter ?? all.first else { throw IntentError.failed("No thermometer found.") }
         let status = await MeterReading.latest(meter.id)
         guard let t = status?.temperature else { throw IntentError.failed("\(meter.name) has no reading yet.") }
+        let unit = await HomeSession.store().layout.temperatureUnit
         let humidity = status?.humidity.map { " and \(Int($0))% humidity" } ?? ""
-        return .result(value: t, dialog: "\(meter.name): \(String(format: "%.1f", t)) degrees\(humidity).")
+        return .result(value: unit.value(t), dialog: "\(meter.name): \(String(format: "%.1f", unit.value(t))) degrees\(humidity).")
     }
 }
 
@@ -104,7 +114,10 @@ struct OffTimerIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        try await HomeSession.perform { await $0.setTimer(for: target.id, minutes: minutes) }
+        try await HomeSession.perform {
+            try await $0.requireReachable(target.id)
+            await $0.setTimer(for: target.id, minutes: minutes)
+        }
         return .result(dialog: "\(target.name) turns off in \(minutes) minutes.")
     }
 }

@@ -36,6 +36,17 @@ enum IntentError: Error, CustomLocalizedStringResourceConvertible {
     }
 }
 
+extension HomeStore {
+    /// Commands to something unreachable go nowhere, so Siri mustn't claim they worked. The saved state may
+    /// be old, so it looks once more before giving up.
+    func requireReachable(_ id: String) async throws {
+        if let item = item(id), item.online { return }
+        await refreshAll()
+        guard let item = item(id) else { throw IntentError.failed("This room or device no longer exists.") }
+        guard item.online else { throw IntentError.failed("\(item.name) is offline.") }
+    }
+}
+
 // MARK: What can be chosen
 
 /// A room, light, plug, air conditioner, fan or other device that can be switched.
@@ -126,7 +137,10 @@ struct SwitchIntent: SetValueIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        try await HomeSession.perform { $0.setPower(target.id, on: value) }
+        try await HomeSession.perform {
+            try await $0.requireReachable(target.id)
+            $0.setPower(target.id, on: value)
+        }
         return .result()
     }
 }

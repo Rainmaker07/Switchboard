@@ -121,13 +121,14 @@ struct LightView: View {
 
 /// Hue/saturation disc: angle is hue, distance from the centre is saturation.
 /// Like the slider it follows the finger by itself, so nothing else redraws until the finger lifts.
+/// A tap picks a color. A drag picks one if it starts on the knob or goes sideways; otherwise the page scrolls.
 struct ColorWheel: View {
     let hue: Double
     let sat: Double
     var onCommit: (_ hue: Double, _ sat: Double) -> Void
 
     private struct Spot: Equatable { var hue: Double; var sat: Double }
-    @GestureState private var dragged: Spot?
+    @State private var dragged: Spot?
 
     private static let spectrum = (0...12).map { Color(hue: Double($0) / 12, saturation: 1, brightness: 1) }
 
@@ -148,15 +149,23 @@ struct ColorWheel: View {
             }
             .frame(width: 2 * r, height: 2 * r)
             .contentShape(Circle())
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .updating($dragged) { g, state, _ in state = Self.spot(at: g.location, radius: r) }
-                    .onEnded { g in
-                        let end = Self.spot(at: g.location, radius: r)
+            .overlay {
+                PageTouches(
+                    claims: { start, speed in
+                        let knob = CGPoint(x: r + CGFloat(cos(angle) * spot.sat) * r, y: r + CGFloat(sin(angle) * spot.sat) * r)
+                        return hypot(start.x - knob.x, start.y - knob.y) < 34 || abs(speed.x) > abs(speed.y)
+                    },
+                    onMove: { dragged = Self.spot(at: $0, radius: r) },
+                    onEnd: { point in
+                        let end = Self.spot(at: point, radius: r)
+                        dragged = nil
+                        // The corners of the square around the disc aren't part of it.
+                        guard hypot(point.x - r, point.y - r) <= r * 1.15 else { return }
                         Haptics.tap()
                         onCommit(end.hue, end.sat)
-                    }
-            )
+                    },
+                    onCancel: { dragged = nil })
+            }
         }
         .accessibilityElement()
         .accessibilityLabel("Color wheel")

@@ -95,6 +95,14 @@ final class HomeStore {
     @ObservationIgnored var lightHolds: [String: (light: Light, until: Date)] = [:]
     @ObservationIgnored var pollTask: Task<Void, Never>?
     @ObservationIgnored var refreshTask: Task<Void, Never>?
+    @ObservationIgnored var hueTask: Task<Void, Never>?
+    @ObservationIgnored var tuyaTask: Task<Void, Never>?
+    /// Refreshes what another store looks after (SwitchBot), so that "refresh" means everything.
+    @ObservationIgnored var alsoRefresh: (@MainActor () async -> Void)?
+    /// Missed status readings in a row, for each SwitchBot device.
+    @ObservationIgnored var switchBotMisses: [String: Int] = [:]
+    /// Writes the saved state, in order and off the main thread.
+    nonisolated static let disk = DispatchQueue(label: "home.state", qos: .utility)
     @ObservationIgnored var cacheTask: Task<Void, Never>?
     /// When the restored state was saved.
     @ObservationIgnored private(set) var cacheDate = Date.distantPast
@@ -102,22 +110,22 @@ final class HomeStore {
     @ObservationIgnored private var backgroundTask = UIBackgroundTaskIdentifier.invalid
     #endif
 
-    static let hostKey = "bridgeHost"
-    static let bridgeIDKey = "bridgeID"
-    static let keyAccount = "appKey"
-    static let tuyaIDKey = "tuyaAccessID"
-    static let tuyaRegionKey = "tuyaRegion"
-    static let tuyaUIDKey = "tuyaUID"
-    static let tuyaSecretAccount = "tuyaSecret"
-    static let tuyaDevicesAccount = "tuyaDevices"
-    static let dpMapsKey = "tuyaDPMaps"
-    static let specsKey = "tuyaSpecs2"
-    static let addressesKey = "tuyaAddresses"
-    static let switchBotTokenAccount = "switchBotToken"
-    static let switchBotSecretAccount = "switchBotSecret"
-    static let layoutKey = "homeLayout"
-    static let cacheKey = "homeCache"
-    static let timersKey = "offTimers"
+    nonisolated static let hostKey = "bridgeHost"
+    nonisolated static let bridgeIDKey = "bridgeID"
+    nonisolated static let keyAccount = "appKey"
+    nonisolated static let tuyaIDKey = "tuyaAccessID"
+    nonisolated static let tuyaRegionKey = "tuyaRegion"
+    nonisolated static let tuyaUIDKey = "tuyaUID"
+    nonisolated static let tuyaSecretAccount = "tuyaSecret"
+    nonisolated static let tuyaDevicesAccount = "tuyaDevices"
+    nonisolated static let dpMapsKey = "tuyaDPMaps"
+    nonisolated static let specsKey = "tuyaSpecs2"
+    nonisolated static let addressesKey = "tuyaAddresses"
+    nonisolated static let switchBotTokenAccount = "switchBotToken"
+    nonisolated static let switchBotSecretAccount = "switchBotSecret"
+    nonisolated static let layoutKey = "homeLayout"
+    nonisolated static let cacheKey = "homeCache"
+    nonisolated static let timersKey = "offTimers"
 
     static let tuyaRoomID = "tuya-room"
     static let switchBotRoomID = "switchbot-room"
@@ -236,8 +244,8 @@ final class HomeStore {
             tuyaAccount = uid
             restoreTuyaCache()
         }
-        if let token = Keychain.get(Self.switchBotTokenAccount), let secret = Keychain.get(Self.switchBotSecretAccount) {
-            openSwitchBot(SwitchBotClient(token: token, secret: secret))
+        if let client = SwitchBotClient.saved {
+            openSwitchBot(client)
             switchBotDevices = cache?.switchBotDevices ?? []
             extraLights = cache?.switchBotLights ?? []
             accessories = cache?.accessories ?? []
@@ -246,20 +254,26 @@ final class HomeStore {
     }
 
     /// Saves the current state for the next launch and for the widgets.
-    func saveCache() {
+    /// With `waiting` it is stored when this returns, as needed before the app or a widget is put to sleep.
+    func saveCache(waiting: Bool = true) {
         cacheTask?.cancel()
         cacheTask = nil
         guard !isDemo else { return }
-        Keychain.encode(Cache(hueRooms: hueRooms, switchBotDevices: switchBotDevices,
-                              switchBotLights: extraLights, accessories: accessories, date: Date()), for: Self.cacheKey)
-        if !tuyaDevices.isEmpty { Keychain.encode(tuyaDevices, for: Self.tuyaDevicesAccount) }
+        let cache = Cache(hueRooms: hueRooms, switchBotDevices: switchBotDevices,
+                          switchBotLights: extraLights, accessories: accessories, date: Date())
+        let devices = tuyaDevices
+        let write = {
+            Keychain.encode(cache, for: Self.cacheKey)
+            if !devices.isEmpty { Keychain.encode(devices, for: Self.tuyaDevicesAccount) }
+        }
+        if waiting { Self.disk.sync(execute: write) } else { Self.disk.async(execute: write) }
     }
 
     private func saveCacheSoon() {
         guard !isDemo, cacheTask == nil, pollTask != nil else { return }
         cacheTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 5_000_000_000)
-            if !Task.isCancelled { self?.saveCache() }
+            if !Task.isCancelled { self?.saveCache(waiting: false) }
         }
     }
 
@@ -289,6 +303,11 @@ final class HomeStore {
             }
         }
         all.removeAll { $0.kind == .unsorted && $0.lights.isEmpty }
+        if !layout.roomOrder.isEmpty {
+            let place = Dictionary(layout.roomOrder.enumerated().map { ($0.element, $0.offset) }, uniquingKeysWith: { a, _ in a })
+            let count = layout.roomOrder.count
+            all = all.enumerated().sorted { (place[$0.element.id] ?? count + $0.offset) < (place[$1.element.id] ?? count + $1.offset) }.map(\.element)
+        }
         all += hueRooms.filter { $0.kind == .zone }
 
         if !layout.names.isEmpty {
@@ -318,8 +337,9 @@ final class HomeStore {
         if pollTask == nil {
             pollTask = Task { [weak self] in
                 while !Task.isCancelled {
-                    await self?.refresh()
+                    self?.refreshWhatIsIdle()
                     self?.runDueTimers()
+                    self?.reviewTimers()
                     try? await Task.sleep(nanoseconds: 1_000_000_000)  // each source decides if it is due
                 }
             }
@@ -387,8 +407,10 @@ final class HomeStore {
         hueLayout = nil
         lastOfflineFetch = .distantPast
         discoveryInterval = Self.firstDiscoveryInterval
+        let others = Task { await alsoRefresh?() }
         await refresh()
         startDiscovery()
+        await others.value
     }
 
     /// Runs one refresh at a time; a second caller waits for the first, then runs its own.
@@ -416,10 +438,41 @@ final class HomeStore {
 
     private func performRefresh() async {
         guard !isDemo else { return }
-        if commandError != nil, Date().timeIntervalSince(commandErrorDate) > 15 { commandError = nil }
-        // Side by side, so that a bridge that doesn't answer can't hold up the Smart Life devices.
-        async let hue: Void = refreshHue()
-        await refreshTuya()
+        expireCommandError()
+        async let hue: Void = refreshHueOnce()
+        await refreshTuyaOnce()
         await hue
+    }
+
+    /// For the poll loop: each service that isn't still busy gets its turn, so a slow one holds up nobody.
+    private func refreshWhatIsIdle() {
+        guard !isDemo else { return }
+        expireCommandError()
+        if hueTask == nil { Task { await refreshHueOnce() } }
+        if tuyaTask == nil { Task { await refreshTuyaOnce() } }
+    }
+
+    private func expireCommandError() {
+        if commandError != nil, Date().timeIntervalSince(commandErrorDate) > 15 { commandError = nil }
+    }
+
+    private func refreshHueOnce() async {
+        while let running = hueTask { await running.value }
+        let task = Task {
+            await refreshHue()
+            hueTask = nil
+        }
+        hueTask = task
+        await task.value
+    }
+
+    private func refreshTuyaOnce() async {
+        while let running = tuyaTask { await running.value }
+        let task = Task {
+            await refreshTuya()
+            tuyaTask = nil
+        }
+        tuyaTask = task
+        await task.value
     }
 }

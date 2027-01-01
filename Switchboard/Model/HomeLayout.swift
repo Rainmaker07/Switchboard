@@ -57,6 +57,11 @@ struct HomeLayout: Codable, Equatable {
     var favorites: [String] = []
     var scenes: [CustomScene] = []
     var recentColors: [XY] = []
+    /// Room ids in the order to show them. Rooms not listed follow in their usual order.
+    var roomOrder: [String] = []
+    var fahrenheit = false
+
+    var temperatureUnit: TemperatureUnit { TemperatureUnit(fahrenheit: fahrenheit) }
 
     init() {}
 
@@ -69,6 +74,8 @@ struct HomeLayout: Codable, Equatable {
         favorites = (try? c.decode([String].self, forKey: .favorites)) ?? []
         scenes = (try? c.decode([CustomScene].self, forKey: .scenes)) ?? []
         recentColors = (try? c.decode([XY].self, forKey: .recentColors)) ?? []
+        roomOrder = (try? c.decode([String].self, forKey: .roomOrder)) ?? []
+        fahrenheit = (try? c.decode(Bool.self, forKey: .fahrenheit)) ?? false
     }
 
     mutating func remember(_ color: XY) {

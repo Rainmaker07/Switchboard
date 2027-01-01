@@ -81,6 +81,7 @@ extension HomeStore {
             switchBotClient = nil
             switchBotOutbox = nil
             switchBotDevices = []
+            switchBotMisses = [:]
             extraLights = []
             accessories = []
             compose()
@@ -105,10 +106,13 @@ extension HomeStore {
         }
         guard client == switchBotClient, !isDemo else { return }
         let refreshed = Set(devices.map(\.id))
+        for d in devices where !d.isRemote { switchBotMisses[d.id] = statuses[d.id] == nil ? (switchBotMisses[d.id] ?? 0) + 1 : 0 }
         extraLights = held(switchBotDevices.compactMap { d in
             guard d.isLight else { return nil }
             let old = extraLights.first { $0.id == "switchbot:\(d.id)" }
-            return refreshed.contains(d.id) || old == nil ? d.light(statuses[d.id]) : old
+            // One missed reading is a hiccup; only several in a row mean the light is gone.
+            let keep = !refreshed.contains(d.id) || (statuses[d.id] == nil && (switchBotMisses[d.id] ?? 0) < 3)
+            return keep ? old ?? d.light(statuses[d.id]) : d.light(statuses[d.id])
         })
         let new = switchBotDevices.compactMap { d -> Accessory? in
             guard var a = Accessory(d) else { return nil }

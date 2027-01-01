@@ -12,6 +12,10 @@ struct OffTimer: Codable, Equatable, Identifiable {
     var selfTimed: [String] = []
     /// Everything else needs the phone: this app switches it off if it is open, and reminds you if it isn't.
     var needsPhone: [String] = []
+    /// True if no reminder could be set because notifications are off.
+    var silent: Bool?
+    /// Whether the target was on when the timer was set.
+    var wasOn: Bool?
 
     /// How long after its time a timer may still act. Later than that, someone may have switched it on again.
     static let grace: TimeInterval = 120
@@ -26,13 +30,14 @@ extension HomeStore {
         if let old = timers.first(where: { $0.targetID == id }) { await cancelTimer(old.id) }
         let seconds = minutes * 60
         var timer = OffTimer(targetID: id, name: target.name, date: Date().addingTimeInterval(TimeInterval(seconds)))
+        timer.wasOn = target.isOn
         var lights: [Light] = []
         if let room = findRoom(id) { lights = room.lamps } else if let l = light(id) { lights = [l] }
 
         if let client = hueClient {
             let hue = lights.filter { $0.source == .hue }
             var paths = hue.map { (ids: [$0.id], path: $0.bridgePath) }
-            if hue.count > 1, let path = findRoom(id)?.bridgePath { paths = [(hue.map(\.id), path)] }
+            if hue.count > 1, let room = findRoom(id), !room.hasHuePlug, let path = room.bridgePath { paths = [(hue.map(\.id), path)] }
             for entry in paths {
                 if let path = entry.path, let schedule = try? await client.scheduleOff(path, after: seconds) {
                     timer.bridgeSchedules.append(schedule)
@@ -63,7 +68,11 @@ extension HomeStore {
         }
         timers.append(timer)
         saveTimers()
-        if !timer.needsPhone.isEmpty, !isDemo { await Notifications.schedule(timer) }
+        if !timer.needsPhone.isEmpty, !isDemo, !(await Notifications.schedule(timer)),
+           let i = timers.firstIndex(where: { $0.id == timer.id }) {
+            timers[i].silent = true
+            saveTimers()
+        }
     }
 
     func cancelTimer(_ id: String) async {
@@ -90,6 +99,16 @@ extension HomeStore {
         for timer in due where now.timeIntervalSince(timer.date) <= OffTimer.grace {
             timer.needsPhone.forEach { setPower($0, on: false) }
             Notifications.cancel(timer.id)
+        }
+    }
+
+    /// Forgets the timer of something that has been switched off in the meantime, so that it doesn't
+    /// go off after the thing has been switched on again.
+    func reviewTimers(now: Date = Date()) {
+        for timer in timers where timer.date > now && timer.wasOn == true {
+            guard let target = item(timer.targetID), target.online, target.isOn == false else { continue }
+            if let i = timers.firstIndex(where: { $0.id == timer.id }) { timers[i].wasOn = nil }  // cancel only once
+            Task { await cancelTimer(timer.id) }
         }
     }
 

@@ -28,7 +28,7 @@ extension HomeStore {
     }
 
     private func item(_ d: ClimateDevice) -> HomeItem {
-        HomeItem(id: d.id, name: d.name, detail: d.stateText, symbol: "snowflake", kind: .climate, isOn: d.isOn, online: d.online, tint: d.tint)
+        HomeItem(id: d.id, name: d.name, detail: d.stateText(layout.temperatureUnit), symbol: "snowflake", kind: .climate, isOn: d.isOn, online: d.online, tint: d.tint)
     }
 
     private func item(_ f: Fan) -> HomeItem {
@@ -84,12 +84,12 @@ extension HomeStore {
 extension ClimateDevice {
     var modeTitle: String { mode.map(ClimateLabels.mode) ?? "On" }
 
-    var stateText: String {
+    func stateText(_ unit: TemperatureUnit = TemperatureUnit()) -> String {
         guard online else { return "Offline" }
-        return isOn ? "\(modeTitle) · \(Self.degrees(target))" : "Off"
+        return isOn ? "\(modeTitle) · \(Self.degrees(target, unit))" : "Off"
     }
 
-    static func degrees(_ v: Double) -> String { v == v.rounded() ? "\(Int(v))°" : String(format: "%.1f°", v) }
+    static func degrees(_ v: Double, _ unit: TemperatureUnit = TemperatureUnit()) -> String { unit.text(v, digits: nil) }
 
     var tint: Color? {
         guard isOn else { return nil }

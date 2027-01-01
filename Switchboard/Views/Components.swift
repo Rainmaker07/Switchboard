@@ -46,13 +46,14 @@ struct GlassSlider: View {
             .frame(width: w, height: Self.touchHeight)
             .contentShape(Rectangle())
             .overlay {
-                SliderTouches(onMove: { dragged = value(at: $0, width: w) },
-                              onEnd: { x in
-                                  dragged = nil
-                                  Haptics.tap()
-                                  onCommit(value(at: x, width: w))
-                              },
-                              onCancel: { dragged = nil })
+                PageTouches(claims: { _, speed in abs(speed.x) > abs(speed.y) },
+                            onMove: { dragged = value(at: $0.x, width: w) },
+                            onEnd: { point in
+                                dragged = nil
+                                Haptics.tap()
+                                onCommit(value(at: point.x, width: w))
+                            },
+                            onCancel: { dragged = nil })
             }
         }
         .frame(height: Self.touchHeight)
@@ -68,11 +69,13 @@ struct GlassSlider: View {
     }
 }
 
-/// Touches for a horizontal slider on a scrolling page. SwiftUI's drag gesture would keep the page from
-/// scrolling, so this only takes over when the finger moves sideways (or taps); up and down scrolls the page.
-private struct SliderTouches: UIViewRepresentable {
-    let onMove: (CGFloat) -> Void
-    let onEnd: (CGFloat) -> Void
+/// Touches for a control on a scrolling page. SwiftUI's drag gesture would keep the page from scrolling, so
+/// this takes a tap, and a drag only if `claims` says so; any other drag scrolls the page.
+struct PageTouches: UIViewRepresentable {
+    /// Given where the finger went down and how it is moving.
+    let claims: (_ start: CGPoint, _ velocity: CGPoint) -> Bool
+    let onMove: (CGPoint) -> Void
+    let onEnd: (CGPoint) -> Void
     let onCancel: () -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -93,28 +96,28 @@ private struct SliderTouches: UIViewRepresentable {
     }
 
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
-        var parent: SliderTouches
-        init(_ parent: SliderTouches) { self.parent = parent }
+        var parent: PageTouches
+        init(_ parent: PageTouches) { self.parent = parent }
 
         @objc func pan(_ pan: UIPanGestureRecognizer) {
-            let x = pan.location(in: pan.view).x
+            let point = pan.location(in: pan.view)
             switch pan.state {
-            case .began, .changed: parent.onMove(x)
-            case .ended: parent.onEnd(x)
+            case .began, .changed: parent.onMove(point)
+            case .ended: parent.onEnd(point)
             case .cancelled, .failed: parent.onCancel()
             default: break
             }
         }
 
-        @objc func tap(_ tap: UITapGestureRecognizer) { parent.onEnd(tap.location(in: tap.view).x) }
+        @objc func tap(_ tap: UITapGestureRecognizer) { parent.onEnd(tap.location(in: tap.view)) }
 
         func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
             guard let pan = gesture as? UIPanGestureRecognizer else { return true }
-            let speed = pan.velocity(in: pan.view)
-            return abs(speed.x) > abs(speed.y)
+            let now = pan.location(in: pan.view), moved = pan.translation(in: pan.view)
+            return parent.claims(CGPoint(x: now.x - moved.x, y: now.y - moved.y), pan.velocity(in: pan.view))
         }
 
-        /// The page waits for the slider to say no, so that a sideways drag never scrolls as well.
+        /// The page waits for the control to say no, so that a drag it takes never scrolls as well.
         func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
             gesture is UIPanGestureRecognizer && other.view is UIScrollView
         }
@@ -173,6 +176,42 @@ struct Badge: View {
         Text(text).scaledFont(11, .semibold).lineLimit(1)
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(.white.opacity(0.2), in: Capsule())
+    }
+}
+
+/// A name and its tag. The tag moves under a name that leaves it too little room.
+struct NameWithBadge: View {
+    let name: String
+    let badge: String?
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                Text(name).scaledFont(19, .semibold).lineLimit(1)
+                if let badge { Badge(text: badge) }
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(name).scaledFont(19, .semibold)
+                if let badge { Badge(text: badge) }
+            }
+        }
+    }
+}
+
+/// Glass cards that sit close together are drawn in one pass on iOS 26.
+struct GlassGroup<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *) {
+            GlassEffectContainer(spacing: 0) { content }
+        } else {
+            content
+        }
+        #else
+        content
+        #endif
     }
 }
 
@@ -251,8 +290,33 @@ struct Screen<Content: View>: View {
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
+            .modifier(StatusBarShade())
         }
         .foregroundStyle(.white)
+    }
+}
+
+/// Keeps scrolled content from running into the clock and battery. On iOS 18 it appears only once scrolled.
+private struct StatusBarShade: ViewModifier {
+    @State private var isScrolled = false
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content
+                .onScrollGeometryChange(for: Bool.self, of: { $0.contentOffset.y + $0.contentInsets.top > 4 }) { _, scrolled in
+                    isScrolled = scrolled
+                }
+                .overlay(alignment: .top) { shade.opacity(isScrolled ? 1 : 0).animation(.easeOut(duration: 0.15), value: isScrolled) }
+        } else {
+            content.overlay(alignment: .top) { shade }
+        }
+    }
+
+    /// Of no height itself; its ground reaches up over the status bar.
+    private var shade: some View {
+        Color.clear.frame(height: 0)
+            .background(Theme.ground.opacity(0.92), ignoresSafeAreaEdges: .top)
+            .allowsHitTesting(false)
     }
 }
 

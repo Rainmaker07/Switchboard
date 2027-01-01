@@ -58,6 +58,13 @@ struct SwitchBotClient: Sendable, Equatable {
     let token: String
     let secret: String
 
+    /// The account connected in this app, if any.
+    static var saved: SwitchBotClient? {
+        guard let token = Keychain.get(HomeStore.switchBotTokenAccount),
+              let secret = Keychain.get(HomeStore.switchBotSecretAccount) else { return nil }
+        return SwitchBotClient(token: token, secret: secret)
+    }
+
     static func signature(token: String, secret: String, timestamp: String, nonce: String) -> String {
         let mac = HMAC<SHA256>.authenticationCode(for: Data((token + timestamp + nonce).utf8),
                                                   using: SymmetricKey(data: Data(secret.utf8)))

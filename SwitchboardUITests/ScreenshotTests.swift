@@ -62,7 +62,7 @@ final class ScreenshotTests: XCTestCase {
         bedroomSwitch.tap()
 
         app.staticTexts["Living room"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["MY SCENES"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["HUE SCENES"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Floor lamp"].exists)
         snap("03-room")
 

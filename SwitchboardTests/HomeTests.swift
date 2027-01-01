@@ -21,9 +21,8 @@ final class HomeTests: XCTestCase {
     }
 
     func testOutboxDropsTheRestAfterAnError() async {
-        struct Broken: Error {}
         var sent: [String] = [], errors = 0
-        let box = Outbox<String>(deliver: { key, _ in sent.append(key); throw Broken() }, finished: { if $0 != nil { errors += 1 } })
+        let box = Outbox<String>(deliver: { key, _ in sent.append(key); throw URLError(.timedOut) }, finished: { if $0 != nil { errors += 1 } })
         ["a", "b", "c"].forEach { box.send($0, "") }
         await box.flush()
         XCTAssertEqual(sent, ["a"])
@@ -31,6 +30,60 @@ final class HomeTests: XCTestCase {
         box.send("d", "")
         await box.flush()
         XCTAssertEqual(sent, ["a", "d"], "works again afterwards")
+    }
+
+    func testOneRefusalDoesNotStopTheOthers() async {
+        struct Refused: Error {}
+        var sent: [String] = [], results: [Bool] = []
+        let box = Outbox<String>(deliver: { key, _ in sent.append(key); if key == "a" { throw Refused() } },
+                                 finished: { results.append($0 == nil) })
+        ["a", "b", "c"].forEach { box.send($0, "") }
+        await box.flush()
+        XCTAssertEqual(sent, ["a", "b", "c"])
+        XCTAssertEqual(results, [false], "a later success doesn't hide the error")
+    }
+
+    func testTemperatureUnits() {
+        let f = TemperatureUnit(fahrenheit: true)
+        XCTAssertEqual(f.text(21.4), "70.5°")
+        XCTAssertEqual(f.text(22, digits: nil), "72°")
+        XCTAssertEqual(f.celsius(f.value(18.5)), 18.5, accuracy: 0.0001)
+        XCTAssertEqual(TemperatureUnit().text(22, digits: nil), "22°")
+        XCTAssertEqual(TemperatureUnit().text(4.25), "4.2°")
+    }
+
+    func testRoomsAndScenesCanBeReordered() {
+        let store = HomeStore(demo: true)
+        let ids = store.realRooms.map(\.id)
+        store.setRoomOrder(ids.reversed())
+        XCTAssertEqual(store.realRooms.map(\.id), ids.reversed())
+        let favorites = store.layout.favorites
+        store.setFavoriteOrder(Array(favorites.reversed().dropLast()))
+        XCTAssertEqual(Set(store.layout.favorites), Set(favorites), "one that wasn't listed stays")
+    }
+
+    func testEditingASceneKeepsItsSettings() {
+        let store = HomeStore(demo: true)
+        store.setLight("l1", on: true)
+        store.setLightBrightness("l1", 40)
+        store.saveScene(id: "s", name: "Calm", symbol: "sparkles", lights: ["l1"], climate: [])
+        store.setLightBrightness("l1", 90)
+        store.saveScene(id: "s", name: "Calmer", symbol: "book.fill", lights: ["l1"], climate: [], keepingSettings: true)
+        XCTAssertEqual(store.layout.scenes.first { $0.id == "s" }?.lights["l1"]?.brightness, 40)
+        XCTAssertEqual(store.layout.scenes.first { $0.id == "s" }?.name, "Calmer")
+        store.saveScene(id: "s", name: "Calmer", symbol: "book.fill", lights: ["l1"], climate: [])
+        XCTAssertEqual(store.layout.scenes.first { $0.id == "s" }?.lights["l1"]?.brightness, 90)
+    }
+
+    func testSwitchingOffByHandCancelsTheTimer() async {
+        let store = HomeStore(demo: true)
+        store.setLight("l1", on: true)
+        await store.setTimer(for: "l1", minutes: 30)
+        XCTAssertEqual(store.timers.count, 1)
+        store.setLight("l1", on: false)
+        store.reviewTimers()
+        for _ in 0..<50 where !store.timers.isEmpty { try? await Task.sleep(nanoseconds: 10_000_000) }
+        XCTAssertTrue(store.timers.isEmpty)
     }
 
     func testHueRequestsForOneLightAreJoined() {

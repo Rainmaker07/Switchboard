@@ -47,7 +47,7 @@ struct RoomView: View {
     }
 
     @ViewBuilder private func scenes(_ room: Room) -> some View {
-        SectionLabel("My scenes")
+        SectionLabel("Hue scenes")
         ScrollView(.horizontal) {
             HStack(spacing: 10) {
                 ForEach(room.scenes) { scene in

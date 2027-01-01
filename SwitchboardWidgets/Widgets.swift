@@ -192,6 +192,7 @@ struct MeterEntry: TimelineEntry {
     let date = Date()
     let name: String
     let status: SensorStatus?
+    var unit = Keychain.decode(HomeLayout.self, HomeStore.layoutKey)?.temperatureUnit ?? TemperatureUnit()
 }
 
 struct MeterProvider: AppIntentTimelineProvider {
@@ -217,7 +218,7 @@ struct MeterEntryView: View {
     @Environment(\.widgetFamily) private var family
     let entry: MeterEntry
 
-    private var temperature: String { entry.status?.temperature.map { String(format: "%.1f°", $0) } ?? "–" }
+    private var temperature: String { entry.status?.temperature.map { entry.unit.text($0) } ?? "–" }
     private var humidity: String { entry.status?.humidity.map { "\(Int($0))%" } ?? "–" }
 
     var body: some View {
@@ -239,7 +240,7 @@ struct MeterEntryView: View {
                     Text("\(humidity) humidity").font(.caption)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-            default: MeterWidgetView(name: entry.name, status: entry.status)
+            default: MeterWidgetView(name: entry.name, status: entry.status, unit: entry.unit)
             }
         }
         .containerBackground(for: .widget) { if family == .systemSmall { WidgetGround() } }

@@ -69,6 +69,7 @@ extension HomeStore {
         lastTuyaFetch = .distantPast
         tuyaError = nil
         commandError = nil
+        Self.disk.sync {}  // so that a save still on its way can't bring the devices back
         [Self.tuyaIDKey, Self.tuyaRegionKey, Self.tuyaUIDKey, Self.dpMapsKey, Self.specsKey, Self.addressesKey,
          Self.tuyaSecretAccount, Self.tuyaDevicesAccount].forEach(Keychain.delete)
         stopPollingIfIdle()

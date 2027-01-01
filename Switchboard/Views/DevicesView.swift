@@ -38,7 +38,7 @@ struct DevicesView: View {
                     ForEach(store.accessories) { AccessoryCard(accessory: $0) }
                 }
             }
-            .refreshable { await store.refreshAll(); await sensors.refresh() }
+            .refreshable { await store.refreshAll() }
             .toolbar(.hidden, for: .navigationBar)
         }
     }
@@ -57,17 +57,7 @@ struct DeviceHeader: View {
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: symbol).scaledFont(22, .medium).frame(width: 32)
-            // The tag moves under a name that leaves it too little room.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) {
-                    Text(name).scaledFont(19, .semibold).lineLimit(1)
-                    if let badge { Badge(text: badge) }
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(name).scaledFont(19, .semibold)
-                    if let badge { Badge(text: badge) }
-                }
-            }
+            NameWithBadge(name: name, badge: badge)
             .layoutPriority(1)
             Spacer()
             if !isOnline { Text("Offline").scaledFont(13).foregroundStyle(Theme.secondaryText) }
@@ -95,10 +85,10 @@ struct ClimateCard: View {
                 stepper("minus", "Lower temperature", -device.step)
                 Spacer()
                 VStack(spacing: 2) {
-                    Text(ClimateDevice.degrees(device.target)).scaledFont(56, .bold).tracking(-1.5)
+                    Text(ClimateDevice.degrees(device.target, store.layout.temperatureUnit)).scaledFont(56, .bold).tracking(-1.5)
                         .contentTransition(.numericText(value: device.target))
                         .accessibilityIdentifier("target-temp")
-                    Text(device.online ? (device.current.map { "Now \(ClimateDevice.degrees($0))" } ?? "Target") : "Offline")
+                    Text(device.online ? (device.current.map { "Now \(ClimateDevice.degrees($0, store.layout.temperatureUnit))" } ?? "Target") : "Offline")
                         .scaledFont(14).foregroundStyle(.white.opacity(0.85))
                 }
                 Spacer()

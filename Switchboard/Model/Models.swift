@@ -147,6 +147,7 @@ struct Room: Identifiable, Equatable, Codable {
     var bridgePath: String?
 
     var lamps: [Light] { lights.filter { $0.kind == .lamp } }
+    var hasHuePlug: Bool { lights.contains { $0.source == .hue && $0.kind == .plug } }
     var isOn: Bool { lights.contains { $0.isOn && $0.kind == .lamp } }
     var litCount: Int { lights.filter { $0.isOn && $0.kind == .lamp }.count }
 

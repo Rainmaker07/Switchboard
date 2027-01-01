@@ -11,6 +11,7 @@ struct HomeView: View {
     @Environment(\.dynamicTypeSize) private var textSize
     @State private var isAddingRoom = false
     @State private var isAddingScene = false
+    @State private var isReordering = false
 
     var body: some View {
         NavigationStack {
@@ -20,6 +21,7 @@ struct HomeView: View {
                     Menu {
                         Button { isAddingScene = true } label: { Label("New scene", systemImage: "sparkles") }
                         Button { isAddingRoom = true } label: { Label("New room", systemImage: "plus.square") }
+                        Button { isReordering = true } label: { Label("Reorder", systemImage: "arrow.up.arrow.down") }
                         Button { Task { await store.refreshAll() } } label: { Label("Refresh", systemImage: "arrow.clockwise") }
                         if store.isDemo { Button("Leave demo", role: .destructive) { store.leaveDemo() } }
                     } label: { CircleIcon(systemImage: "ellipsis") }
@@ -51,12 +53,13 @@ struct HomeView: View {
                     rows(store.zones)
                 }
             }
-            .refreshable { await store.refreshAll(); await sensors.refresh() }
+            .refreshable { await store.refreshAll() }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: String.self) { RoomView(roomID: $0) }
             .navigationDestination(for: LightRoute.self) { LightView(roomID: $0.roomID, lightID: $0.lightID) }
             .sheet(isPresented: $isAddingRoom) { RoomEditor() }
             .sheet(isPresented: $isAddingScene) { SceneEditor() }
+            .sheet(isPresented: $isReordering) { ReorderView() }
         }
     }
 
@@ -67,7 +70,8 @@ struct HomeView: View {
         if !store.realRooms.isEmpty { parts.append(lit == 0 ? "All lights off" : "\(lit) light\(lit == 1 ? "" : "s") on") }
         let temperatures = sensors.thermometers.compactMap { sensors.statuses[$0.id]?.temperature }
         if let low = temperatures.min(), let high = temperatures.max() {
-            parts.append(low == high ? String(format: "%.1f°", low) : String(format: "%.1f–%.1f°", low, high))
+            let unit = store.layout.temperatureUnit
+            parts.append(low == high ? unit.text(low) : "\(unit.text(low).dropLast())–\(unit.text(high))")
         }
         for d in store.climate where d.isOn { parts.append("\(d.name): \(d.modeTitle.lowercased())") }
         return parts.joined(separator: " · ")
@@ -87,8 +91,10 @@ struct HomeView: View {
         if !items.isEmpty {
             SectionLabel("Favorites")
             // One wide column when the text is very large, so that names aren't cut off.
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: textSize.isAccessibilitySize ? 1 : 2), spacing: 10) {
-                ForEach(items, id: \.0.id) { item, meter in ItemTile(item: item, meter: meter) }
+            GlassGroup {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: textSize.isAccessibilitySize ? 1 : 2), spacing: 10) {
+                    ForEach(items, id: \.0.id) { item, meter in ItemTile(item: item, meter: meter) }
+                }
             }
         }
     }
@@ -96,7 +102,7 @@ struct HomeView: View {
     private func meterItem(_ id: String) -> (HomeItem, Thermometer?)? {
         guard let meter = sensors.thermometers.first(where: { $0.id == id }) else { return nil }
         let status = sensors.statuses[id]
-        let detail = status?.temperature.map { String(format: "%.1f°", $0) } ?? "–"
+        let detail = status?.temperature.map { store.layout.temperatureUnit.text($0) } ?? "–"
         return (HomeItem(id: id, name: store.layout.names[id] ?? meter.name, detail: detail, symbol: "thermometer.medium", kind: .accessory), meter)
     }
 
@@ -104,6 +110,7 @@ struct HomeView: View {
         if !store.layout.scenes.isEmpty {
             SectionLabel("My scenes")
             ScrollView(.horizontal) {
+                GlassGroup {
                 HStack(spacing: 10) {
                     ForEach(store.layout.scenes) { scene in
                         let isActive = store.isActive(scene)
@@ -121,6 +128,7 @@ struct HomeView: View {
                     .accessibilityLabel("New scene")
                 }
                 .padding(.trailing, 16)
+                }
             }
             .scrollIndicators(.hidden)
             .scrollClipDisabled()
@@ -185,7 +193,9 @@ struct TimerRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(timer.name) off in \(Text(timer.date, style: .timer))").scaledFont(15, .semibold).monospacedDigit()
                 if !timer.needsPhone.isEmpty {
-                    Text("Works while the app is open. Otherwise you get a reminder.").scaledFont(13).foregroundStyle(Theme.secondaryText)
+                    Text(timer.silent == true ? "Works only while the app is open. Allow notifications to get a reminder."
+                                              : "Works while the app is open. Otherwise you get a reminder.")
+                        .scaledFont(13).foregroundStyle(timer.silent == true ? Theme.accent : Theme.secondaryText)
                 }
             }
             Spacer()
@@ -241,8 +251,7 @@ struct LightCard: View {
         VStack(spacing: 14) {
             HStack(spacing: 14) {
                 Image(systemName: symbol).scaledFont(22, .medium).frame(width: 32)
-                Text(name).scaledFont(19, .semibold).layoutPriority(1)
-                if let badge { Badge(text: badge) }
+                NameWithBadge(name: name, badge: badge).layoutPriority(1)
                 Spacer()
                 DragLabel(drag: drag).scaledFont(15, .semibold)
                 if !isOnline { Text("Offline").scaledFont(13).foregroundStyle(Theme.secondaryText) }
@@ -300,19 +309,23 @@ struct RoomEditor: View {
     }
 }
 
-/// Saves how lights and air conditioners are set right now as a scene.
+/// Saves how lights and air conditioners are set right now as a scene, or changes a saved one.
 struct SceneEditor: View {
     @Environment(HomeStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    /// Nil for a new scene.
+    var editing: CustomScene?
     @State private var name = ""
     @State private var symbol = CustomScene.symbols[0]
     @State private var lights: Set<String> = []
     @State private var climate: Set<String> = []
+    @State private var takesCurrent = false
 
     var body: some View {
         Screen {
-            Text("New scene").scaledFont(32, .bold).padding(.leading, 6).padding(.top, 14)
-            Text("Set your lights the way you like them first. The scene remembers how everything you pick here is set right now, whatever its brand.")
+            Text(editing == nil ? "New scene" : "Edit scene").scaledFont(32, .bold).padding(.leading, 6).padding(.top, 14)
+            Text(editing == nil ? "Set your lights the way you like them first. The scene remembers how everything you pick here is set right now, whatever its brand."
+                                : "Change the name, symbol or what belongs to the scene. Devices you add are remembered as they are set now.")
                 .scaledFont(15).foregroundStyle(Theme.secondaryText).padding(.horizontal, 6)
             VStack(alignment: .leading, spacing: 14) {
                 FormField("Name", text: $name)
@@ -330,6 +343,11 @@ struct SceneEditor: View {
                 }
             }
             .card()
+            if editing != nil {
+                Toggle("Update every setting to how things are now", isOn: $takesCurrent)
+                    .scaledFont(15, .semibold).tint(Theme.accent)
+                    .card()
+            }
             // Lazy, so that rows off screen cost nothing: each one is its own sheet of glass.
             LazyVStack(alignment: .leading, spacing: 14) {
                 ForEach(store.realRooms.filter { !$0.lights.isEmpty }) { room in
@@ -343,14 +361,15 @@ struct SceneEditor: View {
                 if !store.climate.isEmpty {
                     SectionLabel("Climate")
                     ForEach(store.climate) { d in
-                        CheckRow(title: d.name, detail: d.stateText, symbol: "snowflake", isOn: climate.contains(d.id)) {
+                        CheckRow(title: d.name, detail: d.stateText(store.layout.temperatureUnit), symbol: "snowflake", isOn: climate.contains(d.id)) {
                             climate.formSymmetricDifference([d.id])
                         }
                     }
                 }
             }
             Button("Save scene") {
-                store.saveScene(name: name.trimmingCharacters(in: .whitespaces), symbol: symbol, lights: lights, climate: climate)
+                store.saveScene(id: editing?.id, name: name.trimmingCharacters(in: .whitespaces), symbol: symbol,
+                                lights: lights, climate: climate, keepingSettings: !takesCurrent)
                 Haptics.success()
                 dismiss()
             }
@@ -358,6 +377,53 @@ struct SceneEditor: View {
             .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || (lights.isEmpty && climate.isEmpty))
             Button("Cancel") { dismiss() }.scaledFont(16, .semibold).frame(maxWidth: .infinity, minHeight: 44)
         }
-        .onAppear { if lights.isEmpty { lights = Set(store.allLights.filter { $0.isOn && $0.kind == .lamp }.map(\.id)) } }
+        .onAppear {
+            if let editing {
+                (name, symbol) = (editing.name, editing.symbol)
+                (lights, climate) = (Set(editing.lights.keys), Set(editing.climate.keys))
+            } else if lights.isEmpty {
+                lights = Set(store.allLights.filter { $0.isOn && $0.kind == .lamp }.map(\.id))
+            }
+        }
+    }
+}
+
+/// Puts favorites, own scenes and rooms in the order the user wants.
+struct ReorderView: View {
+    @Environment(HomeStore.self) private var store
+    @Environment(SensorStore.self) private var sensors
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                let favorites = store.layout.favorites.compactMap { id -> (id: String, name: String)? in
+                    if let item = store.item(id) { return (id, item.name) }
+                    return sensors.thermometers.first { $0.id == id }.map { (id, store.layout.names[id] ?? $0.name) }
+                }
+                section("Favorites", favorites) { store.setFavoriteOrder($0) }
+                section("My scenes", store.layout.scenes.map { ($0.id, $0.name) }) { store.setSceneOrder($0) }
+                section("Rooms", store.realRooms.map { ($0.id, $0.name) }) { store.setRoomOrder($0 + store.zones.map(\.id)) }
+                section("Zones", store.zones.map { ($0.id, $0.name) }) { store.setRoomOrder(store.realRooms.map(\.id) + $0) }
+            }
+            .environment(\.editMode, .constant(.active))
+            .navigationTitle("Reorder")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button("Done") { dismiss() } }
+        }
+    }
+
+    @ViewBuilder private func section(_ title: String, _ rows: [(id: String, name: String)],
+                                      save: @escaping ([String]) -> Void) -> some View {
+        if !rows.isEmpty {
+            Section(title) {
+                ForEach(rows, id: \.id) { Text($0.name) }
+                    .onMove { from, to in
+                        var ids = rows.map(\.id)
+                        ids.move(fromOffsets: from, toOffset: to)
+                        save(ids)
+                    }
+            }
+        }
     }
 }

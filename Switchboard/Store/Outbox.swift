@@ -10,7 +10,9 @@ final class Outbox<Payload> {
     private let deliver: @MainActor (String, Payload) async throws -> Void
     private let finished: @MainActor (Error?) -> Void
 
-    /// `finished` is called after each delivery. After an error everything still waiting is dropped.
+    /// `finished` is called after each delivery that fails, and after successful ones as long as none has
+    /// failed. If the network is the problem, everything still waiting is dropped; one device saying no
+    /// doesn't stop the others.
     init(merge: @escaping (Payload, Payload) -> Payload = { _, new in new },
          deliver: @escaping @MainActor (String, Payload) async throws -> Void,
          finished: @escaping @MainActor (Error?) -> Void) {
@@ -25,13 +27,15 @@ final class Outbox<Payload> {
         waiting.append((key, payload))
         guard runner == nil else { return }
         runner = Task {
+            var failed = false
             while !waiting.isEmpty {
                 let next = waiting.removeFirst()
                 do {
                     try await deliver(next.key, next.payload)
-                    finished(nil)
+                    if !failed { finished(nil) }
                 } catch {
-                    waiting = []
+                    if error is URLError { waiting = [] }
+                    failed = true
                     finished(error)
                 }
             }

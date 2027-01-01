@@ -129,6 +129,7 @@ struct HueSnapshot {
             isWhiteMode: dto.color_temperature?.mirek_valid ?? false,
             online: !offlineDevices.contains(dto.owner.rid),
             dimmable: dto.dimming != nil,
+            kind: dto.metadata.archetype == "plug" ? .plug : .lamp,
             mirekRange: dto.color_temperature?.mirek_schema.flatMap {
                 $0.mirek_minimum < $0.mirek_maximum ? $0.mirek_minimum...$0.mirek_maximum : nil
             } ?? 153...500,
@@ -255,8 +256,10 @@ final class HueClient: NSObject, URLSessionDelegate, @unchecked Sendable {
             req.httpBody = try JSONSerialization.data(withJSONObject: body)
         }
         var (data, resp) = try await session.data(for: req)
-        if let status = (resp as? HTTPURLResponse)?.statusCode, status == 429 || status == 503 {
-            try await Task.sleep(nanoseconds: 400_000_000)  // the bridge is busy, e.g. after many changes at once
+        // The bridge turns requests away when many arrive at once, e.g. "all lights off" with many rooms.
+        for pause in [0.4, 1.0, 2.0] {
+            guard let status = (resp as? HTTPURLResponse)?.statusCode, status == 429 || status == 503 else { break }
+            try await Task.sleep(nanoseconds: UInt64(pause * 1_000_000_000))
             (data, resp) = try await session.data(for: req)
         }
         if let http = resp as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {

@@ -49,13 +49,13 @@ struct ThermometerRow: View {
                     }
                     TimelineView(.everyMinute) { timeline in
                         Text([status?.humidity.map { "\(Int($0))%" }, status?.co2.map { "\($0) ppm" },
-                              status?.temperature == nil ? nil : status.map { age($0.date, now: timeline.date) }]
+                              status?.temperature == nil ? nil : status.map { "checked \(age($0.date, now: timeline.date))" }]
                                 .compactMap { $0 }.joined(separator: " · "))
                             .scaledFont(14).foregroundStyle(Theme.secondaryText)
                     }
                 }
                 Spacer()
-                Text(status?.temperature.map { "\(decimal($0))°" } ?? "–").scaledFont(34, .bold).tracking(-0.5)
+                Text(status?.temperature.map { store.layout.temperatureUnit.text($0) } ?? "–").scaledFont(34, .bold).tracking(-0.5)
                     .lineLimit(1).minimumScaleFactor(0.6)
                 Image(systemName: "chevron.right").scaledFont(14, .semibold).foregroundStyle(Theme.secondaryText)
             }
@@ -89,11 +89,11 @@ private enum Metric: String, CaseIterable, Identifiable {
         }
     }
 
-    func value(_ s: Sample) -> Double? {
+    func value(_ s: Sample, _ degrees: TemperatureUnit) -> Double? {
         switch self {
-        case .temperature: return s.temperature
+        case .temperature: return degrees.value(s.temperature)
         case .humidity: return s.humidity
-        case .dewPoint: return s.humidity.map { Air.dewPoint(s.temperature, $0) }
+        case .dewPoint: return s.humidity.map { degrees.value(Air.dewPoint(s.temperature, $0)) }
         case .co2: return s.co2.map(Double.init)
         }
     }
@@ -129,12 +129,13 @@ struct ThermometerDetail: View {
             SheetHeader(title: store.layout.names[meter.id] ?? meter.name) { dismiss() }
             TimelineView(.everyMinute) { timeline in
                 Text(["SwitchBot \(meter.typeName)",
-                      sensors.statuses[meter.id].flatMap { s in s.temperature.map { _ in "measured \(age(s.date, now: timeline.date))" } }]
+                      sensors.statuses[meter.id].flatMap { s in s.temperature.map { _ in "checked \(age(s.date, now: timeline.date))" } }]
                         .compactMap { $0 }.joined(separator: " · "))
                     .scaledFont(14).foregroundStyle(Theme.secondaryText).padding(.horizontal, 6)
             }
             now
-            HistoryChart(history: history, isLoading: sensors.histories[meter.id] == nil && !sensors.isDemo, measuresCO2: meter.measuresCO2)
+            HistoryChart(history: history, isLoading: sensors.histories[meter.id] == nil && !sensors.isDemo, measuresCO2: meter.measuresCO2,
+                         unit: store.layout.temperatureUnit)
             AlertPanel(meter: meter)
             if meter.storesHistory { historyPanel }
         }
@@ -153,10 +154,11 @@ struct ThermometerDetail: View {
         var out: [(String, String)] = []
         let t = status?.temperature ?? last?.temperature
         let h = status?.humidity ?? last?.humidity
-        if let t { out.append(("Temperature", "\(decimal(t))°C")) }
+        let unit = store.layout.temperatureUnit
+        if let t { out.append(("Temperature", "\(decimal(unit.value(t)))\(unit.symbol)")) }
         if let h { out.append(("Humidity", "\(Int(h))%")) }
         if let t, let h {
-            out.append(("Dew point", "\(decimal(Air.dewPoint(t, h)))°C"))
+            out.append(("Dew point", "\(decimal(unit.value(Air.dewPoint(t, h))))\(unit.symbol)"))
             out.append(("Absolute humidity", "\(decimal(Air.absoluteHumidity(t, h))) g/m³"))
             out.append(("VPD", "\(decimal(Air.vpd(t, h), 2)) kPa"))
         }
@@ -226,6 +228,7 @@ struct ThermometerDetail: View {
 private struct AlertPanel: View {
     @Environment(SensorStore.self) private var sensors
     let meter: Thermometer
+    @Environment(HomeStore.self) private var store
     @State private var isDenied = false
 
     var body: some View {
@@ -233,8 +236,9 @@ private struct AlertPanel: View {
             Text("Alerts").scaledFont(19, .semibold)
             Text("Get a notification when a reading crosses a limit. iOS decides how often the app may check while it is closed, so a warning can come late.")
                 .scaledFont(14).foregroundStyle(Theme.secondaryText)
-            row("Warmer than", \.maxTemperature, start: 26, step: 0.5, unit: "°", in: -30...60)
-            row("Colder than", \.minTemperature, start: 16, step: 0.5, unit: "°", in: -30...60)
+            let degrees = store.layout.temperatureUnit
+            row("Warmer than", \.maxTemperature, start: 26, step: degrees.fahrenheit ? 1 : 0.5, unit: "°", in: -30...60, degrees: degrees)
+            row("Colder than", \.minTemperature, start: 16, step: degrees.fahrenheit ? 1 : 0.5, unit: "°", in: -30...60, degrees: degrees)
             row("More humid than", \.maxHumidity, start: 65, step: 1, unit: "%", in: 0...100)
             row("Drier than", \.minHumidity, start: 35, step: 1, unit: "%", in: 0...100)
             if isDenied {
@@ -245,7 +249,7 @@ private struct AlertPanel: View {
     }
 
     private func row(_ title: String, _ limit: WritableKeyPath<ClimateAlert, Double?>, start: Double, step: Double, unit: String,
-                     in range: ClosedRange<Double>) -> some View {
+                     in range: ClosedRange<Double>, degrees: TemperatureUnit = TemperatureUnit()) -> some View {
         let value = sensors.alerts[meter.id]?[keyPath: limit]
         func set(_ new: Double?) {
             var alert = sensors.alerts[meter.id] ?? ClimateAlert()
@@ -256,8 +260,11 @@ private struct AlertPanel: View {
             Text(title).scaledFont(15, .semibold)
             Spacer()
             if let value {
-                Stepper(value: Binding(get: { value }, set: { set($0) }), in: range, step: step) {
-                    Text(String(format: "%g", value) + unit).scaledFont(15, .semibold).monospacedDigit().frame(maxWidth: .infinity, alignment: .trailing)
+                // Stored in Celsius, stepped and shown in the chosen unit.
+                let shown = degrees.fahrenheit ? degrees.value(value).rounded() : value
+                Stepper(value: Binding(get: { shown }, set: { set(degrees.celsius($0)) }),
+                        in: degrees.value(range.lowerBound)...degrees.value(range.upperBound), step: step) {
+                    Text(String(format: "%g", shown) + unit).scaledFont(15, .semibold).monospacedDigit().frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 .accessibilityLabel(title)
             }
@@ -278,8 +285,10 @@ private struct HistoryChart: View {
     let history: History
     let isLoading: Bool
     let measuresCO2: Bool
+    let unit: TemperatureUnit
 
     private struct Request: Equatable {
+        var unit: TemperatureUnit
         var metric: Metric
         var period: Period
         var count: Int
@@ -292,7 +301,7 @@ private struct HistoryChart: View {
     @State private var touched: Date?
 
     private var request: Request {
-        Request(metric: metric, period: period, count: history.samples.count, last: history.samples.last)
+        Request(unit: unit, metric: metric, period: period, count: history.samples.count, last: history.samples.last)
     }
 
     var body: some View {
@@ -317,9 +326,9 @@ private struct HistoryChart: View {
         .padding(18)
         .glass()
         .task(id: request) {
-            let history = self.history, metric = self.metric, start = period.start
+            let history = self.history, metric = self.metric, unit = self.unit, start = period.start
             let result = await Task.detached(priority: .userInitiated) {
-                history.summary(since: start) { metric.value($0) }
+                history.summary(since: start) { metric.value($0, unit) }
             }.value
             if !Task.isCancelled { summary = result }
         }

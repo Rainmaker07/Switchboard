@@ -107,7 +107,8 @@ extension HomeStore {
 
     /// `group` is a request that has the same effect on all Hue lamps of the room.
     private func changeRoom(_ room: Room, _ changes: [(Light, LightChange)], group: [String: Any]?) {
-        let grouped = group != nil && room.groupedLightID != nil && changes.contains { $0.0.source == .hue }
+        // The bridge's group switch would also switch the plugs in the room, so then each lamp is told by itself.
+        let grouped = group != nil && room.groupedLightID != nil && changes.contains { $0.0.source == .hue } && !room.hasHuePlug
         for (light, change) in changes { self.change(light, [change], send: !(grouped && light.source == .hue)) }
         if grouped, let id = room.groupedLightID, let group { hueOutbox?.send("grouped_light/\(id)", group) }
     }

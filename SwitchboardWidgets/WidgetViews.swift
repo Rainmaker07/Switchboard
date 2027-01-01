@@ -65,8 +65,9 @@ struct WidgetGrid<Tile: View>: View {
 struct MeterWidgetView: View {
     let name: String
     let status: SensorStatus?
+    var unit = TemperatureUnit()
 
-    private var temperature: String { status?.temperature.map { String(format: "%.1f°", $0) } ?? "–" }
+    private var temperature: String { status?.temperature.map { unit.text($0) } ?? "–" }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
